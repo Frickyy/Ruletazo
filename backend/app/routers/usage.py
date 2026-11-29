@@ -17,6 +17,8 @@ events_limit = RateLimit("events", max_requests=300, window_seconds=10 * 60)
 
 class EventIn(BaseModel):
     event: str = Field(max_length=32)
+    # Solo con "visit": de dónde llegó (un origen de usage_service.SOURCES).
+    source: str | None = Field(default=None, max_length=24)
 
 
 @router.post("/events", status_code=204, dependencies=[Depends(events_limit)])
@@ -27,3 +29,6 @@ def record_event(payload: EventIn, db: Session = Depends(get_db), steam_id: str 
     if is_moderator(steam_id):
         return
     usage_service.record(db, payload.event)
+    source = usage_service.source_event(payload.source) if payload.event == "visit" else None
+    if source:
+        usage_service.record(db, source)

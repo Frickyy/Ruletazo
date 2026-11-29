@@ -32,6 +32,21 @@ EVENTS = frozenset(
     }
 )
 
+# De dónde viene una visita (ver frontend/src/services/visitSource.js). Se cuenta como el evento
+# "src:<origen>" en la misma tabla: solo el número por día, nada de la persona.
+SOURCES = frozenset(
+    {
+        "tiktok", "instagram", "x", "youtube", "reddit", "facebook", "whatsapp", "discord",
+        "steam", "google", "bing", "duckduckgo", "otro_buscador", "otro_sitio", "directo",
+    }
+)
+
+
+def source_event(source: str | None) -> str | None:
+    """El evento con que se cuenta un origen conocido; None si no se reconoce (no se cuenta)."""
+    return f"src:{source}" if source in SOURCES else None
+
+
 # Argentina no tiene horario de verano: UTC-3 todo el año. El día cambia a medianoche de acá,
 # no a las 21:00 como pasaría con la hora UTC del servidor.
 ARGENTINA = timezone(timedelta(hours=-3))
@@ -44,7 +59,7 @@ def today() -> str:
 def record(db: Session, event: str, day: str | None = None) -> None:
     """Suma 1 al contador de `event` en `day` (hoy por defecto). En un solo UPDATE para que dos
     eventos al mismo tiempo no se pisen."""
-    if event not in EVENTS:
+    if event not in EVENTS and not (event.startswith("src:") and event[4:] in SOURCES):
         raise ValueError(f"Evento desconocido: {event}")
     stmt = insert(UsageCounter).values(day=day or today(), event=event, count=1)
     db.execute(stmt.on_conflict_do_update(index_elements=["day", "event"], set_={"count": UsageCounter.count + 1}))

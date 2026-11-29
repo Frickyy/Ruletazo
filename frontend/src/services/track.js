@@ -7,13 +7,13 @@
 const EVENTS_URL = `${import.meta.env.VITE_API_URL ?? "/api"}/events`;
 
 /** Nunca frena ni rompe la página: si falla, el evento se pierde y listo. */
-export function track(event) {
+export function track(event, extra = {}) {
   try {
     // keepalive: el aviso sale aunque la página se esté yendo (por ejemplo, al ir al login de Steam).
     fetch(EVENTS_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ event }),
+      body: JSON.stringify({ event, ...extra }),
       keepalive: true,
       credentials: "same-origin",
     }).catch(() => {});
@@ -23,7 +23,7 @@ export function track(event) {
 }
 
 /** Una sola vez por pestaña (por ejemplo, la visita), aunque la página se vuelva a dibujar. */
-export function trackOnce(event) {
+export function trackOnce(event, extra = {}) {
   try {
     const key = `ruletazo.tracked.${event}`;
     if (sessionStorage.getItem(key)) return;
@@ -31,5 +31,5 @@ export function trackOnce(event) {
   } catch {
     /* almacenamiento bloqueado: se cuenta igual */
   }
-  track(event);
+  track(event, extra);
 }

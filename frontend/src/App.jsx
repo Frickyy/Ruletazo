@@ -14,6 +14,7 @@ import { fetchRecentActivity } from "./services/forumService.js";
 import { fetchPublicConfig } from "./services/profileService.js";
 import { createRoom } from "./services/roomService.js";
 import { track, trackOnce } from "./services/track.js";
+import { dropRefParam, visitSource } from "./services/visitSource.js";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import SteamIdInput from "./components/SteamIdInput.jsx";
 import { fetchSession, fetchSteamProfile, logoutSession } from "./services/gameService.js";
@@ -103,7 +104,10 @@ function App() {
   const [hideJunk, setHideJunk] = useState(() => readStorage("steamRoulette.hideJunk") === "true");
 
   useEffect(() => {
-    trackOnce("visit");
+    // La visita dice de dónde llegó (?ref= de nuestros links o el sitio de origen), y el ?ref= se
+    // saca de la dirección para que no viaje en los links que la gente comparte.
+    trackOnce("visit", { source: visitSource(window.location.search, document.referrer, window.location.hostname) });
+    dropRefParam();
     LEGACY_SESSION_KEYS.forEach((key) => localStorage.removeItem(key));
     const params = new URLSearchParams(window.location.search);
     if (params.get("login") === "success") track("login_success");
