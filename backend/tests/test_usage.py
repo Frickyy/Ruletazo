@@ -80,3 +80,27 @@ def test_maintainer_activity_is_not_counted(db_session, monkeypatch):
 
     assert client.post("/api/events", json={"event": "spin"}).status_code == 204
     assert _counts(db_session) == {}
+
+
+def test_visits_count_where_they_came_from(db_session):
+    app = FastAPI()
+    app.include_router(usage.router)
+    app.dependency_overrides[get_db] = lambda: db_session
+    client = TestClient(app)
+    day = usage_service.today()
+
+    assert client.post("/api/events", json={"event": "visit", "source": "tiktok"}).status_code == 204
+    assert client.post("/api/events", json={"event": "visit", "source": "tiktok"}).status_code == 204
+    assert client.post("/api/events", json={"event": "visit", "source": "directo"}).status_code == 204
+    # Un origen desconocido no se cuenta (la visita sí), y otros eventos no llevan origen.
+    assert client.post("/api/events", json={"event": "visit", "source": "spam.example"}).status_code == 204
+    assert client.post("/api/events", json={"event": "spin", "source": "tiktok"}).status_code == 204
+
+    counts = _counts(db_session)
+    assert counts[(day, "visit")] == 4
+    assert counts[(day, "src:tiktok")] == 2
+    assert counts[(day, "src:directo")] == 1
+    assert counts[(day, "spin")] == 1
+    assert not any(event.startswith("src:spam") for _, event in counts)
+    # Los orígenes no se pueden mandar como evento suelto con un nombre inventado.
+    assert client.post("/api/events", json={"event": "src:inventado"}).status_code == 422
