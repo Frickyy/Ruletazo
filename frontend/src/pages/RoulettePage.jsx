@@ -20,6 +20,7 @@ import {
   MODE_OPTIONS,
   PLAYTIME_OPTIONS,
   durationFilterAvailable,
+  knownDurationCount,
   genresOf,
   matchesFilters,
   pickWeighted,
@@ -87,9 +88,10 @@ function RoulettePage({
   const [skipped, setSkipped] = useSessionSet("steamRoulette.skippedToday");
 
   const genres = useMemo(() => genresOf(games), [games]);
-  // La duración sale de IGDB o de quienes terminaron el juego en Ruletazo. Mientras la tenga
-  // menos de la mitad de los juegos, el filtro no se muestra.
+  // La duración sale de IGDB o de quienes terminaron el juego en Ruletazo. Si la tienen pocos
+  // juegos, el filtro no se muestra (ver durationFilterAvailable).
   const durationEnabled = useMemo(() => durationFilterAvailable(games), [games]);
+  const durationKnown = useMemo(() => knownDurationCount(games), [games]);
   // "En común" solo tiene sentido con la familia sumada.
   const commonOnly = inCommon && hasFamily && includeFamily;
   // Si el filtro de duración no se muestra, tampoco filtra (por si quedó elegido de antes).
@@ -471,7 +473,7 @@ function RoulettePage({
             </select>
 
             {durationEnabled && (
-              <select className="select" value={duration} onChange={(event) => setDuration(event.target.value)} aria-label={t("Duración")} disabled={isSpinning}>
+              <select className="select" value={duration} onChange={(event) => setDuration(event.target.value)} aria-label={t("Duración")} title={t("Al filtrar por duración entran solo los {count} juegos que tienen el dato", { count: durationKnown })} disabled={isSpinning}>
                 {DURATION_OPTIONS.map((option) => (
                   <option key={option.id} value={option.id}>
                     {t(option.label)}

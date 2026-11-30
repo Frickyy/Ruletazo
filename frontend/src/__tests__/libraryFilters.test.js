@@ -110,4 +110,11 @@ describe("durationFilterAvailable", () => {
     expect(durationFilterAvailable([known, unknown, unknown])).toBe(false);
     expect(durationFilterAvailable([known, unknown])).toBe(true);
   });
+
+  it("en una biblioteca grande alcanza con 20 juegos con duración, aunque sean pocos en proporción", () => {
+    const known = game({ duration_hours: 4 });
+    const unknown = game({ duration_hours: null });
+    expect(durationFilterAvailable([...Array(19).fill(known), ...Array(500).fill(unknown)])).toBe(false);
+    expect(durationFilterAvailable([...Array(20).fill(known), ...Array(500).fill(unknown)])).toBe(true);
+  });
 });

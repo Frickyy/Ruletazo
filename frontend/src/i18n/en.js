@@ -156,6 +156,7 @@ const en = {
   "Abandonados": "Abandoned",
   "Jugados, pero no en los últimos 6 meses": "Played, but not in the last 6 months",
   "Cualquier duración": "Any length",
+  "Al filtrar por duración entran solo los {count} juegos que tienen el dato": "Filtering by length only includes the {count} games that have it",
   "Cortos (menos de 10 h)": "Short (under 10 h)",
   "Medianos (10 a 30 h)": "Medium (10 to 30 h)",
   "Largos (más de 30 h)": "Long (over 30 h)",
