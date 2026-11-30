@@ -11,6 +11,7 @@ import {
   STATE_LABELS,
   STATE_OPTIONS,
   durationFilterAvailable,
+  knownDurationCount,
   genresOf,
   matchesFilters,
   sortGames,
@@ -75,6 +76,7 @@ function LibraryPage({
   // La duración sale de IGDB o de quienes terminaron el juego en Ruletazo. Mientras la tenga
   // menos de la mitad de los juegos, el filtro no se muestra.
   const durationEnabled = useMemo(() => durationFilterAvailable(games), [games]);
+  const durationKnown = useMemo(() => knownDurationCount(games), [games]);
   const hiddenCount = useMemo(() => games.filter((game) => game.is_hidden).length, [games]);
   const filtered = useMemo(() => {
     const filters = { collection, genre, playtimeFilter, duration: durationEnabled ? duration : "any", hideAdult, hideSoftware, hideJunk, mode, state: stateFilter, search: deferredSearch };
@@ -270,7 +272,7 @@ function LibraryPage({
         </select>
 
         {durationEnabled && (
-          <select className="select" value={duration} onChange={(event) => setDuration(event.target.value)} aria-label={t("Duración")}>
+          <select className="select" value={duration} onChange={(event) => setDuration(event.target.value)} aria-label={t("Duración")} title={t("Al filtrar por duración entran solo los {count} juegos que tienen el dato", { count: durationKnown })}>
             {DURATION_OPTIONS.map((option) => (
               <option key={option.id} value={option.id}>
                 {t(option.label)}

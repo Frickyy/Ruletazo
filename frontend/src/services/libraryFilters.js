@@ -212,16 +212,25 @@ export function pickWeighted(items, weightOf = () => 1, random = Math.random) {
   return items[items.length - 1];
 }
 
-/** Con menos de la mitad de los juegos con duración conocida, el filtro dejaría afuera a casi todos. */
+/** Con menos de la mitad de los juegos con duración conocida, el filtro dejaría afuera a casi todos... */
 export const MIN_DURATION_COVERAGE = 0.5;
+
+/** ...salvo que igual haya bastantes con el dato: IGDB tiene la duración de 1 de cada 5 o 10 juegos de
+ * una biblioteca grande, así que con solo el porcentaje el filtro no aparecía nunca. */
+export const MIN_DURATION_GAMES = 20;
+
+export function knownDurationCount(games) {
+  return games.filter((game) => game.duration_hours != null).length;
+}
 
 /**
  * Si se muestran el filtro y el orden por duración: cuando al menos la mitad de los juegos tiene el
- * dato (de IGDB o de quienes los terminaron en Ruletazo). Con menos, filtrar por duración dejaría
- * afuera a la mayor parte de la biblioteca sin que se note por qué.
+ * dato (de IGDB o de quienes los terminaron en Ruletazo), o cuando hay al menos MIN_DURATION_GAMES con
+ * dato, para que en una biblioteca grande haya entre cuáles elegir. Al filtrar entran solo esos (el
+ * selector lo dice al pasar el mouse).
  */
 export function durationFilterAvailable(games) {
   if (!games.length) return false;
-  const known = games.filter((game) => game.duration_hours != null).length;
-  return known / games.length >= MIN_DURATION_COVERAGE;
+  const known = knownDurationCount(games);
+  return known >= MIN_DURATION_GAMES || (known > 0 && known / games.length >= MIN_DURATION_COVERAGE);
 }
