@@ -96,6 +96,8 @@ function RoulettePage({
   const commonOnly = inCommon && hasFamily && includeFamily;
   // Si el filtro de duración no se muestra, tampoco filtra (por si quedó elegido de antes).
   const activeDuration = durationEnabled ? duration : "any";
+  // Hasta el primer giro de la ruleta de ejemplo, el rodillo y el botón llaman a probarla.
+  const inviteSpin = !steamId && !spin;
   const filters = { collection, genre, playtimeFilter, duration: activeDuration, hideAdult, hideSoftware, hideJunk, mode, inCommon: commonOnly, includeFinished };
   const gamesById = useMemo(() => new Map(games.map((game) => [game.appid, game])), [games]);
 
@@ -375,7 +377,16 @@ function RoulettePage({
         )}
       </header>
 
-      <Reel pool={pool} spin={spin} onSettled={() => setSettledSpinId(spin?.id)} sound={sound} />
+      {/* Ejemplo sin girar todavía: el rodillo parece una imagen quieta, así que invita a tocarlo
+          (casi nadie que llega gira la ruleta de ejemplo). Tocarlo gira igual que el botón. */}
+      <div className="roulette__reel">
+        <Reel pool={pool} spin={spin} onSettled={() => setSettledSpinId(spin?.id)} sound={sound} />
+        {inviteSpin && (
+          <button type="button" className="roulette__reel-invite" onClick={() => handleSpin()} disabled={!canSpin}>
+            <span>{TOUCH_SCREEN ? t("Tocá para girar") : t("Hacé clic para girar")}</span>
+          </button>
+        )}
+      </div>
       {/* Para lectores de pantalla: el juego se anuncia apenas frena el rodillo, sin esperar la ficha. */}
       <p className="visually-hidden" aria-live="polite">
         {isSpinning ? t("Girando la ruleta…") : settledWinner ? t("Te tocó {name}", { name: settledWinner.name }) : ""}
@@ -387,7 +398,7 @@ function RoulettePage({
         <div className="roulette__spin-group">
           <button
             type="button"
-            className="button button--primary roulette__spin"
+            className={`button button--primary roulette__spin${inviteSpin ? " roulette__spin--invite" : ""}`}
             onClick={() => handleSpin()}
             disabled={!canSpin}
             aria-keyshortcuts="Space"
@@ -678,6 +689,9 @@ function emptyPoolMessage(duration) {
 }
 
 /** Filtro de horas de la biblioteca de ejemplo (sin sesión no hay "Abandonados"). */
+// En el celular se "toca"; con mouse, se hace clic.
+const TOUCH_SCREEN = typeof window !== "undefined" && window.matchMedia?.("(hover: none)").matches;
+
 function matchesDemoPlaytime(game, playtimeFilter) {
   if (playtimeFilter === "zero") return game.playtime_forever_minutes === 0;
   if (playtimeFilter === "under2") return game.playtime_forever_minutes < 120;
