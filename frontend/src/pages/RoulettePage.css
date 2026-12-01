@@ -364,3 +364,60 @@
     display: none;
   }
 }
+
+/* Ruleta de ejemplo sin girar: todo el rodillo es un botón, con un cartel en el centro. */
+.roulette__reel {
+  position: relative;
+}
+
+.roulette__reel-invite {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.roulette__reel-invite span {
+  padding: 6px 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 700;
+  backdrop-filter: blur(6px);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.roulette__reel-invite:hover span,
+.roulette__reel-invite:focus-visible span {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.roulette__reel-invite:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* El botón late suave hasta el primer giro. */
+.roulette__spin--invite {
+  animation: roulette-invite 2.4s ease-in-out infinite;
+}
+
+@keyframes roulette-invite {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+  50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 0%, transparent), 0 0 22px color-mix(in srgb, var(--accent) 35%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roulette__spin--invite {
+    animation: none;
+    box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+}
