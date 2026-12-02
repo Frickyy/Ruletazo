@@ -154,7 +154,9 @@ def test_game_page(db_session):
 
     assert response.status_code == 200
     html = response.text
-    assert "<title>¿Cuánto dura Portal &lt;2&gt;? · Ruletazo</title>" in html
+    assert "<title>¿Cuánto dura Portal &lt;2&gt;? 10 h (4,6 h la historia) · Ruletazo</title>" in html
+    assert 'content="Portal &lt;2&gt;: 10 h para terminarlo, 4,6 h yendo directo a la historia y 27 h para hacerlo al 100 %.' in html
+    assert 'href="/?ref=cuanto-dura"' in html
     assert "<h1>¿Cuánto dura Portal &lt;2&gt;?</h1>" in html and "Portal <2>" not in html
     assert "Unas 10 horas" in html and "Yendo directo a la historia: unas 4,6 horas" in html and "unas 27 horas" in html
     assert '<link rel="canonical" href="https://ruletazo.app/cuanto-dura/portal-2" />' in html
@@ -240,5 +242,5 @@ def test_names_drop_trademark_symbols(db_session):
 
     html = _client(db_session).get("/cuanto-dura/middle-earth-shadow-of-war").text
 
-    assert "<title>¿Cuánto dura Middle-earth: Shadow of War? · Ruletazo</title>" in html
+    assert "<title>¿Cuánto dura Middle-earth: Shadow of War? 30 h · Ruletazo</title>" in html
     assert "™" not in html

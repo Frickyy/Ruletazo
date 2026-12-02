@@ -37,7 +37,7 @@ EVENTS = frozenset(
 SOURCES = frozenset(
     {
         "tiktok", "instagram", "x", "youtube", "reddit", "facebook", "whatsapp", "discord",
-        "steam", "google", "bing", "duckduckgo", "otro_buscador", "otro_sitio", "directo",
+        "steam", "cuanto_dura", "google", "bing", "duckduckgo", "otro_buscador", "otro_sitio", "directo",
     }
 )
 

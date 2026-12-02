@@ -15,6 +15,10 @@ describe("visitSource", () => {
     expect(visitSource("", "https://un-blog.com/nota")).toBe("otro_sitio");
   });
 
+  it("los botones de las páginas ¿Cuánto dura…? cuentan aparte", () => {
+    expect(visitSource("?ref=cuanto-dura", "https://ruletazo.app/cuanto-dura/inside", "ruletazo.app")).toBe("cuanto_dura");
+  });
+
   it("sin origen, o desde la misma página, es directo", () => {
     expect(visitSource("", "")).toBe("directo");
     expect(visitSource("", "https://ruletazo.app/biblioteca", "ruletazo.app")).toBe("directo");
