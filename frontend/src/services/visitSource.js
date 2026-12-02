@@ -7,11 +7,11 @@
  */
 export const SOURCES = [
   "tiktok", "instagram", "x", "youtube", "reddit", "facebook", "whatsapp", "discord",
-  "steam", "google", "bing", "duckduckgo", "otro_buscador", "otro_sitio", "directo",
+  "steam", "cuanto_dura", "google", "bing", "duckduckgo", "otro_buscador", "otro_sitio", "directo",
 ];
 
 // Alias de ?ref= y sitios de origen → nombre del origen.
-const ALIASES = { twitter: "x", ig: "instagram", tt: "tiktok", yt: "youtube", fb: "facebook", wa: "whatsapp" };
+const ALIASES = { twitter: "x", ig: "instagram", tt: "tiktok", yt: "youtube", fb: "facebook", wa: "whatsapp", "cuanto-dura": "cuanto_dura" };
 const HOSTS = [
   [/(^|\.)tiktok\.com$/, "tiktok"],
   [/(^|\.)instagram\.com$/, "instagram"],

@@ -59,6 +59,19 @@ def short_hours(hours: float) -> str:
     return f"{value:g}".replace(".", ",") + " h"
 
 
+def _story_differs(quick: float | None, hours: float) -> bool:
+    """El tiempo "directo a la historia" se muestra solo si es claramente menor que el normal."""
+    return quick is not None and quick < hours * 0.85
+
+
+def page_title(name: str, hours: float, quick: float | None) -> str:
+    """Con la respuesta en el título, que es lo que muestra Google: "¿Cuánto dura X? 12 h (8 h la historia)"."""
+    answer = short_hours(hours)
+    if _story_differs(quick, hours):
+        answer += f" ({short_hours(quick)} la historia)"
+    return f"¿Cuánto dura {name}? {answer} · Ruletazo"
+
+
 def display_name(name: str) -> str:
     """El nombre sin ™, ® ni ©, que en los resultados de Google se ven feos
     ("Middle-earth™: Shadow of War™" → "Middle-earth: Shadow of War")."""
@@ -143,12 +156,14 @@ def render_page(entry: PageEntry, related: list[PageEntry]) -> str:
 {reviews}
 <p class="facts"><a href="https://store.steampowered.com/app/{page.appid}/">Ver en Steam</a></p>
 {synopsis}
-<div class="ctabox"><strong>¿Lo tenés en Steam?</strong><p>Pegá tu perfil y dejá que la ruleta elija qué jugar hoy: te muestra cuánto dura cada juego antes de empezarlo. Gratis y sin anuncios.</p><a class="cta" href="/">Girar la ruleta gratis →</a></div>
+<div class="ctabox"><strong>¿Lo tenés en Steam?</strong><p>Pegá tu perfil y dejá que la ruleta elija qué jugar hoy: te muestra cuánto dura cada juego antes de empezarlo. Gratis y sin anuncios.</p><a class="cta" href="/?ref=cuanto-dura">Girar la ruleta gratis →</a></div>
 <div class="more"><strong>Otros juegos que duran parecido</strong><ul class="games">{"".join(_game_link(other) for other in related)}</ul><p><a href="{BASE}">Ver todos los juegos</a></p></div>"""
-    description = (
-        f"{name} se termina en {hours_text(entry.hours)}, según lo que cargaron {people} en IGDB. "
-        "Mirá cuánto dura antes de empezarlo y dejá que la ruleta elija qué jugar de tu biblioteca de Steam."
-    )
+    description = f"{name}: {short_hours(entry.hours)} para terminarlo"
+    if _story_differs(page.quick_hours, entry.hours):
+        description += f", {short_hours(page.quick_hours)} yendo directo a la historia"
+    if page.full_hours is not None and page.full_hours > entry.hours * 1.15:
+        description += f" y {short_hours(page.full_hours)} para hacerlo al 100 %"
+    description += ". Promedio de jugadores en IGDB. Mirá cuánto dura antes de empezarlo y dejá que la ruleta elija qué jugar de tu Steam."
     json_ld = {
         "@context": "https://schema.org",
         "@type": "VideoGame",
@@ -163,7 +178,7 @@ def render_page(entry: PageEntry, related: list[PageEntry]) -> str:
     if details.developer:
         json_ld["author"] = {"@type": "Organization", "name": details.developer}
     return _layout(
-        title=f"¿Cuánto dura {name}? · Ruletazo",
+        title=page_title(name, entry.hours, page.quick_hours),
         description=description,
         path=f"{BASE}{page.slug}",
         body=body,
@@ -180,9 +195,9 @@ def render_index(all_entries: list[PageEntry]) -> str:
             sections.append(f'<section><h2>{title} <small>({label})</small></h2><ul class="games">{"".join(_game_link(entry) for entry in group)}</ul></section>')
     body = f"""<h1>¿Cuánto dura cada juego?</h1>
 <p class="lead">Cuántas horas se tarda en terminar {len(all_entries)} juegos populares de Steam, según IGDB. Para elegir uno que entre en tu semana.</p>
-<a class="cta" href="/">Girar la ruleta gratis →</a>
+<a class="cta" href="/?ref=cuanto-dura">Girar la ruleta gratis →</a>
 {"".join(sections)}
-<div class="ctabox"><strong>¿No sabés cuál empezar?</strong><p>Ruletazo elige por vos un juego de tu biblioteca de Steam y te muestra cuánto dura antes de arrancar.</p><a class="cta" href="/">Probar Ruletazo</a></div>"""
+<div class="ctabox"><strong>¿No sabés cuál empezar?</strong><p>Ruletazo elige por vos un juego de tu biblioteca de Steam y te muestra cuánto dura antes de arrancar.</p><a class="cta" href="/?ref=cuanto-dura">Probar Ruletazo</a></div>"""
     return _layout(
         title="¿Cuánto dura cada juego? Horas para terminar juegos de Steam · Ruletazo",
         description=f"Cuántas horas se tarda en terminar {len(all_entries)} juegos populares de Steam, de los más cortos a los más largos, según IGDB.",
