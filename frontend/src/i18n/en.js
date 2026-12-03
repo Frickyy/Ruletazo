@@ -317,6 +317,15 @@ const en = {
   "Girar con mi biblioteca": "Spin with my library",
   "El perfil tiene que ser público.": "The profile has to be public.",
   "O iniciá sesión con Steam": "Or sign in through Steam",
+  "¿No sabés cuál es tu link?": "Don't know your link?",
+  "En Steam, tocá tu nombre de usuario (arriba a la derecha) y elegí «Ver mi perfil».":
+    "In Steam, click your username (top right) and choose “View my profile”.",
+  "Copiá la dirección de esa página. En la app de PC: clic derecho → «Copiar URL de la página».":
+    "Copy that page's address. In the PC app: right-click → “Copy Page URL”.",
+  "Si tenés una URL personalizada, alcanza con escribir lo que va después de /id/.":
+    "If you have a custom URL, just type what comes after /id/.",
+  "El perfil tiene que ser público. Más fácil desde el celular: entrá con tu cuenta de Steam.":
+    "The profile has to be public. Easier on your phone: sign in with your Steam account.",
   "Guardá lo que vas jugando": "Keep track of what you play",
   "Con tu cuenta de Steam guardás favoritos, lo que estás jugando y lo que terminaste. Steam confirma quién sos sin pedirte la contraseña.":
     "With your Steam account you save favorites, what you're playing and what you've finished. Steam confirms who you are without asking for your password.",
