@@ -317,6 +317,8 @@ const en = {
   "Girar con mi biblioteca": "Spin with my library",
   "El perfil tiene que ser público.": "The profile has to be public.",
   "O iniciá sesión con Steam": "Or sign in through Steam",
+  "Imagen y link listos": "Image and link ready",
+  "Imagen descargada": "Image downloaded",
   "¿No sabés cuál es tu link?": "Don't know your link?",
   "En Steam, tocá tu nombre de usuario (arriba a la derecha) y elegí «Ver mi perfil».":
     "In Steam, click your username (top right) and choose “View my profile”.",

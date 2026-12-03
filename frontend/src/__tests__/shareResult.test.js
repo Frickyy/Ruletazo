@@ -11,7 +11,7 @@ describe("buildShareText", () => {
   it("menciona el juego y lleva a la página, no al juego", () => {
     const data = buildShareText("Hades", "https://ruletazo.app");
     expect(data.text).toContain("Hades");
-    expect(data.url).toBe("https://ruletazo.app");
+    expect(data.url).toBe("https://ruletazo.app/?ref=compartido");
   });
 });
 
@@ -42,10 +42,24 @@ describe("shareResult", () => {
     expect(writeText).not.toHaveBeenCalled();
   });
 
-  it("sin menú nativo copia texto y link", async () => {
+  it("sin menú nativo copia texto y link y descarga la imagen", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigator", { clipboard: { writeText } });
-    await expect(shareResult(HADES, "https://ruletazo.app")).resolves.toBe("copied");
-    expect(writeText.mock.calls[0][0]).toMatch(/Hades.*https:\/\/ruletazo\.app$/);
+    const link = { click: vi.fn() };
+    vi.stubGlobal("document", { createElement: () => link });
+    vi.stubGlobal("URL", { createObjectURL: () => "blob:imagen", revokeObjectURL: vi.fn() });
+    await expect(shareResult(HADES, "https://ruletazo.app")).resolves.toBe("downloaded");
+    expect(writeText.mock.calls[0][0]).toMatch(/Hades.*https:\/\/ruletazo\.app\/\?ref=compartido$/);
+    expect(link.download).toBe("ruletazo-1145360.png");
+    expect(link.click).toHaveBeenCalledTimes(1);
+  });
+
+  it("si el portapapeles no está permitido, igual descarga la imagen", async () => {
+    vi.stubGlobal("navigator", { clipboard: { writeText: vi.fn().mockRejectedValue(new Error("denegado")) } });
+    const link = { click: vi.fn() };
+    vi.stubGlobal("document", { createElement: () => link });
+    vi.stubGlobal("URL", { createObjectURL: () => "blob:imagen", revokeObjectURL: vi.fn() });
+    await expect(shareResult(HADES, "https://ruletazo.app")).resolves.toBe("image");
+    expect(link.click).toHaveBeenCalledTimes(1);
   });
 });

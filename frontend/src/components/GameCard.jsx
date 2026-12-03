@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import GameStatePicker from "./GameStatePicker.jsx";
 import DurationValue from "./DurationValue.jsx";
-import { shareResult } from "../services/shareResult.js";
+import { shareDoneLabel, shareResult } from "../services/shareResult.js";
 import { track } from "../services/track.js";
 import { formatNumber, locale, t } from "../i18n/index.js";
 
@@ -29,16 +29,17 @@ function GameCard({ game, isStale = false, isDemo = false, onToggleFavorite, onS
     ? Math.round((achievementProgress.unlocked / achievementProgress.total) * 100)
     : 0;
   // "Compartir": manda "Me tocó X en Ruletazo" con el link de la página (bucle para traer gente).
+  // En la compu copia el texto y descarga la imagen ("downloaded").
   const [shareStatus, setShareStatus] = useState(null);
   useEffect(() => setShareStatus(null), [game.appid]);
   async function handleShare() {
     track("share");
+    setShareStatus("working"); // dibujar la imagen tarda un par de segundos
     try {
       const result = await shareResult(game);
-      if (result === "copied") {
-        setShareStatus("copied");
-        setTimeout(() => setShareStatus(null), 2500);
-      }
+      const done = ["copied", "downloaded", "image"].includes(result);
+      setShareStatus(done ? result : null);
+      if (done) setTimeout(() => setShareStatus(null), 2500);
     } catch {
       setShareStatus(null);
     }
@@ -104,8 +105,8 @@ function GameCard({ game, isStale = false, isDemo = false, onToggleFavorite, onS
             <a className="button" href={`https://store.steampowered.com/app/${game.appid}/`} target="_blank" rel="noopener noreferrer">
               {t("Ver en Steam")} ↗
             </a>
-            <button type="button" className="button" onClick={handleShare}>
-              {shareStatus === "copied" ? `✓ ${t("Link copiado")}` : t("Compartir")}
+            <button type="button" className="button" onClick={handleShare} disabled={shareStatus === "working"}>
+              {shareDoneLabel(shareStatus) ?? (shareStatus === "working" ? t("Armando la imagen…") : t("Compartir"))}
             </button>
           </div>
           {onSetState && game.source !== "friend" && (
