@@ -7,7 +7,7 @@
  */
 export const SOURCES = [
   "tiktok", "instagram", "x", "youtube", "reddit", "facebook", "whatsapp", "discord",
-  "steam", "cuanto_dura", "google", "bing", "duckduckgo", "otro_buscador", "otro_sitio", "directo",
+  "steam", "cuanto_dura", "listas", "google", "bing", "duckduckgo", "otro_buscador", "otro_sitio", "directo",
 ];
 
 // Alias de ?ref= y sitios de origen → nombre del origen.

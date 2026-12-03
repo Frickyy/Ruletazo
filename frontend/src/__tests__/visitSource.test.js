@@ -17,6 +17,7 @@ describe("visitSource", () => {
 
   it("los botones de las páginas ¿Cuánto dura…? cuentan aparte", () => {
     expect(visitSource("?ref=cuanto-dura", "https://ruletazo.app/cuanto-dura/inside", "ruletazo.app")).toBe("cuanto_dura");
+    expect(visitSource("?ref=listas", "https://ruletazo.app/listas/juegos-de-terror", "ruletazo.app")).toBe("listas");
   });
 
   it("sin origen, o desde la misma página, es directo", () => {
