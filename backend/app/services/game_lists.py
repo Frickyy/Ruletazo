@@ -111,6 +111,7 @@ LISTS: list[GameList] = [
         intro="De los que te acompañan toda una temporada. Juegos de rol de Steam de más de 40 horas.",
         rule=lambda e: "Rol" in _genres(e) and e.hours >= 40,
         pinned=(1771300, 638970, 2161700, 1086940, 1245620),
+        exclude=frozenset({1145360}),  # Hades: las horas son de completarlo; es un roguelike de partidas cortas
     ),
     GameList(
         slug="juegos-tipo-dark-souls",
@@ -119,7 +120,8 @@ LISTS: list[GameList] = [
         intro="Morir, aprender y volver a intentar. Los soulslike de Steam, de los que se terminan en un mes a los que no se terminan nunca.",
         rule=lambda e: "Tipo Dark Souls" in _genres(e),
         pinned=(1627720, 374320, 1245620),
-        exclude=frozenset({268910, 1593500}),  # Cuphead y God of War: difíciles, pero no soulslike
+        # Cuphead, God of War, Monster Hunter Wilds y Clair Obscur (por turnos): difíciles, pero no soulslike.
+        exclude=frozenset({268910, 1593500, 2246340, 1903340}),
     ),
     GameList(
         slug="metroidvanias",
@@ -138,6 +140,7 @@ LISTS: list[GameList] = [
         # La tienda les pone "Puzles" a juegos de acción con algún acertijo (Tomb Raider, Resident Evil 2).
         rule=lambda e: "Puzles" in _genres(e) and not _genres(e) & {"Mundo abierto", "Disparos", "Terror", "Metroidvania"} and e.hours < 25,
         pinned=(257510, 368370, 239030, 620, 400, 653530),
+        exclude=frozenset({17410, 1233570}),  # Mirror's Edge: parkour, no puzles
     ),
     GameList(
         slug="juegos-indie-cortos",
@@ -162,7 +165,8 @@ LISTS: list[GameList] = [
         intro="Juntar recursos, armar una base y aguantar una noche más, solo o con amigos. Juegos de supervivencia de Steam en mundos abiertos.",
         rule=lambda e: "Supervivencia" in _genres(e) and bool(_genres(e) & {"Mundo abierto", "Sandbox"}),
         pinned=(242760, 648800),
-        exclude=frozenset({391220, 239140}),  # Rise of the Tomb Raider y Dying Light: acción, no supervivencia
+        # Rise y Shadow of the Tomb Raider y Dying Light: acción, no supervivencia.
+        exclude=frozenset({391220, 750920, 239140}),
     ),
     GameList(
         slug="juegos-de-mundo-abierto",
