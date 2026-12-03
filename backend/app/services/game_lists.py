@@ -101,7 +101,7 @@ LISTS: list[GameList] = [
         heading="Juegos para jugar de a dos en la misma pantalla",
         title="juegos para jugar de a dos en la misma pantalla",
         intro="Para tu pareja, tu hermano o tu amigo de siempre, en el mismo sillón. Juegos de Steam con cooperativo en pantalla compartida o dividida.",
-        rule=_two_on_one_screen,
+        rule=lambda e: _two_on_one_screen(e) and not _genres(e) & {"Deportes", "Disparos"},
         pinned=(1426210, 1222700, 204360, 35720),
     ),
     GameList(
@@ -135,7 +135,8 @@ LISTS: list[GameList] = [
         heading="Juegos de puzles para pensar",
         title="juegos de puzles para pensar",
         intro="Para cuando querés que el juego te haga pensar. Juegos de puzles de Steam de menos de 25 horas.",
-        rule=lambda e: "Puzles" in _genres(e) and "Mundo abierto" not in _genres(e) and e.hours < 25,
+        # La tienda les pone "Puzles" a juegos de acción con algún acertijo (Tomb Raider, Resident Evil 2).
+        rule=lambda e: "Puzles" in _genres(e) and not _genres(e) & {"Mundo abierto", "Disparos", "Terror", "Metroidvania"} and e.hours < 25,
         pinned=(257510, 368370, 239030, 620, 400, 653530),
     ),
     GameList(
@@ -161,6 +162,7 @@ LISTS: list[GameList] = [
         intro="Juntar recursos, armar una base y aguantar una noche más, solo o con amigos. Juegos de supervivencia de Steam en mundos abiertos.",
         rule=lambda e: "Supervivencia" in _genres(e) and bool(_genres(e) & {"Mundo abierto", "Sandbox"}),
         pinned=(242760, 648800),
+        exclude=frozenset({391220, 239140}),  # Rise of the Tomb Raider y Dying Light: acción, no supervivencia
     ),
     GameList(
         slug="juegos-de-mundo-abierto",

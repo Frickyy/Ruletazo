@@ -105,3 +105,17 @@ def test_every_list_has_a_unique_slug_and_no_hours_in_the_notes():
     slugs = [game_list.slug for game_list in game_lists.LISTS]
     assert len(slugs) == len(set(slugs))
     assert not any(" h " in note or note.endswith(" h") for note in game_lists.NOTES.values())
+
+
+def test_action_and_sports_games_stay_out_of_puzzle_and_couch_lists(db_session):
+    for i in range(5):
+        _add(db_session, 200 + i, f"Puzle {i}", 8.0, genres=("Puzles",), categories=(2, 9, 39))
+    _add(db_session, 883710, "Resident Evil 2", 13.0, reviews=99999, genres=("Terror", "Puzles", "Disparos"))
+    _add(db_session, 1506830, "FIFA 22", 10.0, reviews=99999, genres=("Deportes",), categories=(2, 9, 24, 39))
+    db_session.commit()
+    entries = duration_pages.entries(db_session)
+    puzzles = next(game_list for game_list in game_lists.LISTS if game_list.slug == "juegos-de-puzles")
+    couch = next(game_list for game_list in game_lists.LISTS if game_list.slug == "juegos-para-jugar-de-a-dos")
+
+    assert "Resident Evil 2" not in [entry.page.name for entry in game_lists.games_for(puzzles, entries)]
+    assert "FIFA 22" not in [entry.page.name for entry in game_lists.games_for(couch, entries)]
