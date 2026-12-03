@@ -37,6 +37,30 @@
   font-size: 0.8125rem;
 }
 
+.guest-start__help {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.guest-start__help summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--accent);
+}
+
+.guest-start__help ol {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.guest-start__login {
+  display: grid;
+  justify-items: start;
+  gap: 0.4rem;
+}
+
 @media (max-width: 560px) {
   .guest-start__row {
     flex-direction: column;
