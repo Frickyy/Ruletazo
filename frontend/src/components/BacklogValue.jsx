@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { formatNumber, t } from "../i18n/index.js";
 import { shareBacklog } from "../services/backlogCard.js";
+import { shareDoneLabel } from "../services/shareResult.js";
 import { backlogStats, formatMoney } from "../services/backlogStats.js";
 import { track } from "../services/track.js";
 import "./BacklogValue.css";
@@ -11,7 +12,7 @@ import "./BacklogValue.css";
  */
 function BacklogValue({ games }) {
   const stats = useMemo(() => backlogStats(games), [games]);
-  const [status, setStatus] = useState(null); // null | "working" | "copied"
+  const [status, setStatus] = useState(null); // null | "working" | "copied" | "downloaded"
   useEffect(() => setStatus(null), [stats.unplayed]);
 
   if (stats.unplayed === 0) return null;
@@ -21,8 +22,9 @@ function BacklogValue({ games }) {
     setStatus("working");
     try {
       const result = await shareBacklog(stats);
-      setStatus(result === "copied" ? "copied" : null);
-      if (result === "copied") setTimeout(() => setStatus(null), 2500);
+      const done = ["copied", "downloaded", "image"].includes(result);
+      setStatus(done ? result : null);
+      if (done) setTimeout(() => setStatus(null), 2500);
     } catch {
       setStatus(null);
     }
@@ -51,7 +53,7 @@ function BacklogValue({ games }) {
         )}
       </div>
       <button type="button" className="button button--primary" onClick={handleShare} disabled={status === "working"}>
-        {status === "copied" ? `✓ ${t("Link copiado")}` : status === "working" ? t("Armando la imagen…") : t("Compartir mi pila")}
+        {shareDoneLabel(status) ?? (status === "working" ? t("Armando la imagen…") : t("Compartir mi pila"))}
       </button>
     </section>
   );

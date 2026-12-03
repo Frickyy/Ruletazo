@@ -6,7 +6,7 @@
 
 import { formatNumber, t } from "../i18n/index.js";
 import { formatMoney } from "./backlogStats.js";
-import { shareWithImage } from "./shareResult.js";
+import { shareUrl, shareWithImage } from "./shareResult.js";
 import { loadImage, roundRect, roundRectPath } from "./yearCard.js";
 
 const WIDTH = 1080;
@@ -31,7 +31,7 @@ export function buildBacklogShareText(stats, siteUrl) {
             value: formatMoney(stats.valueCents),
           })
         : t("Tengo {count} juegos de Steam sin estrenar 💀 ¿Cuántos tenés vos?", { count }),
-    url: siteUrl,
+    url: shareUrl(siteUrl),
   };
 }
 

@@ -47,7 +47,7 @@ describe("la pila sin jugar", () => {
     const withValue = buildBacklogShareText({ unplayed: 75, valueCents: 123456 }, "https://ruletazo.app");
     expect(withValue.text).toContain("75 juegos de Steam sin estrenar");
     expect(withValue.text).toMatch(/1\.235/);
-    expect(withValue.url).toBe("https://ruletazo.app");
+    expect(withValue.url).toBe("https://ruletazo.app/?ref=compartido");
 
     // Sin precios cargados todavía: no inventa un valor.
     const withoutValue = buildBacklogShareText({ unplayed: 75, valueCents: 0 }, "https://ruletazo.app");
