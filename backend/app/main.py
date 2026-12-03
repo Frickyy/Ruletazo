@@ -12,7 +12,7 @@ from app.core.security_headers import SecurityHeadersMiddleware
 from app.core.static_files import FrontendStaticFiles
 from app.db.backup import backup_loop
 from app.db.session import SessionLocal, init_db
-from app.routers import auth, duration_pages, feedback, forum, games, profiles, rooms, short_links, usage
+from app.routers import auth, duration_pages, feedback, forum, game_lists, games, profiles, rooms, short_links, usage
 from app.services import duration_pages as duration_pages_service
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -68,6 +68,8 @@ app.include_router(feedback.router)
 app.include_router(usage.router)
 # Antes que el frontend (montado en "/"): /cuanto-dura/... son páginas hechas por el backend.
 app.include_router(duration_pages.router)
+# Las listas por tema (/listas/...), también hechas por el backend.
+app.include_router(game_lists.router)
 # Links cortos para los videos (ruletazo.app/yt), también antes que el frontend.
 app.include_router(short_links.router)
 

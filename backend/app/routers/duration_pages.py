@@ -10,7 +10,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
-from app.services import duration_pages
+from app.services import duration_pages, game_lists
 from app.services.duration_pages import PageEntry
 
 router = APIRouter(tags=["cuanto-dura"])
@@ -39,6 +39,13 @@ h1{margin-top:12px}
 .ctabox p{margin:6px 0 14px;color:#ddd6ce}.ctabox .cta{margin:0}
 .games{list-style:none;margin:8px 0 0;padding:0;columns:2 240px;column-gap:24px}
 .games li{break-inside:avoid;margin:0 0 6px}.games small{color:var(--muted)}
+.picks{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:14px;counter-reset:pick}
+.pick{display:grid;grid-template-columns:184px 1fr;gap:16px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);counter-increment:pick}
+.pick img{width:184px;height:auto;border-radius:8px}
+.pick h2{margin:0 0 4px;font-size:20px}.pick h2::before{content:counter(pick) ". ";color:var(--muted)}
+.pick p{margin:0 0 4px;color:#ddd6ce}.pick .pick__hours strong{color:var(--accent)}
+.lists{margin:8px 0 18px;padding-left:20px}.lists li{margin:0 0 10px}.lists small{display:block;color:var(--muted)}
+@media (max-width:560px){.pick{grid-template-columns:1fr}.pick img{width:100%;max-width:460px}}
 """
 
 
@@ -129,7 +136,15 @@ def _game_link(entry: PageEntry) -> str:
     return f'<li><a href="{BASE}{escape(entry.page.slug)}">{escape(display_name(entry.page.name))}</a> <small>{short_hours(entry.hours)}</small></li>'
 
 
-def render_page(entry: PageEntry, related: list[PageEntry]) -> str:
+def _lists_box(lists) -> str:
+    if not lists:
+        return ""
+    links = "".join(f'<li><a href="{escape(href)}">{escape(title)}</a></li>' for href, title in lists)
+    return f'<div class="more"><strong>Aparece en estas listas</strong><ul class="games">{links}</ul></div>'
+
+
+def render_page(entry: PageEntry, related: list[PageEntry], lists: list[tuple[str, str]] = ()) -> str:
+    """`lists`: (dirección, título) de las listas de /listas/ en las que aparece el juego."""
     page, details = entry.page, entry.details
     name = display_name(page.name)
     times = []
@@ -157,7 +172,7 @@ def render_page(entry: PageEntry, related: list[PageEntry]) -> str:
 <p class="facts"><a href="https://store.steampowered.com/app/{page.appid}/">Ver en Steam</a></p>
 {synopsis}
 <div class="ctabox"><strong>¿Lo tenés en Steam?</strong><p>Pegá tu perfil y dejá que la ruleta elija qué jugar hoy: te muestra cuánto dura cada juego antes de empezarlo. Gratis y sin anuncios.</p><a class="cta" href="/?ref=cuanto-dura">Girar la ruleta gratis →</a></div>
-<div class="more"><strong>Otros juegos que duran parecido</strong><ul class="games">{"".join(_game_link(other) for other in related)}</ul><p><a href="{BASE}">Ver todos los juegos</a></p></div>"""
+{_lists_box(lists)}<div class="more"><strong>Otros juegos que duran parecido</strong><ul class="games">{"".join(_game_link(other) for other in related)}</ul><p><a href="{BASE}">Ver todos los juegos</a></p></div>"""
     description = f"{name}: {short_hours(entry.hours)} para terminarlo"
     if _story_differs(page.quick_hours, entry.hours):
         description += f", {short_hours(page.quick_hours)} yendo directo a la historia"
@@ -196,6 +211,7 @@ def render_index(all_entries: list[PageEntry]) -> str:
     body = f"""<h1>¿Cuánto dura cada juego?</h1>
 <p class="lead">Cuántas horas se tarda en terminar {len(all_entries)} juegos populares de Steam, según IGDB. Para elegir uno que entre en tu semana.</p>
 <a class="cta" href="/?ref=cuanto-dura">Girar la ruleta gratis →</a>
+<p><a href="/listas/">Listas por tema: juegos de terror cortos, para jugar de a dos, para una tarde…</a></p>
 {"".join(sections)}
 <div class="ctabox"><strong>¿No sabés cuál empezar?</strong><p>Ruletazo elige por vos un juego de tu biblioteca de Steam y te muestra cuánto dura antes de arrancar.</p><a class="cta" href="/?ref=cuanto-dura">Probar Ruletazo</a></div>"""
     return _layout(
@@ -237,4 +253,6 @@ def game_page(slug: str, db: Session = Depends(get_db)) -> HTMLResponse:
     entry = duration_pages.entry_by_slug(db, slug)
     if entry is None:
         return HTMLResponse(render_not_found(), status_code=404, headers={"Cache-Control": "no-cache"})
-    return HTMLResponse(render_page(entry, duration_pages.related(duration_pages.entries(db), entry)), headers=CACHE)
+    all_entries = duration_pages.entries(db)
+    lists = [(f"/listas/{game_list.slug}", game_list.heading) for game_list in game_lists.lists_with(entry.page.appid, all_entries)]
+    return HTMLResponse(render_page(entry, duration_pages.related(all_entries, entry), lists), headers=CACHE)
