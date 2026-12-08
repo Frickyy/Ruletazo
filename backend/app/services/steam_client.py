@@ -22,9 +22,21 @@ _RESOLUTION_CACHE_TTL_SECONDS = 3600
 _resolution_cache: dict[str, tuple[str, float]] = {}
 _resolution_lock = asyncio.Lock()
 
+# GetSchemaForGame (nombres e íconos de los logros) a veces tarda más de los 10 s de siempre,
+# sobre todo en juegos con muchos logros: tiene más margen y un segundo intento.
+SCHEMA_TIMEOUT_SECONDS = 12.0
+
 
 class SteamAPIError(Exception):
     """Error genérico al comunicarse con la Steam Web API."""
+
+
+class SteamHTTPError(SteamAPIError):
+    """Steam contestó con un código de error HTTP (queda en `status_code`)."""
+
+    def __init__(self, message: str, status_code: int) -> None:
+        super().__init__(message)
+        self.status_code = status_code
 
 
 class InvalidSteamIDError(SteamAPIError):
@@ -186,57 +198,81 @@ class SteamClient:
             "total": len(achievements),
         }
 
-    async def get_player_achievements(self, steam_id: str, appid: int) -> dict:
-        """Devuelve logros desbloqueados y totales del usuario para un juego."""
-        response, schema_response = await asyncio.gather(
-            self._get(
+    async def get_player_achievement_list(self, steam_id: str, appid: int) -> list[dict]:
+        """Tus logros de un juego tal cual los da Steam (`apiname`, `achieved` 1/0), sin nombres ni
+        íconos (esos van en get_achievement_schema). Lista vacía si el juego no tiene logros."""
+        try:
+            response = await self._get(
                 "/ISteamUserStats/GetPlayerAchievements/v0001/",
                 params={"key": self._api_key, "steamid": steam_id, "appid": appid, "format": "json"},
-            ),
-            self._get(
-                "/ISteamUserStats/GetSchemaForGame/v2/",
-                params={"key": self._api_key, "appid": appid, "format": "json"},
-            ),
+                retries=1,
+            )
+        except SteamHTTPError as exc:
+            # 400: el juego no tiene logros ("Requested app has no stats"). 403: tus logros son privados.
+            if exc.status_code == 400:
+                return []
+            if exc.status_code == 403:
+                raise PrivateProfileError("Los logros de este perfil son privados.") from exc
+            raise
+        return response.json().get("playerstats", {}).get("achievements", []) or []
+
+    async def get_achievement_schema(self, appid: int) -> dict[str, dict]:
+        """Nombre, descripción e íconos de cada logro del juego, por `apiname`. Son iguales para
+        todos los jugadores: achievements_service los guarda. Vacío si el juego no tiene logros."""
+        response = await self._get(
+            "/ISteamUserStats/GetSchemaForGame/v2/",
+            params={"key": self._api_key, "appid": appid, "format": "json"},
+            timeout=SCHEMA_TIMEOUT_SECONDS,
+            retries=1,
         )
-        data = response.json().get("playerstats", {})
-        achievements = data.get("achievements", [])
-        schema_achievements = schema_response.json().get("game", {}).get("availableGameStats", {}).get("achievements", [])
-        schema_by_api_name = {achievement.get("name"): achievement for achievement in schema_achievements}
+        achievements = response.json().get("game", {}).get("availableGameStats", {}).get("achievements", []) or []
         return {
-            "unlocked": sum(1 for achievement in achievements if achievement.get("achieved") == 1),
-            "total": len(achievements),
-            "achievements": [
-                {
-                    "name": schema_by_api_name.get(achievement.get("apiname"), {}).get("displayName", "Logro sin nombre"),
-                    "description": schema_by_api_name.get(achievement.get("apiname"), {}).get("description", "Sin descripción disponible."),
-                    "icon": schema_by_api_name.get(achievement.get("apiname"), {}).get("icon", ""),
-                    "icon_gray": schema_by_api_name.get(achievement.get("apiname"), {}).get("icongray", ""),
-                    "achieved": achievement.get("achieved") == 1,
-                }
-                for achievement in achievements
-            ],
+            achievement["name"]: {
+                "name": achievement.get("displayName", ""),
+                "description": achievement.get("description", ""),
+                "icon": achievement.get("icon", ""),
+                "icon_gray": achievement.get("icongray", ""),
+            }
+            for achievement in achievements
+            if achievement.get("name")
         }
 
-    async def _get(self, path: str, params: dict, require_key: bool = True) -> httpx.Response:
+    async def _get(
+        self,
+        path: str,
+        params: dict,
+        require_key: bool = True,
+        timeout: float | None = None,
+        retries: int = 0,
+    ) -> httpx.Response:
+        """GET a la Steam Web API. `timeout` cambia el límite de este pedido y `retries` es cuántas
+        veces se vuelve a intentar si falla la red o Steam no contesta a tiempo (no si contesta con error)."""
         if require_key and not self._api_key:
             raise SteamAPIError("Falta STEAM_API_KEY: configurala en backend/.env (ver .env.example).")
 
-        try:
-            response = await self._client.get(path, params=params)
-        except httpx.HTTPError as exc:
-            logger.error("Fallo de red llamando a %s: %s", path, exc)
-            raise SteamAPIError(f"No se pudo conectar con la Steam Web API: {exc}") from exc
+        options = {"timeout": timeout} if timeout is not None else {}
+        for attempt in range(retries + 1):
+            try:
+                response = await self._client.get(path, params=params, **options)
+                break
+            except httpx.HTTPError as exc:
+                if attempt < retries:
+                    # Steam a veces se cuelga con un pedido y contesta bien el siguiente.
+                    logger.warning("Steam no contestó %s (%r): se vuelve a intentar", path, exc)
+                    continue
+                logger.error("Fallo de red llamando a %s: %s", path, exc)
+                raise SteamAPIError(f"No se pudo conectar con la Steam Web API: {exc}") from exc
 
         if response.status_code == 429:
             # Nos pasamos de pedidos: se frena la clasificación en segundo plano, que es la que
             # más pide, para que la página (perfiles, biblioteca) siga funcionando.
             throttle.cool_down("achievements")
             logger.warning("Steam Web API respondió 429 (demasiados pedidos) en %s", path)
-            raise SteamAPIError("Steam Web API respondió 429.")
+            raise SteamHTTPError("Steam Web API respondió 429.", 429)
         if response.status_code == 401:
             logger.warning("Steam API respondió 401 (API key inválida) en %s", path)
-            raise SteamAPIError("Steam API Key inválida (revisá STEAM_API_KEY en tu backend/.env).")
+            raise SteamHTTPError("Steam API Key inválida (revisá STEAM_API_KEY en tu backend/.env).", 401)
         if response.status_code >= 400:
             logger.warning("Steam Web API respondió %s en %s", response.status_code, path)
-            raise SteamAPIError(f"Steam Web API respondió {response.status_code}.")
+            raise SteamHTTPError(f"Steam Web API respondió {response.status_code}.", response.status_code)
         return response

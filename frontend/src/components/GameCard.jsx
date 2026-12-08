@@ -199,6 +199,9 @@ function GameCard({ game, isStale = false, isDemo = false, onToggleFavorite, onS
               <span style={{ width: `${achievementPercent}%` }} />
             </div>
           )}
+          {achievementProgress?.total > 0 && achievementProgress.names_available === false && (
+            <p className="game-achievements__note">{t("Steam no mandó los nombres de los logros. Probá de nuevo en un rato.")}</p>
+          )}
           {achievementProgress?.achievements?.length > 0 && (
             <div className="game-achievements__list">
               {achievementProgress.achievements.map((achievement, index) => {

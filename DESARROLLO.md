@@ -164,7 +164,7 @@ Con esos datos también hay páginas para buscadores: `/cuanto-dura/<juego>` (un
 | `POST` | `/api/games/library/enrich` | Busca en IGDB la duración de toda la biblioteca (la primera vez) y completa tu progreso de logros de un lote chico (si lo activaste en tu perfil) |
 | `PUT` | `/api/games/state` | Marca un juego como jugando, terminado o abandonado (requiere sesión) |
 | `GET` | `/api/games/states/summary` | Cuántos juegos hay en cada estado y cuántos se terminaron en el año |
-| `GET` | `/api/games/achievements` | Progreso de logros de un juego |
+| `GET` | `/api/games/achievements` | Progreso de logros de un juego. Los nombres e íconos se guardan en la base; si Steam no los manda, `names_available` viene en `false` y llega solo el conteo |
 | `POST` / `DELETE` | `/api/games/favorites` | Agrega o quita un favorito (requiere sesión) |
 | `POST` / `DELETE` | `/api/games/hidden` | Oculta un juego de la ruleta o lo vuelve a mostrar (requiere sesión) |
 | `GET` | `/api/auth/login` | Inicia sesión con Steam (OpenID) |
