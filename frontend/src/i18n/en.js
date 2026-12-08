@@ -243,6 +243,7 @@ const en = {
   "Logros": "Achievements",
   "No disponible": "Not available",
   "Logro sin nombre": "Unnamed achievement",
+  "Steam no mandó los nombres de los logros. Probá de nuevo en un rato.": "Steam didn't send the achievement names. Try again in a while.",
   "Sin descripción.": "No description.",
   "Gratis": "Free",
 

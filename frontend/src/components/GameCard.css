@@ -363,6 +363,13 @@ a.critics__item:focus-visible {
   background: var(--accent);
 }
 
+/* Steam no mandó los nombres e íconos: queda solo el conteo y la barra. */
+.game-achievements__note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
 .game-achievements__list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
