@@ -13,7 +13,7 @@ from app.core.security import current_steam_id, require_steam_id
 from app.db.session import get_db
 from app.models.game import CachedLibraryEntry
 from app.schemas.game import Game
-from app.services import forum_service, favorites_service, game_details_service, hidden_service, library_service
+from app.services import achievements_service, forum_service, favorites_service, game_details_service, hidden_service, library_service
 from app.services.steam_client import InvalidSteamIDError, PrivateProfileError, SteamAPIError, SteamClient
 
 router = APIRouter(prefix="/api/games", tags=["games"])
@@ -238,11 +238,16 @@ async def get_classification_status(
 
 
 @router.get("/achievements", dependencies=[Depends(steam_reads)])
-async def get_player_achievements(steamid: str = Query(...), appid: int = Query(...)) -> dict:
-    """Devuelve el progreso de logros del usuario para el juego elegido."""
+async def get_player_achievements(
+    steamid: str = Query(...),
+    appid: int = Query(...),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Devuelve el progreso de logros del usuario para el juego elegido, con el nombre e ícono de
+    cada logro (guardados en la base: ver achievements_service)."""
     resolved_id = await _unwrap_steam_errors(library_service.resolve_steam_id(steamid))
     async with SteamClient() as client:
-        return await _unwrap_steam_errors(client.get_player_achievements(resolved_id, appid))
+        return await _unwrap_steam_errors(achievements_service.get_player_achievements(db, client, resolved_id, appid))
 
 
 @router.post("/library/classify", dependencies=[Depends(background)])

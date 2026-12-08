@@ -90,6 +90,22 @@ class CachedGameDetails(Base):
     fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
 
 
+class AchievementSchema(Base):
+    """Nombres, descripciones e íconos de los logros de un juego (GetSchemaForGame de Steam).
+
+    Son iguales para todos los jugadores y casi no cambian, así que se guardan por `appid`
+    (ver `services/achievements_service.py`). Antes se le pedían a Steam cada vez que alguien
+    abría los logros de la tarjeta, y ese pedido a veces tardaba más de 10 s y cortaba la ventana.
+    """
+
+    __tablename__ = "achievement_schemas"
+
+    appid: Mapped[int] = mapped_column(Integer, primary_key=True)
+    # {apiname: {"name", "description", "icon", "icon_gray"}}. Vacío si el juego no tiene logros.
+    achievements: Mapped[dict] = mapped_column(JSON, default=dict)
+    fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
+
+
 class DurationPage(Base):
     """Un juego con página propia en /cuanto-dura/<slug> (ver services/duration_pages.py).
 
