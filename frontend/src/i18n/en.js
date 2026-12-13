@@ -732,6 +732,14 @@ const en = {
   "Para girar: clic derecho en la fuente → «Interactuar», y tocá la ruleta o apretá la barra espaciadora.": "To spin: right-click the source → “Interact”, then click the roulette or press the space bar.",
   "¿Usás captura de ventana? Abrí la dirección en el navegador con fondo verde y recortalo con el filtro «Clave cromática».": "Using window capture? Open the address in your browser with the green background and key it out with the “Chroma Key” filter.",
   "Nunca salen juegos +18 ni programas, y los últimos que salieron no se repiten enseguida. El perfil y los «Detalles de juegos» tienen que ser públicos en Steam.": "Adult games and software never come up, and the latest picks don't repeat right away. Your profile and “Game details” must be public on Steam.",
+  "En Argentina Steam cobra en dólares; la tarjeta puede sumar impuestos.": "In Argentina Steam charges in US dollars; your card may add taxes.",
+  "No se vende en {country}": "Not sold in {country}",
+  "(EE. UU.)": "(US)",
+  "Precio normal: {price}": "Regular price: {price}",
+  "El precio de hoy dividido las horas de la historia con algunos extras, según IGDB": "Today's price divided by the hours for the story plus some extras, according to IGDB",
+  "Por hora": "Per hour",
+  "Tienda de": "Store:",
+  "País de la tienda de Steam": "Steam store country",
 };
 
 export default en;

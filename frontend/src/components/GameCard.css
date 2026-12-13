@@ -428,3 +428,20 @@ a.critics__item:focus-visible {
     width: 100%;
   }
 }
+
+/* Precio de la tienda de tu país: descuento, precio por hora y país elegido. */
+.price__discount {
+  color: var(--accent);
+  font-size: 0.8125rem;
+}
+
+.price__country select {
+  max-width: 9.5rem;
+  padding: 0 0.1rem;
+  border: 0;
+  border-bottom: 1px dashed var(--line);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
