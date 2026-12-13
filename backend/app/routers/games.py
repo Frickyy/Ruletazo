@@ -13,7 +13,7 @@ from app.core.security import current_steam_id, require_steam_id
 from app.db.session import get_db
 from app.models.game import CachedLibraryEntry
 from app.schemas.game import Game
-from app.services import achievements_service, forum_service, favorites_service, game_details_service, hidden_service, library_service
+from app.services import achievements_service, forum_service, favorites_service, game_details_service, hidden_service, library_service, regional_prices
 from app.services.steam_client import InvalidSteamIDError, PrivateProfileError, SteamAPIError, SteamClient
 
 router = APIRouter(prefix="/api/games", tags=["games"])
@@ -115,6 +115,30 @@ def build_daily_game(db: Session, day: date) -> DailyGame:
 def get_daily_game(db: Session = Depends(get_db)) -> DailyGame:
     """El juego del día de la comunidad y cuántos lo tienen. No expone a nadie: es solo un conteo."""
     return build_daily_game(db, date.today())
+
+
+class RegionalPrice(BaseModel):
+    currency: str
+    final: int
+    initial: int
+    discount_percent: int
+
+
+class RegionalPrices(BaseModel):
+    cc: str
+    prices: dict[int, RegionalPrice | None]
+
+
+@router.get("/prices", response_model=RegionalPrices, dependencies=[Depends(steam_reads)])
+async def get_regional_prices(
+    appids: str = Query(..., max_length=600, pattern=r"^\d{1,10}(,\d{1,10})*$", description="Appids separados por coma (hasta 50)."),
+    cc: str = Query(default="us", max_length=2, description="País de la tienda (ar, mx, es, us…)."),
+) -> RegionalPrices:
+    """Precio actual en la tienda de Steam del país pedido, para el "precio por hora". No usa la base:
+    una demora de Steam no deja ocupada ninguna conexión."""
+    ids = [int(appid) for appid in appids.split(",")][: regional_prices.MAX_APPIDS]
+    country = regional_prices.normalize_country(cc)
+    return RegionalPrices(cc=country, prices=await regional_prices.get_prices(ids, country))
 
 
 @router.get("/random", response_model=Game, dependencies=[Depends(steam_reads)])
