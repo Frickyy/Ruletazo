@@ -1,6 +1,7 @@
-import { Critics, Verdict, formatPrice } from "./GameCard.jsx";
+import { Critics, Verdict } from "./GameCard.jsx";
 import GameStatePicker from "./GameStatePicker.jsx";
 import DurationValue from "./DurationValue.jsx";
+import PriceValue from "./PriceValue.jsx";
 import { formatNumber, t } from "../i18n/index.js";
 import "./GameCard.css";
 
@@ -63,10 +64,12 @@ function GameInfo({ game, onSetState }) {
             <dt>{t("Dificultad de logros")}</dt>
             <dd>{t(game.achievement_difficulty)}</dd>
           </div>
-          {game.price_cents != null && (
+          {game.appid > 0 && (
             <div>
               <dt>{t("Precio")}</dt>
-              <dd className="mono">{formatPrice(game.price_cents)}</dd>
+              <dd>
+                <PriceValue game={game} />
+              </dd>
             </div>
           )}
         </dl>

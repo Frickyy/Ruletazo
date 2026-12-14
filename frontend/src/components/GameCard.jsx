@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import GameStatePicker from "./GameStatePicker.jsx";
 import DurationValue from "./DurationValue.jsx";
+import PriceValue from "./PriceValue.jsx";
 import { shareDoneLabel, shareResult } from "../services/shareResult.js";
 import { track } from "../services/track.js";
 import { formatNumber, locale, t } from "../i18n/index.js";
@@ -159,10 +160,12 @@ function GameCard({ game, isStale = false, isDemo = false, onToggleFavorite, onS
             <dt>{t("Dificultad de logros")}</dt>
             <dd>{t(game.achievement_difficulty)}</dd>
           </div>
-          {game.price_cents != null && (
+          {game.appid > 0 && (
             <div>
               <dt>{t("Precio")}</dt>
-              <dd className="mono">{formatPrice(game.price_cents)}</dd>
+              <dd>
+                <PriceValue game={game} />
+              </dd>
             </div>
           )}
           {!isDemo && (

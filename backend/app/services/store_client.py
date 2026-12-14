@@ -130,6 +130,20 @@ class SteamStoreClient:
             "store_available": True,
         }
 
+    async def get_price_overviews(self, appids: list[int], cc: str) -> dict[int, dict | None] | None:
+        """Precio actual de varios juegos en el país `cc` (un solo pedido: con `filters=price_overview`
+        appdetails acepta varios appids). None si Steam no respondió."""
+        from app.services.regional_prices import parse_price_overviews
+
+        if not appids:
+            return {}
+        payload = await self._get_json(
+            "store", "/api/appdetails", {"appids": ",".join(str(appid) for appid in appids), "filters": "price_overview", "cc": cc}
+        )
+        if payload is None:
+            return None
+        return parse_price_overviews(payload, appids)
+
     async def get_metacritic(self, appid: int) -> dict | None:
         """{"score", "url"} de Metacritic según la ficha de Steam; score None si no tiene.
         None si Steam no respondió (se reintenta la próxima vez)."""
