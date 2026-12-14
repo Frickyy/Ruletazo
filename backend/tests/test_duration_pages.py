@@ -164,6 +164,9 @@ def test_game_page(db_session):
     assert '"timeRequired": "PT10H"' in html
     assert 'href="/cuanto-dura/portal"' in html  # otro juego que dura parecido
     assert response.headers["cache-control"] == "public, max-age=3600"
+    # Precio por hora: lo completa /precio-hora.js con el precio de la tienda del país de quien mira.
+    assert '<p class="price" data-appid="620" data-hours="10.40" hidden></p>' in html
+    assert '<script src="/precio-hora.js" defer></script>' in html
 
 
 def test_unknown_or_not_credible_game_is_a_404(db_session):
