@@ -18,6 +18,7 @@ router = APIRouter(tags=["cuanto-dura"])
 SITE = "https://ruletazo.app"
 BASE = "/cuanto-dura/"
 CACHE = {"Cache-Control": "public, max-age=3600"}
+PRICE_SCRIPT = "/precio-hora.js"
 # Rangos del índice, en horas: [desde, hasta).
 RANGES = [
     ("Para una tarde", "menos de 5 horas", 0, 5),
@@ -44,6 +45,7 @@ h1{margin-top:12px}
 .pick img{width:184px;height:auto;border-radius:8px}
 .pick h2{margin:0 0 4px;font-size:20px}.pick h2::before{content:counter(pick) ". ";color:var(--muted)}
 .pick p{margin:0 0 4px;color:#ddd6ce}.pick .pick__hours strong{color:var(--accent)}
+.price{margin:0 0 22px;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:#ddd6ce}.price strong{color:var(--accent)}.price small{color:var(--muted)}.price select{background:transparent;color:inherit;font:inherit;border:0;border-bottom:1px dashed var(--line)}.price s{color:var(--muted)}
 .lists{margin:8px 0 18px;padding-left:20px}.lists li{margin:0 0 10px}.lists small{display:block;color:var(--muted)}
 @media (max-width:560px){.pick{grid-template-columns:1fr}.pick img{width:100%;max-width:460px}}
 """
@@ -95,7 +97,7 @@ def _json_ld(data: dict) -> str:
     return text.replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
 
 
-def _layout(*, title: str, description: str, path: str, body: str, image: str = f"{SITE}/og-image.png", json_ld: dict | None = None) -> str:
+def _layout(*, title: str, description: str, path: str, body: str, image: str = f"{SITE}/og-image.png", json_ld: dict | None = None, scripts: tuple[str, ...] = ()) -> str:
     url = f"{SITE}{path}"
     ld = f'<script type="application/ld+json">{_json_ld(json_ld)}</script>\n' if json_ld else ""
     return f"""<!doctype html>
@@ -116,7 +118,7 @@ def _layout(*, title: str, description: str, path: str, body: str, image: str = 
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="/landing.css" />
 <style>{STYLE}</style>
-{ld}</head>
+{ld}{"".join(f'<script src="{escape(src)}" defer></script>' + chr(10) for src in scripts)}</head>
 <body>
 <header><a href="/"><img src="/favicon.svg" alt="" />Ruletazo</a></header>
 <main>
@@ -166,6 +168,7 @@ def render_page(entry: PageEntry, related: list[PageEntry], lists: list[tuple[st
 <div class="answer"><strong>{hours_text(entry.hours).capitalize()}</strong><span>para terminarlo, con la historia y algunos extras</span></div>
 {f'<ul class="times">{"".join(times)}</ul>' if times else ""}
 <p class="source">Según lo que cargaron {people} en {source_link}. Es un promedio: cada uno juega a su ritmo.</p>
+<p class="price" data-appid="{page.appid}" data-hours="{entry.hours:.2f}" hidden></p>
 <img class="cover" src="{escape(_cover(entry))}" alt="{escape(name)}" width="460" height="215" loading="lazy" />
 {f'<p class="facts">{facts}</p>' if facts else ""}
 {reviews}
@@ -199,6 +202,8 @@ def render_page(entry: PageEntry, related: list[PageEntry], lists: list[tuple[st
         body=body,
         image=_cover(entry),
         json_ld=json_ld,
+        # Precio de hoy en la tienda de tu país y cuánto sale cada hora (sin JavaScript no se muestra nada).
+        scripts=(PRICE_SCRIPT,),
     )
 
 
