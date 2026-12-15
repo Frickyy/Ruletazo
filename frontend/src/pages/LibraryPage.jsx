@@ -351,7 +351,7 @@ function LibraryPage({
                 {game.name}
                 {game.source === "friend" && <span className="tag">{t("Familia")}</span>}
                 {game.source === "both" && <span className="tag">{t("Ambas")}</span>}
-                {game.state && (readOnly || game.source === "friend") && (
+                {game.state && readOnly && (
                   <span className={`tag tag--state tag--${game.state}`}>{t(STATE_LABELS[game.state])}</span>
                 )}
                 {game.coop && <span className="tag">{t("Coop")}</span>}
@@ -362,7 +362,7 @@ function LibraryPage({
                   .join(" — ")}
               </p>
               <div className="library-row__actions">
-                {!readOnly && game.source !== "friend" && (
+                {!readOnly && (
                   <GameStatePicker compact state={game.state} name={game.name} onChange={(state) => handleSetState(game, state)} />
                 )}
                 {onOpenForum && (

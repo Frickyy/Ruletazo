@@ -110,7 +110,7 @@ function GameCard({ game, isStale = false, isDemo = false, onToggleFavorite, onS
               {shareDoneLabel(shareStatus) ?? (shareStatus === "working" ? t("Armando la imagen…") : t("Compartir"))}
             </button>
           </div>
-          {onSetState && game.source !== "friend" && (
+          {onSetState && (
             <GameStatePicker state={game.state} onChange={(state) => onSetState(game, state)} />
           )}
           {onHide && (
