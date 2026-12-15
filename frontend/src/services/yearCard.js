@@ -126,17 +126,22 @@ export async function renderYearCard(profile) {
   });
 }
 
-/** En el celular abre el menú de compartir; en la compu (o si no se puede) la descarga. */
-export async function shareYearCard(profile) {
+/**
+ * En el celular (pantalla táctil) abre el menú de compartir. En la compu descarga la imagen y además
+ * la copia al portapapeles para pegarla con Ctrl+V: Chrome en Windows dice que puede compartir
+ * archivos, pero su menú no tiene "copiar" ni "guardar", y la imagen no se podía sacar de ahí.
+ * Devuelve "shared", "downloaded+copied" o "downloaded".
+ */
+export async function shareYearCard(profile, { touch = typeof matchMedia !== "undefined" && matchMedia("(hover: none)").matches } = {}) {
   const blob = await renderYearCard(profile);
   const year = profile.summary?.year ?? new Date().getFullYear();
   const file = new File([blob], `ruletazo-${year}.png`, { type: "image/png" });
-  if (navigator.canShare?.({ files: [file] })) {
+  if (touch && navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: t("Mi {year} en juegos", { year }) });
-      return;
+      return "shared";
     } catch (err) {
-      if (err?.name === "AbortError") return;
+      if (err?.name === "AbortError") return "cancelled";
     }
   }
   const url = URL.createObjectURL(blob);
@@ -145,6 +150,19 @@ export async function shareYearCard(profile) {
   link.download = file.name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const copied = await copyImage(blob);
+  return copied ? "downloaded+copied" : "downloaded";
+}
+
+/** Copia la imagen al portapapeles si el navegador lo permite (Chrome, Edge, Safari). */
+async function copyImage(blob) {
+  try {
+    if (typeof ClipboardItem === "undefined" || !navigator.clipboard?.write) return false;
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function loadImage(url) {

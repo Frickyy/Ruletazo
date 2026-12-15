@@ -740,6 +740,8 @@ const en = {
   "Por hora": "Per hour",
   "Tienda de": "Store:",
   "País de la tienda de Steam": "Steam store country",
+  "Descargada y copiada ✓": "Downloaded and copied ✓",
+  "Imagen descargada ✓": "Image downloaded ✓",
 };
 
 export default en;

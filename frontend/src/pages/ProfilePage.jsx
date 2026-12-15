@@ -85,6 +85,8 @@ function ProfilePage({ profileId, viewer, onLogin, onOpenForum, onAddToFamily, f
   const [saveError, setSaveError] = useState("");
   const [copied, setCopied] = useState(false);
   const [sharingYear, setSharingYear] = useState(false);
+  // Qué pasó con la imagen del año: se muestra en el botón un par de segundos.
+  const [yearShared, setYearShared] = useState(null);
   // Lo que marcó la sincronización con Steam al activarla ({ playing, finished }).
   const [syncResult, setSyncResult] = useState(null);
 
@@ -187,7 +189,11 @@ function ProfilePage({ profileId, viewer, onLogin, onOpenForum, onAddToFamily, f
               onClick={async () => {
                 setSharingYear(true);
                 try {
-                  await shareYearCard(profile);
+                  const result = await shareYearCard(profile);
+                  if (result !== "cancelled") {
+                    setYearShared(result);
+                    setTimeout(() => setYearShared(null), 3000);
+                  }
                 } catch {
                   setSaveError(t("No se pudo generar la imagen. Probá de nuevo."));
                 } finally {
@@ -195,7 +201,13 @@ function ProfilePage({ profileId, viewer, onLogin, onOpenForum, onAddToFamily, f
                 }
               }}
             >
-              {sharingYear ? t("Generando imagen…") : t("Compartir mi {year}", { year: summary.year })}
+              {sharingYear
+                ? t("Generando imagen…")
+                : yearShared === "downloaded+copied"
+                  ? t("Descargada y copiada ✓")
+                  : yearShared === "downloaded"
+                    ? t("Imagen descargada ✓")
+                    : t("Compartir mi {year}", { year: summary.year })}
             </button>
           )}
           {profile.is_me && profile.is_public && (
