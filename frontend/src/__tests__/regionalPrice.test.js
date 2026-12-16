@@ -1,9 +1,35 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { formatMoney, initialCountry, pricePerHour } from "../services/regionalPrice.js";
+import { COUNTRIES, COUNTRY_ZONES, countryFromTimeZone, formatMoney, initialCountry, pricePerHour } from "../services/regionalPrice.js";
 
 describe("país de la tienda con el que arranca", () => {
   it("el que elegiste antes manda", () => {
     expect(initialCountry({ saved: "mx", languages: ["es-AR"] })).toBe("mx");
+  });
+
+  it("si no, el de la zona horaria, aunque el idioma diga otro", () => {
+    expect(initialCountry({ timeZone: "America/Argentina/Cordoba", languages: ["es-ES"] })).toBe("ar");
+    expect(initialCountry({ timeZone: "America/Bogota", languages: ["en-US"] })).toBe("co");
+    expect(initialCountry({ saved: "es", timeZone: "America/Bogota" })).toBe("es");
+  });
+
+  it("una zona que no dice el país deja decidir al idioma", () => {
+    expect(initialCountry({ timeZone: "UTC", languages: ["es-AR"] })).toBe("ar");
+    expect(initialCountry({ timeZone: "Europe/Paris", languages: ["fr-FR"] })).toBe("us");
+  });
+
+  it("cada país de la lista tiene zonas válidas y que lo devuelven a él", () => {
+    for (const cc of COUNTRIES) {
+      for (const zone of COUNTRY_ZONES[cc].split(" ")) {
+        expect(() => new Intl.DateTimeFormat("es", { timeZone: zone }), zone).not.toThrow();
+        expect(countryFromTimeZone(zone), zone).toBe(cc);
+      }
+    }
+  });
+
+  it("las páginas ¿Cuánto dura…? usan las mismas zonas", () => {
+    const page = readFileSync("public/precio-hora.js", "utf8");
+    for (const cc of COUNTRIES) expect(page).toContain(`${cc}: "${COUNTRY_ZONES[cc]}"`);
   });
 
   it("si no, el del idioma del navegador", () => {
