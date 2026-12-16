@@ -7,8 +7,10 @@
  * biblioteca pero no para decirte cuánto te sale a vos. Este módulo pide al backend el precio del
  * país elegido (/api/games/prices) y lo guarda mientras dura la visita.
  *
- * El país se adivina por el idioma del navegador (es-AR → Argentina) y se puede cambiar: queda
- * guardado para las próximas visitas.
+ * El país se adivina por la zona horaria (America/Bogota → Colombia) y, si no alcanza, por el idioma
+ * del navegador (es-AR → Argentina). La zona va primero porque mucha gente de Latinoamérica tiene el
+ * navegador en español de España o de Estados Unidos. Se puede cambiar: queda guardado para las
+ * próximas visitas.
  */
 import { useSyncExternalStore } from "react";
 import api from "./api.js";
@@ -20,10 +22,44 @@ export const COUNTRIES = [
   "mx", "ni", "pa", "pe", "pr", "py", "sv", "us", "uy", "ve",
 ];
 const DEFAULT_COUNTRY = "us";
+// Zonas horarias de cada país. Está repetido en public/precio-hora.js: si cambia una, cambiá la otra.
+export const COUNTRY_ZONES = {
+  ar: "America/Buenos_Aires America/Cordoba America/Rosario America/Mendoza America/Catamarca America/Jujuy",
+  bo: "America/La_Paz",
+  br: "America/Sao_Paulo America/Bahia America/Fortaleza America/Recife America/Belem America/Manaus America/Cuiaba America/Campo_Grande America/Porto_Velho America/Boa_Vista America/Rio_Branco America/Maceio America/Araguaina America/Santarem America/Noronha America/Eirunepe",
+  cl: "America/Santiago America/Punta_Arenas America/Coyhaique Pacific/Easter",
+  co: "America/Bogota",
+  cr: "America/Costa_Rica",
+  do: "America/Santo_Domingo",
+  ec: "America/Guayaquil Pacific/Galapagos",
+  es: "Europe/Madrid Atlantic/Canary Africa/Ceuta",
+  gt: "America/Guatemala",
+  hn: "America/Tegucigalpa",
+  mx: "America/Mexico_City America/Cancun America/Merida America/Monterrey America/Matamoros America/Chihuahua America/Ciudad_Juarez America/Ojinaga America/Hermosillo America/Mazatlan America/Bahia_Banderas America/Tijuana",
+  ni: "America/Managua",
+  pa: "America/Panama",
+  pe: "America/Lima",
+  pr: "America/Puerto_Rico",
+  py: "America/Asuncion",
+  sv: "America/El_Salvador",
+  us: "America/New_York America/Detroit America/Chicago America/Denver America/Boise America/Phoenix America/Los_Angeles America/Anchorage Pacific/Honolulu",
+  uy: "America/Montevideo",
+  ve: "America/Caracas",
+};
 
-/** El país con el que arranca: el elegido antes y, si no, el del idioma del navegador. */
-export function initialCountry({ saved = null, languages = [] } = {}) {
+/** El país de una zona horaria, o null si no es de los de la lista (o es UTC). */
+export function countryFromTimeZone(timeZone) {
+  if (!timeZone) return null;
+  if (timeZone.startsWith("America/Argentina/")) return "ar";
+  if (/^America\/(Indiana|Kentucky|North_Dakota)\//.test(timeZone)) return "us";
+  return COUNTRIES.find((cc) => COUNTRY_ZONES[cc].split(" ").includes(timeZone)) || null;
+}
+
+/** El país con el que arranca: el elegido antes; si no, el de la zona horaria y, si no, el del idioma. */
+export function initialCountry({ saved = null, timeZone = null, languages = [] } = {}) {
   if (COUNTRIES.includes(saved)) return saved;
+  const fromZone = countryFromTimeZone(timeZone);
+  if (fromZone) return fromZone;
   for (const language of languages) {
     const region = String(language).split("-")[1]?.toLowerCase();
     if (COUNTRIES.includes(region)) return region;
@@ -40,8 +76,17 @@ function readSaved() {
   }
 }
 
+function readTimeZone() {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone;
+  } catch {
+    return null;
+  }
+}
+
 let current = initialCountry({
   saved: readSaved(),
+  timeZone: readTimeZone(),
   languages: typeof navigator === "undefined" ? [] : navigator.languages || [navigator.language],
 });
 const listeners = new Set();

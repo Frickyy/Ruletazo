@@ -1,11 +1,35 @@
 // Páginas "¿Cuánto dura…?": precio de hoy en la tienda de Steam de tu país y cuánto sale cada hora.
 // Lo arma el backend en <p class="price" data-appid data-hours hidden>; sin JavaScript no se muestra.
-// El país es el mismo que elegiste en la ruleta (localStorage "ruletazo.pais") o el del idioma del
-// navegador (es-AR → Argentina). Los países son los que acepta /api/games/prices.
+// El país es el mismo que elegiste en la ruleta (localStorage "ruletazo.pais"); si no, el de la zona
+// horaria y, si no, el del idioma del navegador (es-AR → Argentina). Los países son los que acepta /api/games/prices.
 (function () {
   var box = document.querySelector(".price[data-appid]");
   if (!box || !window.fetch) return;
   var COUNTRIES = ["ar", "bo", "br", "cl", "co", "cr", "do", "ec", "es", "gt", "hn", "mx", "ni", "pa", "pe", "pr", "py", "sv", "us", "uy", "ve"];
+  // Zonas horarias de cada país: las mismas que en src/services/regionalPrice.js.
+  var ZONES = {
+    ar: "America/Buenos_Aires America/Cordoba America/Rosario America/Mendoza America/Catamarca America/Jujuy",
+    bo: "America/La_Paz",
+    br: "America/Sao_Paulo America/Bahia America/Fortaleza America/Recife America/Belem America/Manaus America/Cuiaba America/Campo_Grande America/Porto_Velho America/Boa_Vista America/Rio_Branco America/Maceio America/Araguaina America/Santarem America/Noronha America/Eirunepe",
+    cl: "America/Santiago America/Punta_Arenas America/Coyhaique Pacific/Easter",
+    co: "America/Bogota",
+    cr: "America/Costa_Rica",
+    do: "America/Santo_Domingo",
+    ec: "America/Guayaquil Pacific/Galapagos",
+    es: "Europe/Madrid Atlantic/Canary Africa/Ceuta",
+    gt: "America/Guatemala",
+    hn: "America/Tegucigalpa",
+    mx: "America/Mexico_City America/Cancun America/Merida America/Monterrey America/Matamoros America/Chihuahua America/Ciudad_Juarez America/Ojinaga America/Hermosillo America/Mazatlan America/Bahia_Banderas America/Tijuana",
+    ni: "America/Managua",
+    pa: "America/Panama",
+    pe: "America/Lima",
+    pr: "America/Puerto_Rico",
+    py: "America/Asuncion",
+    sv: "America/El_Salvador",
+    us: "America/New_York America/Detroit America/Chicago America/Denver America/Boise America/Phoenix America/Los_Angeles America/Anchorage Pacific/Honolulu",
+    uy: "America/Montevideo",
+    ve: "America/Caracas",
+  };
   var KEY = "ruletazo.pais";
   var appid = box.getAttribute("data-appid");
   var hours = parseFloat(box.getAttribute("data-hours"));
@@ -17,9 +41,23 @@
       return null;
     }
   }
+  function fromZone() {
+    var zone = "";
+    try {
+      zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    } catch (e) {}
+    if (zone.indexOf("America/Argentina/") === 0) return "ar";
+    if (/^America\/(Indiana|Kentucky|North_Dakota)\//.test(zone)) return "us";
+    for (var i = 0; i < COUNTRIES.length; i++) {
+      if (zone && ZONES[COUNTRIES[i]].split(" ").indexOf(zone) >= 0) return COUNTRIES[i];
+    }
+    return null;
+  }
   function initial() {
     var s = saved();
     if (COUNTRIES.indexOf(s) >= 0) return s;
+    var zone = fromZone();
+    if (zone) return zone;
     var langs = navigator.languages || [navigator.language || ""];
     for (var i = 0; i < langs.length; i++) {
       var region = String(langs[i]).split("-")[1];
