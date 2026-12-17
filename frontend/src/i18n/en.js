@@ -10,6 +10,9 @@ const en = {
   "Foro": "Forum",
   "Idioma": "Language",
   "No se pudo iniciar sesión con Steam. Probá nuevamente.": "Couldn't sign in with Steam. Please try again.",
+  "Steam no está respondiendo. Probá de nuevo en unos minutos.": "Steam isn't responding. Try again in a few minutes.",
+  "Steam confirmó tu cuenta, pero tu navegador no guardó la sesión. Revisá que acepte cookies y probá de nuevo.":
+    "Steam confirmed your account, but your browser didn't keep the session. Check that it accepts cookies and try again.",
   "Sesión iniciada como {name}.": "Signed in as {name}.",
   "Sesión cerrada.": "Signed out.",
   "Ruletazo, ir a la ruleta": "Ruletazo, go to the wheel",

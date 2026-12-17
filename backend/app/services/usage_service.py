@@ -24,11 +24,25 @@ EVENTS = frozenset(
         "spin",  # giró con una biblioteca real
         "login_click",  # tocó "Iniciar sesión con Steam"
         "login_success",  # volvió de Steam con la sesión iniciada
+        "login_no_session",  # Steam lo confirmó pero el navegador volvió sin la sesión (cookie bloqueada o perdida)
         "share",  # compartió lo que le tocó
         "backlog_share",  # compartió su pila sin jugar
         "room_create",  # armó una sala grupal
         "streamer_overlay",  # abrió la ruleta del modo streamer (la fuente de OBS)
         "ui_error",  # una parte de la página falló al dibujarse (components/ErrorBoundary.jsx)
+    }
+)
+
+# Cómo terminó cada login, contado por el servidor (routers/auth.py): no se aceptan desde el navegador.
+# Los que empezaron y no tienen ningún final se quedaron en la página de Steam.
+LOGIN_EVENTS = frozenset(
+    {
+        "login_start",  # salió hacia Steam
+        "login_ok",  # Steam confirmó la cuenta
+        "login_owner",  # ídem, pero de quien mantiene la página: restarlo de login_start
+        "login_cancelled",  # Steam lo devolvió sin confirmar
+        "login_invalid",  # la respuesta no valía: otra dirección, sin firmar o rechazada por Steam
+        "login_steam_down",  # no se pudo consultar a Steam para confirmarla
     }
 )
 
@@ -59,7 +73,7 @@ def today() -> str:
 def record(db: Session, event: str, day: str | None = None) -> None:
     """Suma 1 al contador de `event` en `day` (hoy por defecto). En un solo UPDATE para que dos
     eventos al mismo tiempo no se pisen."""
-    if event not in EVENTS and not (event.startswith("src:") and event[4:] in SOURCES):
+    if event not in EVENTS | LOGIN_EVENTS and not (event.startswith("src:") and event[4:] in SOURCES):
         raise ValueError(f"Evento desconocido: {event}")
     stmt = insert(UsageCounter).values(day=day or today(), event=event, count=1)
     db.execute(stmt.on_conflict_do_update(index_elements=["day", "event"], set_={"count": UsageCounter.count + 1}))
