@@ -15,6 +15,8 @@ function SteamIdInput({ id, label, value, onChange, placeholder }) {
         value={value}
         onChange={(event) => onChange(event.target.value)}
         autoComplete="off"
+        autoCapitalize="none"
+        spellCheck={false}
       />
     </div>
   );

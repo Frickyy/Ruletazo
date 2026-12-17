@@ -7,6 +7,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.core.canonical_host import CanonicalHostMiddleware
 from app.core.config import get_settings
 from app.core.security_headers import SecurityHeadersMiddleware
 from app.core.static_files import FrontendStaticFiles
@@ -56,6 +57,8 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
+# www. y http:// van a la dirección principal (ver core/canonical_host.py).
+app.add_middleware(CanonicalHostMiddleware, site_url=settings.frontend_url if settings.is_production else "")
 # Encabezados de seguridad en todas las respuestas (ver core/security_headers.py).
 app.add_middleware(SecurityHeadersMiddleware, production=settings.is_production)
 

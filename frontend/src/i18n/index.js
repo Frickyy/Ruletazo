@@ -64,16 +64,20 @@ function remember(lang) {
   }
 }
 
+// La descripción que trae la página: la de la portada o la de la sección (la pone el servidor).
+let originalDescription = null;
+
 function applyToDocument(lang) {
   if (typeof document === "undefined") return;
   document.documentElement.lang = lang;
   const description = document.querySelector('meta[name="description"]');
   if (description) {
+    originalDescription ??= description.getAttribute("content");
     description.setAttribute(
       "content",
       lang === "en"
         ? "Can't decide what to play? Spin the wheel with your Steam library and your family's."
-        : "¿No sabés qué jugar? Girá la ruleta con tu biblioteca de Steam y la de tu familia.",
+        : originalDescription,
     );
   }
 }

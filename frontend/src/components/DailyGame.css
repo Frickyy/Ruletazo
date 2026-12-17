@@ -12,6 +12,7 @@
 
 .daily-game__cover {
   width: 184px;
+  height: auto;
   aspect-ratio: 460 / 215;
   object-fit: cover;
   border-radius: 9px;

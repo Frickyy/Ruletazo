@@ -12,6 +12,29 @@
   margin: 0 auto;
 }
 
+.main-panel:focus {
+  outline: none; /* recibe el foco solo desde "Ir al contenido" */
+}
+
+/* Para quien navega con teclado: aparece al tocar Tab y saltea la barra. */
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 20;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  color: var(--accent-ink);
+  transform: none;
+}
+
 /* ---------- Barra superior ----------
    Ocupa todo el ancho (translúcida, fija arriba); el contenido se alinea con la página.
    Logo a la izquierda, secciones en una cápsula al centro, cuenta a la derecha. */
@@ -39,6 +62,7 @@
 }
 
 .brand {
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
   gap: 0.65rem;
@@ -56,6 +80,10 @@
   height: 30px;
   flex: 0 0 auto;
   transition: transform 200ms ease;
+}
+
+.brand:hover {
+  color: var(--text);
 }
 
 .brand:hover .brand__mark {
@@ -99,6 +127,7 @@
 }
 
 .nav-link {
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
