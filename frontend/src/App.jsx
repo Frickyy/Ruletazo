@@ -110,15 +110,28 @@ function App() {
     dropRefParam();
     LEGACY_SESSION_KEYS.forEach((key) => localStorage.removeItem(key));
     const params = new URLSearchParams(window.location.search);
-    if (params.get("login") === "success") track("login_success");
-    if (params.get("auth_error")) setAuthMessage(t("No se pudo iniciar sesión con Steam. Probá nuevamente."));
+    const returnedFromSteam = params.get("login") === "success";
+    if (params.get("auth_error")) {
+      setAuthMessage(
+        params.get("auth_error") === "steam_unavailable"
+          ? t("Steam no está respondiendo. Probá de nuevo en unos minutos.")
+          : t("No se pudo iniciar sesión con Steam. Probá nuevamente."),
+      );
+    }
     if (params.get("auth_error") || params.get("login")) {
       window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
     }
     fetchSession()
       .then((session) => {
         setProfile(session);
-        if (session && params.get("login") === "success") setAuthMessage(t("Sesión iniciada como {name}.", { name: session.name }));
+        if (!returnedFromSteam) return;
+        // Se cuenta con la sesión ya confirmada: la dirección sola dice que Steam aceptó, no que la cookie quedó.
+        track(session ? "login_success" : "login_no_session");
+        setAuthMessage(
+          session
+            ? t("Sesión iniciada como {name}.", { name: session.name })
+            : t("Steam confirmó tu cuenta, pero tu navegador no guardó la sesión. Revisá que acepte cookies y probá de nuevo."),
+        );
       })
       .catch(() => setProfile(null))
       .finally(() => setSessionChecked(true));

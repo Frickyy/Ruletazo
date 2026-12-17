@@ -1,8 +1,10 @@
+import logging
 from urllib.parse import urlencode
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import RedirectResponse, Response
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -15,9 +17,10 @@ from app.core.security import (
     is_moderator,
 )
 from app.db.session import get_db
-from app.services import profile_service
+from app.services import profile_service, usage_service
 from app.services.steam_client import InvalidSteamIDError, SteamAPIError, SteamClient
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 STEAM_OPENID_URL = "https://steamcommunity.com/openid/login"
 
@@ -36,8 +39,9 @@ async def steam_profile(steamid: str) -> dict:
 
 
 @router.get("/login")
-async def steam_login(request: Request) -> RedirectResponse:
+async def steam_login(request: Request, db: Session = Depends(get_db)) -> RedirectResponse:
     """Inicia el flujo Steam OpenID y vuelve al frontend al terminar."""
+    _count(db, "login_start")
     callback_url = str(request.url_for("steam_auth_callback"))
     params = {
         "openid.ns": "http://specs.openid.net/auth/2.0",
@@ -51,16 +55,22 @@ async def steam_login(request: Request) -> RedirectResponse:
 
 
 @router.get("/callback", name="steam_auth_callback")
-async def steam_auth_callback(request: Request) -> RedirectResponse:
+async def steam_auth_callback(request: Request, db: Session = Depends(get_db)) -> RedirectResponse:
     """Valida la respuesta OpenID con Steam y entrega el SteamID al frontend."""
     params = dict(request.query_params)
     frontend_url = get_settings().frontend_url.rstrip("/")
 
+    def failed(reason: str, event: str, detail: str) -> RedirectResponse:
+        # Solo el motivo: nada de la dirección ni de la cuenta, que identifican a la persona.
+        logger.warning("login_failed reason=%s detail=%s", reason, detail)
+        _count(db, event)
+        return RedirectResponse(f"{frontend_url}/?auth_error={reason}")
+
     if params.get("openid.mode") != "id_res":
-        return RedirectResponse(f"{frontend_url}/?auth_error=cancelled")
+        return failed("cancelled", "login_cancelled", "mode_not_id_res")
 
     if not _is_assertion_for_this_site(params, str(request.url_for("steam_auth_callback"))):
-        return RedirectResponse(f"{frontend_url}/?auth_error=invalid_response")
+        return failed("invalid_response", "login_invalid", "not_for_this_site")
 
     verification_data = {key: value for key, value in params.items() if key.startswith("openid.")}
     verification_data["openid.mode"] = "check_authentication"
@@ -68,11 +78,13 @@ async def steam_auth_callback(request: Request) -> RedirectResponse:
     try:
         async with httpx.AsyncClient(timeout=10) as client:
             response = await client.post(STEAM_OPENID_URL, data=verification_data)
-    except httpx.HTTPError:
-        return RedirectResponse(f"{frontend_url}/?auth_error=steam_unavailable")
+    except httpx.HTTPError as exc:
+        return failed("steam_unavailable", "login_steam_down", type(exc).__name__)
 
-    if response.status_code >= 400 or "is_valid:true" not in response.text:
-        return RedirectResponse(f"{frontend_url}/?auth_error=invalid_response")
+    if response.status_code >= 400:
+        return failed("steam_unavailable", "login_steam_down", f"http_{response.status_code}")
+    if "is_valid:true" not in response.text:
+        return failed("invalid_response", "login_invalid", "rejected_by_steam")
 
     claimed_id = params.get("openid.claimed_id", "")
     prefixes = ("https://steamcommunity.com/openid/id/", "http://steamcommunity.com/openid/id/")
@@ -82,8 +94,9 @@ async def steam_auth_callback(request: Request) -> RedirectResponse:
             steam_id = claimed_id.removeprefix(prefix)
             break
     if not (steam_id.isdigit() and len(steam_id) == 17):
-        return RedirectResponse(f"{frontend_url}/?auth_error=invalid_steamid")
+        return failed("invalid_steamid", "login_invalid", "bad_steamid")
 
+    _count(db, "login_owner" if is_moderator(steam_id) else "login_ok")
     # El SteamID viaja en una cookie firmada (HttpOnly): el frontend lo obtiene de /api/auth/me
     # y nadie puede hacerse pasar por otro usuario editando la URL o localStorage.
     redirect = RedirectResponse(f"{frontend_url}/?login=success")
@@ -97,6 +110,15 @@ async def steam_auth_callback(request: Request) -> RedirectResponse:
         path="/",
     )
     return redirect
+
+
+def _count(db: Session, event: str) -> None:
+    """Estadística del login: si la base falla, el login sigue igual."""
+    try:
+        usage_service.record(db, event)
+    except SQLAlchemyError:
+        db.rollback()
+        logger.exception("login_count_failed event=%s", event)
 
 
 def _is_assertion_for_this_site(params: dict, callback_url: str) -> bool:
