@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { t } from "../i18n/index.js";
 import { track } from "../services/track.js";
 import SteamLoginButton from "./SteamLoginButton.jsx";
@@ -15,13 +15,21 @@ const TOUCH_SCREEN = typeof window !== "undefined" && window.matchMedia?.("(hove
  */
 function GuestStart({ onGuest, onLogin, label, submitLabel }) {
   const [profileLink, setProfileLink] = useState("");
+  const [missing, setMissing] = useState(false);
+  const inputRef = useRef(null);
 
   return (
     <form
       className="guest-start"
+      noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        if (!profileLink.trim()) return;
+        // El botón está siempre prendido: apagado parecía roto. Si falta el link, lo dice acá mismo.
+        if (!profileLink.trim()) {
+          setMissing(true);
+          inputRef.current?.focus();
+          return;
+        }
         track("guest_submit");
         onGuest(profileLink.trim());
       }}
@@ -31,18 +39,32 @@ function GuestStart({ onGuest, onLogin, label, submitLabel }) {
       </label>
       <div className="guest-start__row">
         <input
+          ref={inputRef}
           id="guest-start-profile"
+          name="steam-profile"
           className="text-input"
           placeholder="steamcommunity.com/id/…"
           value={profileLink}
-          onChange={(event) => setProfileLink(event.target.value)}
+          onChange={(event) => {
+            setProfileLink(event.target.value);
+            setMissing(false);
+          }}
+          aria-invalid={missing || undefined}
+          aria-describedby={missing ? "guest-start-error" : undefined}
+          spellCheck={false}
+          autoCapitalize="none"
           autoComplete="off"
           inputMode="url"
         />
-        <button type="submit" className="button button--primary" disabled={!profileLink.trim()}>
+        <button type="submit" className="button button--primary">
           {submitLabel ?? t("Girar con mi biblioteca")}
         </button>
       </div>
+      {missing && (
+        <p className="error-text guest-start__error" id="guest-start-error" role="alert">
+          {t("Pegá primero el link de tu perfil.")}
+        </p>
+      )}
       <details className="guest-start__help">
         <summary>{t("¿No sabés cuál es tu link?")}</summary>
         <ol>
@@ -67,6 +89,7 @@ function GuestStart({ onGuest, onLogin, label, submitLabel }) {
             </button>
           </p>
         ))}
+      <p className="guest-start__hint">{t("Gratis y sin publicidad. No vemos tu contraseña de Steam.")}</p>
     </form>
   );
 }

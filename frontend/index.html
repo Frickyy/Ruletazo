@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Ruletazo · ¿Qué jugar? La ruleta de tu biblioteca de Steam</title>
     <meta name="description" content="¿No sabés qué jugar? Girá la ruleta con tu biblioteca de Steam y la de tu familia." />
+    <!-- Una sola dirección por página: con ?ref= o ?lang= es la misma. El servidor la cambia en cada
+         sección (page_html en backend/app/core/static_files.py). -->
+    <link rel="canonical" href="__SITE_URL__/" />
     <meta name="theme-color" content="#131211" />
     <!-- Vista previa al compartir el link (WhatsApp, Discord, X…). __SITE_URL__ lo completa
          vite.config.js con SITE_URL al compilar: estas redes piden URLs absolutas. -->
@@ -29,9 +32,31 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+    <!-- solo portada -->
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "Ruletazo", "url": "https://ruletazo.app/", "inLanguage": ["es", "en"]}, {"@type": "WebApplication", "name": "Ruletazo", "url": "https://ruletazo.app/", "applicationCategory": "GameApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Una ruleta que elige qué jugar de tu biblioteca de Steam y la de tu familia. Gratis y sin publicidad.", "inLanguage": ["es", "en"]}]}</script>
+    <!-- /solo portada -->
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- solo portada -->
+      <!-- Lo que se lee antes de que cargue la app y lo que reciben los buscadores que no ejecutan
+           JavaScript. React lo reemplaza al arrancar. Mismo contenido que la portada (IdlePanel). -->
+      <main class="static-home">
+        <h1>¿Qué jugamos hoy?</h1>
+        <p>Ruletazo es una ruleta que elige qué jugar de tu biblioteca de Steam. Pegá el link de tu perfil y girá, o probala con juegos de ejemplo.</p>
+        <p>Cuando frena, te muestra cuánto dura el juego, qué opina la comunidad y cuántos logros te faltan. Podés filtrar los que nunca abriste, elegir por género y sumar la biblioteca de tu familia. Es gratis y sin publicidad.</p>
+        <ul>
+          <li><a href="/que-jugar-hoy/">¿Qué jugar hoy?</a></li>
+          <li><a href="/cuanto-dura/">Cuánto dura cada juego</a></li>
+          <li><a href="/listas/">Listas de juegos por tema</a></li>
+          <li><a href="/juegos-cortos-steam/">Juegos cortos</a></li>
+          <li><a href="/juegos-cooperativos-steam/">Juegos cooperativos</a></li>
+          <li><a href="/juegos-sin-estrenar-steam/">Juegos sin estrenar</a></li>
+          <li><a href="/what-to-play-steam/" lang="en">What to play (English)</a></li>
+        </ul>
+      </main>
+      <!-- /solo portada -->
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

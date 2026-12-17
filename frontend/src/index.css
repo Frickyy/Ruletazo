@@ -78,6 +78,16 @@ button {
   cursor: pointer;
 }
 
+/* Sin la espera del doble toque para hacer zoom. */
+a,
+button,
+input,
+select,
+summary,
+label {
+  touch-action: manipulation;
+}
+
 button:disabled {
   cursor: not-allowed;
 }
@@ -107,6 +117,39 @@ h3 {
   letter-spacing: -0.03em;
   line-height: 1.05;
   margin: 0;
+  text-wrap: balance;
+}
+
+/* Lo que trae index.html antes de que arranque la app (ver frontend/index.html). */
+.static-home {
+  display: grid;
+  gap: 0.75rem;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 7rem var(--gutter) 4rem;
+  color: var(--muted);
+}
+
+.static-home h1 {
+  color: var(--text);
+  font-size: clamp(2.25rem, 5vw, 3.25rem);
+}
+
+.static-home p {
+  max-width: 36rem;
+  margin: 0;
+}
+
+/* Quien pide menos movimiento en su sistema no ve transiciones ni desplazamientos animados. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* ---------- Controles compartidos ---------- */

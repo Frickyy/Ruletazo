@@ -37,6 +37,10 @@
   font-size: 0.8125rem;
 }
 
+.guest-start__error {
+  font-size: 0.875rem;
+}
+
 .guest-start__help {
   color: var(--muted);
   font-size: 0.8125rem;
@@ -44,6 +48,7 @@
 
 .guest-start__help summary {
   width: fit-content;
+  padding: 0.25rem 0;
   cursor: pointer;
   color: var(--accent);
 }

@@ -6,7 +6,17 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from app.core.static_files import APP_SECTIONS, IMMUTABLE, NO_CACHE, NOINDEX_TAG, SHORT, FrontendStaticFiles, page_html
+from app.core.static_files import (
+    APP_SECTIONS,
+    IMMUTABLE,
+    NO_CACHE,
+    NOINDEX_SECTIONS,
+    NOINDEX_TAG,
+    SECTION_META,
+    SHORT,
+    FrontendStaticFiles,
+    page_html,
+)
 
 REPO = Path(__file__).resolve().parents[2]
 INDEX_HTML = (
@@ -129,3 +139,46 @@ def test_the_real_index_has_the_og_url_the_server_rewrites():
 
     assert 'content="__SITE_URL__/sala/ABC123"' in page_html(index, "/sala/ABC123", indexable=True)
     assert NOINDEX_TAG in page_html(index, "/sala/ABC123", indexable=False)
+
+
+def _real_index() -> str:
+    return (REPO / "frontend" / "index.html").read_text(encoding="utf-8")
+
+
+def test_the_home_has_content_without_javascript():
+    """Los buscadores que no ejecutan JavaScript recibían una página vacía."""
+    index = _real_index()
+
+    assert index.count("<h1") == 1
+    assert 'href="/cuanto-dura/"' in index
+    assert '<link rel="canonical" href="__SITE_URL__/" />' in index
+    assert "application/ld+json" in index
+
+
+def test_public_sections_have_their_own_title_and_canonical():
+    html = page_html(_real_index(), "/obs", indexable=True)
+
+    assert "<title>Modo streamer · Ruletazo</title>" in html
+    assert '<meta property="og:title" content="Modo streamer · Ruletazo" />' in html
+    assert '<link rel="canonical" href="__SITE_URL__/obs" />' in html
+    assert html.count('rel="canonical"') == 1
+
+
+def test_the_home_content_stays_on_the_home():
+    html = page_html(_real_index(), "/foro/juego/620", indexable=True)
+
+    assert "<h1" not in html
+    assert "application/ld+json" not in html
+    assert '<div id="root">' in html
+
+
+def test_personal_sections_have_no_canonical():
+    assert 'rel="canonical"' not in page_html(_real_index(), "/perfil/123", indexable=False)
+
+
+def test_every_public_section_has_its_meta():
+    assert set(SECTION_META) == APP_SECTIONS - NOINDEX_SECTIONS - {"ruleta"}
+
+
+def test_the_old_roulette_address_points_to_the_home():
+    assert '<link rel="canonical" href="__SITE_URL__/" />' in page_html(_real_index(), "/ruleta", indexable=True)

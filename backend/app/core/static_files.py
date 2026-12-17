@@ -16,6 +16,7 @@ archivos, se devuelve index.html y el frontend arma la sección (ver `app_page` 
 
 import os
 import re
+from html import escape
 from pathlib import Path, PurePath
 from urllib.parse import quote
 
@@ -35,6 +36,21 @@ APP_SECTIONS = frozenset({"ruleta", "biblioteca", "familia", "foro", "perfil", "
 # van a Google. Con hash nunca se indexaron: así los perfiles siguen fuera de los buscadores.
 NOINDEX_SECTIONS = frozenset({"biblioteca", "familia", "perfil", "sala"})
 NOINDEX_TAG = '<meta name="robots" content="noindex" />'
+# Título y descripción de las secciones públicas, para buscadores y vistas previas: antes todas
+# llegaban con los de la portada. Los títulos son los mismos que pone usePageTitle en cada página.
+SECTION_META = {
+    "obs": (
+        "Modo streamer · Ruletazo",
+        "Poné la ruleta de tu biblioteca de Steam en tu stream: una fuente de navegador para OBS con fondo transparente. Gratis.",
+    ),
+    "foro": ("Foro · Ruletazo", "Reseñas con puntaje y discusiones de juegos de Steam, escritas por quienes los jugaron."),
+    "privacidad": ("Política de privacidad · Ruletazo", "Qué datos guarda Ruletazo, para qué los usa y cómo borrarlos."),
+    "terminos": ("Términos de uso · Ruletazo", "Las condiciones para usar Ruletazo, la ruleta de tu biblioteca de Steam."),
+}
+# Lo que es solo de la portada en index.html (datos estructurados y el texto que se ve sin JavaScript).
+_HOME_ONLY = re.compile(r"[ \t]*<!-- solo portada -->.*?<!-- /solo portada -->\n?", re.S)
+_CANONICAL = re.compile(r'(<link rel="canonical" href=")([^"]*)(" />)')
+_TITLE = re.compile(r"<title>[^<]*</title>")
 _OG_URL = re.compile(r'(<meta property="og:url" content=")([^"]*)(")')
 
 
@@ -63,13 +79,33 @@ def app_page(request_path: str) -> tuple[int, bool] | None:
     return 404, False
 
 
+def _with_meta(html: str, title: str, description: str) -> str:
+    html = _TITLE.sub(lambda _: f"<title>{escape(title)}</title>", html, count=1)
+    for attribute, value in (("property=\"og:title\"", title), ("name=\"description\"", description), ("property=\"og:description\"", description)):
+        html = re.sub(rf'(<meta {attribute} content=")[^"]*(")', lambda match: f"{match[1]}{escape(value)}{match[2]}", html, count=1)
+    return html
+
+
 def page_html(index_html: str, request_path: str, indexable: bool) -> str:
     """index.html para una sección: con su propia dirección en og:url (si quedaba la de la portada,
     Facebook y Messenger llevaban cualquier link compartido, una sala por ejemplo, a la portada) y,
-    si es algo personal, con noindex. La dirección va codificada: no puede meter HTML."""
+    si es algo personal, con noindex. Las públicas llevan su canonical, su título y su descripción.
+    La dirección va codificada: no puede meter HTML."""
     path = quote(request_path.rstrip("/") or "/")
-    html = _OG_URL.sub(lambda match: f"{match[1]}{match[2].rstrip('/')}{path}{match[3]}", index_html, count=1)
-    if not indexable:
+
+    def with_path(match: re.Match) -> str:
+        return f"{match[1]}{match[2].rstrip('/')}{path}{match[3]}"
+
+    html = _OG_URL.sub(with_path, _HOME_ONLY.sub("", index_html), count=1)
+    meta = SECTION_META.get(request_path.strip("/").split("/", 1)[0])
+    if indexable and meta:
+        html = _with_meta(html, *meta)
+    if indexable:
+        # /ruleta es la portada con otra dirección: su canonical queda en "/", como viene.
+        if path != "/ruleta":
+            html = _CANONICAL.sub(with_path, html, count=1)
+    else:
+        html = _CANONICAL.sub("", html, count=1)
         html = html.replace("</head>", f"  {NOINDEX_TAG}\n  </head>", 1)
     return html
 

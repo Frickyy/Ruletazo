@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { t } from "../i18n/index.js";
+import { getLang, t } from "../i18n/index.js";
 import FeedbackDialog from "./FeedbackDialog.jsx";
 import "./SiteFooter.css";
 
@@ -46,6 +46,8 @@ function SiteFooter({ config, onNavigate, user }) {
           <a href="/obs" onClick={(event) => { event.preventDefault(); onNavigate?.("streamer"); }}>{t("Modo streamer")}</a>
           {/* Páginas hechas por el backend (no son parte de la app): link normal. */}
           <a href="/cuanto-dura/">{t("Cuánto dura cada juego")}</a>
+          <a href="/listas/">{t("Listas de juegos")}</a>
+          <a href={getLang() === "en" ? "/what-to-play-steam/" : "/que-jugar-hoy/"}>{t("¿Qué jugar hoy?")}</a>
           <a href={SOURCE_CODE_URL} target="_blank" rel="noopener noreferrer">{t("Código en GitHub")}</a>
           <a href="/privacidad" onClick={(event) => { event.preventDefault(); onNavigate?.("privacy"); }}>{t("Privacidad")}</a>
           <a href="/terminos" onClick={(event) => { event.preventDefault(); onNavigate?.("terms"); }}>{t("Términos")}</a>

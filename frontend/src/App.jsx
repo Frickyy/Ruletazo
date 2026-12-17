@@ -18,7 +18,7 @@ import { dropRefParam, visitSource } from "./services/visitSource.js";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import SteamIdInput from "./components/SteamIdInput.jsx";
 import { fetchSession, fetchSteamProfile, logoutSession } from "./services/gameService.js";
-import { useRoute } from "./routes.js";
+import { buildPath, useRoute } from "./routes.js";
 import { usePageTitle } from "./services/pageTitle.js";
 import { setLang, t, tk, useEnglishSuggestion, useLang } from "./i18n/index.js";
 import { useLibrary } from "./services/useLibrary.js";
@@ -243,6 +243,18 @@ function App() {
     window.scrollTo({ top: 0 });
   }
 
+  /** Links de verdad (se abren en otra pestaña, se copian) que en un clic común navegan sin recargar. */
+  function linkTo(view, go) {
+    return {
+      href: buildPath(view),
+      onClick: (event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        go();
+      },
+    };
+  }
+
   function openForum(target = null) {
     const onlyTabChanged =
       activeView === "forum" && target?.appid === forumTarget?.appid && !target?.threadId && !forumTarget?.threadId;
@@ -257,29 +269,29 @@ function App() {
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#contenido">{t("Ir al contenido")}</a>
       <EnglishHint />
       <header className="topbar">
         <div className="topbar__inner">
-          <button type="button" className="brand" onClick={() => setActiveView("roulette")} aria-label={t("Ruletazo, ir a la ruleta")}>
+          <a className="brand" {...linkTo("roulette", () => setActiveView("roulette"))} aria-label={t("Ruletazo, ir a la ruleta")}>
             <BrandMark />
-            <span className="brand__name">Ruletazo</span>
-          </button>
+            <span className="brand__name" translate="no">Ruletazo</span>
+          </a>
 
           <nav className="topbar__nav" aria-label={t("Secciones")}>
             <ul className="topbar__links">
               {VIEWS.filter((view) => view.id !== "forum" || forumHasActivity || activeView === "forum").map((view) => (
                 <li key={view.id}>
-                  <button
-                    type="button"
+                  <a
+                    {...linkTo(view.id, () => (view.id === "forum" ? openForum(null) : setActiveView(view.id)))}
                     className="nav-link"
                     aria-current={activeView === view.id ? "page" : undefined}
-                    onClick={() => (view.id === "forum" ? openForum(null) : setActiveView(view.id))}
                   >
                     <svg className="nav-link__icon" viewBox="0 0 24 24" aria-hidden="true">
                       <path d={view.icon} />
                     </svg>
                     <span>{t(view.label)}</span>
-                  </button>
+                  </a>
                 </li>
               ))}
             </ul>
@@ -327,7 +339,7 @@ function App() {
 
       {authMessage && <p className="auth-message" role="status">{authMessage}</p>}
 
-      <main className="main-panel">
+      <main className="main-panel" id="contenido" tabIndex={-1}>
         {/* Una por sección: si una falla, el resto de la página sigue andando y al cambiar de sección se vuelve a intentar. */}
         <ErrorBoundary key={activeView}>
         <Suspense fallback={<p className="hint">{t("Cargando…")}</p>}>
