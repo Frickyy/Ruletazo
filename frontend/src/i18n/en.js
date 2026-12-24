@@ -688,8 +688,9 @@ const en = {
   "Abrí la configuración de privacidad de tu perfil de Steam.": "Open your Steam profile's privacy settings.",
   "Abrir la configuración ↗": "Open settings ↗",
   "En “Mi perfil” y en “Detalles de los juegos”, elegí “Público”.": "Set both “My profile” and “Game details” to “Public”.",
-  "Volvé acá y tocá “Probar de nuevo”. Steam puede tardar unos minutos en aplicar el cambio.":
-    "Come back and tap “Try again”. Steam may take a few minutes to apply the change.",
+  "Volvé acá: probamos solos. Si Steam tarda unos minutos en aplicar el cambio, tocá “Probar de nuevo”.":
+    "Come back here: we retry on our own. If Steam takes a few minutes to apply the change, tap “Try again”.",
+  "Mientras tanto, girar con juegos de ejemplo": "Meanwhile, spin with sample games",
   "Si dejás marcada la casilla que mantiene privado tu tiempo de juego, tus juegos van a figurar sin horas jugadas.":
     "If you keep the box that hides your total playtime checked, your games will show up with no hours played.",
   "Probando…": "Trying…",
