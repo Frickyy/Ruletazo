@@ -64,7 +64,7 @@ function PrivateLibraryHelp({ isOwn = false, onRetry, onChangeProfile, onPlayDem
         </button>
         {onPlayDemo && (
           <button type="button" className="button" onClick={onPlayDemo}>
-            {t("Mientras tanto, girar con juegos de ejemplo")}
+            {t("Girar con juegos de ejemplo")}
           </button>
         )}
         {onChangeProfile && (

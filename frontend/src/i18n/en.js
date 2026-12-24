@@ -690,7 +690,7 @@ const en = {
   "En “Mi perfil” y en “Detalles de los juegos”, elegí “Público”.": "Set both “My profile” and “Game details” to “Public”.",
   "Volvé acá: probamos solos. Si Steam tarda unos minutos en aplicar el cambio, tocá “Probar de nuevo”.":
     "Come back here: we retry on our own. If Steam takes a few minutes to apply the change, tap “Try again”.",
-  "Mientras tanto, girar con juegos de ejemplo": "Meanwhile, spin with sample games",
+  "Girar con juegos de ejemplo": "Spin with sample games",
   "Si dejás marcada la casilla que mantiene privado tu tiempo de juego, tus juegos van a figurar sin horas jugadas.":
     "If you keep the box that hides your total playtime checked, your games will show up with no hours played.",
   "Probando…": "Trying…",
