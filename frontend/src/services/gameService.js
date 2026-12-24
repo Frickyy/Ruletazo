@@ -20,6 +20,12 @@ export async function fetchGameDetails({ steamId, friendSteamId, appid }) {
   return data;
 }
 
+/** La sinopsis en inglés (la que trae la ficha está en español); vacía si Steam no la tiene. */
+export async function fetchEnglishSynopsis(appid) {
+  const { data } = await api.get("/games/synopsis", { params: { appid } });
+  return data.synopsis;
+}
+
 /** El juego del día de la comunidad y cuántos jugadores de Ruletazo lo tienen. */
 export async function fetchDailyGame() {
   const { data } = await api.get("/games/daily");
