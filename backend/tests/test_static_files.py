@@ -54,6 +54,14 @@ def test_hashed_assets_are_cached_for_a_year(tmp_path):
     assert _client(tmp_path).get("/assets/index-abc123.js").headers["cache-control"] == IMMUTABLE
 
 
+def test_fonts_are_cached_for_a_year(tmp_path):
+    client = _client(tmp_path)
+    (tmp_path / "fonts").mkdir()
+    (tmp_path / "fonts" / "inter.woff2").write_bytes(b"wOF2")
+
+    assert client.get("/fonts/inter.woff2").headers["cache-control"] == IMMUTABLE
+
+
 def test_other_files_are_cached_for_an_hour(tmp_path):
     assert _client(tmp_path).get("/og-image.png").headers["cache-control"] == SHORT
 

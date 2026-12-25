@@ -1,0 +1,72 @@
+.page-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: calc(-1 * var(--topbar-space)) calc(50% - 50vw) 0;
+  padding: calc(var(--topbar-space) + 1.5rem) var(--gutter) 1.5rem;
+  text-align: center;
+}
+
+.page-hero .stage-art {
+  height: calc(100% + 7rem);
+  min-height: 34rem;
+}
+
+/* El texto va en el medio del arte, no debajo como en la ruleta: el velo es más parejo. */
+.page-hero .stage-art::after {
+  background:
+    linear-gradient(0deg, var(--bg), rgb(19 18 17 / 0.88) 9rem, rgb(19 18 17 / 0.62) 20rem, rgb(19 18 17 / 0.48) 30rem),
+    linear-gradient(180deg, rgb(19 18 17 / 0.85), rgb(19 18 17 / 0.3) 9rem, transparent 16rem);
+}
+
+/* El arte sigue un poco por debajo de la cabecera: lo que viene después va por encima. */
+.page-hero ~ :not(dialog, .pile-toast) {
+  position: relative;
+}
+
+.page-hero h1 {
+  max-width: 46rem;
+  font-size: clamp(2.125rem, 4vw, 3.625rem);
+  line-height: 1;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 22px rgb(0 0 0 / 0.8);
+}
+
+.page-hero__lead {
+  max-width: 42rem;
+  margin: 0.9rem 0 0;
+  color: var(--text);
+  font-size: 1.0625rem;
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.9);
+  text-wrap: balance;
+}
+
+.page-hero__back {
+  align-self: stretch;
+  max-width: var(--page-width);
+  width: 100%;
+  margin: -1rem auto 0.75rem;
+  text-align: left;
+}
+
+.page-hero__back .text-button {
+  padding: 0;
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.8);
+}
+
+.page-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+}
+
+@media (max-width: 760px) {
+  .page-hero {
+    padding-top: calc(var(--topbar-space) + 0.5rem);
+  }
+}

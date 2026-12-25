@@ -1,4 +1,5 @@
 .current-pick {
+  text-align: left;
   display: grid;
   grid-template-columns: 9rem minmax(0, 1fr) auto;
   align-items: center;

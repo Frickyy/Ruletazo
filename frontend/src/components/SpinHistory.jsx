@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { t } from "../i18n/index.js";
+import GameCover from "./GameCover.jsx";
 import "./SpinHistory.css";
 
 const MAX_ITEMS = 8;
@@ -47,7 +48,7 @@ function SpinHistory({ items, onPick, disabled, currentAppid }) {
               aria-current={game.appid === currentAppid ? "true" : undefined}
               title={game.name}
             >
-              <img src={game.image} alt="" loading="lazy" />
+              <GameCover game={game} lazy />
               <span className="visually-hidden">{game.name}</span>
             </button>
           </li>

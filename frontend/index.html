@@ -29,10 +29,12 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Ruletazo" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+    <link rel="preconnect" href="https://cdn.cloudflare.steamstatic.com" crossorigin />
+    <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
     <!-- solo portada -->
+    <!-- La tapa con la que arranca la ruleta de ejemplo (DEMO_FIRST en demoGames.js): es lo primero que se mira. -->
+    <link rel="preload" href="https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/library_600x900.jpg" as="image" crossorigin fetchpriority="high" />
     <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "Ruletazo", "url": "https://ruletazo.app/", "inLanguage": ["es", "en"]}, {"@type": "WebApplication", "name": "Ruletazo", "url": "https://ruletazo.app/", "applicationCategory": "GameApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Una ruleta que elige qué jugar de tu biblioteca de Steam y la de tu familia. Gratis y sin publicidad.", "inLanguage": ["es", "en"]}]}</script>
     <!-- /solo portada -->
   </head>

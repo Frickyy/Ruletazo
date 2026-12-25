@@ -52,3 +52,6 @@ export const DEMO_GAMES = [
   { appid: 632360, name: "Risk of Rain 2", image: steamHeader(632360), playtime_forever_minutes: 0 },
   { appid: 728880, name: "Overcooked! 2", image: steamHeader(728880), playtime_forever_minutes: 95 },
 ];
+
+/** Con cuál arranca la ruleta de ejemplo. Su tapa se pide desde index.html: si cambia acá, cambia allá. */
+export const DEMO_FIRST = DEMO_GAMES.find((game) => game.appid === 1245620);

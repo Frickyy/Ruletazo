@@ -3,19 +3,19 @@ import { t } from "../i18n/index.js";
 
 /**
  * Jugando / Terminado / Abandonado. Tocar el estado activo lo saca (vuelve a "sin estado").
- * `compact`: un desplegable, para las filas de la Biblioteca.
+ * `compact`: un desplegable, para las tapas y las filas de la Biblioteca.
  */
 function GameStatePicker({ state, onChange, compact = false, name = "", disabled = false }) {
   if (compact) {
     return (
       <select
-        className="game-state-select"
+        className={`game-state-select${state ? ` game-state-select--${state}` : ""}`}
         value={state ?? ""}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value || null)}
         aria-label={name ? t("Estado de {name}", { name }) : t("Estado del juego")}
       >
-        <option value="">{t("Sin estado")}</option>
+        <option value="">{state ? t("Sin estado") : t("Marcar…")}</option>
         {Object.entries(STATE_LABELS).map(([value, label]) => (
           <option key={value} value={value}>
             {t(label)}

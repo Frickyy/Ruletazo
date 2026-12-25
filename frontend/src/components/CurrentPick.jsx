@@ -1,3 +1,4 @@
+import PlayIcon from "./PlayIcon.jsx";
 import { useEffect, useRef, useState } from "react";
 import { pickProgress, playtimeText, sinceText } from "../services/currentPick.js";
 import { shareNewYear } from "../services/newYear.js";
@@ -45,7 +46,7 @@ function CurrentPick({ pick, minutesNow, focused = false, canPlay = true, canSha
         {canShare && <ShareNewYear key={pick.at} pick={pick} />}
         {canPlay && !TOUCH_SCREEN && (
           <a className={`button${canShare ? "" : " button--primary"}`} href={`steam://run/${pick.appid}`}>
-            ▶ {state === "played" ? t("Seguir jugando") : t("Jugar ahora")}
+            <PlayIcon /> {state === "played" ? t("Seguir jugando") : t("Jugar ahora")}
           </a>
         )}
         {state === "played" && (

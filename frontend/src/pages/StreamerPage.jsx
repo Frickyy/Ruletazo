@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import PageHero from "../components/PageHero.jsx";
+import { PAGE_ART } from "../services/heroGame.js";
 import { getLang, t } from "../i18n/index.js";
 import { usePageTitle } from "../services/pageTitle.js";
 import { overlayUrl, steamIdFromInput } from "../services/streamerOverlay.js";
@@ -55,14 +57,15 @@ function StreamerPage({ defaultProfile = "" }) {
 
   return (
     <article className="streamer" aria-labelledby="streamer-title">
-      <p className="eyebrow">{t("Modo streamer")}</p>
-      <h1 id="streamer-title">{t("La ruleta en tu stream")}</h1>
-      <p className="streamer__lead">
-        {t("Una fuente de navegador para OBS con la ruleta de tu biblioteca de Steam: fondo transparente, el juego que salga y nada más. Gratis, como el resto de la página.")}
-      </p>
+      <PageHero
+        game={PAGE_ART.streamer}
+        title={t("La ruleta en tu stream")}
+        titleId="streamer-title"
+        lead={t("Una fuente de navegador para OBS con la ruleta de tu biblioteca de Steam: fondo transparente, el juego que salga y nada más. Gratis, como el resto de la página.")}
+      />
 
       <div className="streamer__layout">
-        <form className="streamer__form" onSubmit={(event) => event.preventDefault()}>
+        <form className="streamer__form panel" onSubmit={(event) => event.preventDefault()}>
           <label className="streamer__field">
             <span>{t("Tu perfil de Steam")}</span>
             <input
@@ -121,7 +124,8 @@ function StreamerPage({ defaultProfile = "" }) {
         </div>
       </div>
 
-      <h2>{t("Cómo ponerla en OBS")}</h2>
+      <section className="panel streamer__help">
+      <h2 className="section-title">{t("Cómo ponerla en OBS")}</h2>
       <ol className="streamer__steps">
         <li>{t("En OBS, en Fuentes, tocá + y elegí «Navegador».")}</li>
         <li>{t("Pegá la dirección y poné 800 de ancho y 450 de alto.")}</li>
@@ -131,6 +135,7 @@ function StreamerPage({ defaultProfile = "" }) {
       <p className="muted">
         {t("Nunca salen juegos +18 ni programas, y los últimos que salieron no se repiten enseguida. El perfil y los «Detalles de juegos» tienen que ser públicos en Steam.")}
       </p>
+      </section>
     </article>
   );
 }

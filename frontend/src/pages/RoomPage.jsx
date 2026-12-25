@@ -1,8 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import Reel from "../components/Reel.jsx";
+import CoverReel from "../components/CoverReel.jsx";
+import GameCover from "../components/GameCover.jsx";
+import PageHero from "../components/PageHero.jsx";
+import PlayIcon from "../components/PlayIcon.jsx";
+import { WinnerTitle } from "../components/SpinResult.jsx";
+import StageArt from "../components/StageArt.jsx";
 import SteamLoginButton from "../components/SteamLoginButton.jsx";
 import { unlockAudio } from "../services/reelSound.js";
 import { fetchRoom, joinRoom, setRoomVeto, spinRoom } from "../services/roomService.js";
+import { PAGE_ART } from "../services/heroGame.js";
 import { searchKey } from "../services/libraryFilters.js";
 import { formatNumber, t } from "../i18n/index.js";
 import { buildPath } from "../routes.js";
@@ -28,6 +34,7 @@ function RoomPage({ code, viewer, onLogin, onBack }) {
   const [search, setSearch] = useState("");
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [copied, setCopied] = useState(false);
+  const [restGame, setRestGame] = useState(null); // el del centro antes de girar: su arte es el fondo
   const seenSpinId = useRef(null);
   // Si ya se leyó la sala una vez: solo lo que salió antes de entrar se muestra quieto.
   const roomLoaded = useRef(false);
@@ -86,7 +93,7 @@ function RoomPage({ code, viewer, onLogin, onBack }) {
 
   if (!code) return <RoomMessage title={t("Sala")} text={t("Ese link de sala no es válido.")} onBack={onBack} />;
   if (error && !room) return <RoomMessage title={t("Sala")} text={error} onBack={onBack} />;
-  if (!room) return <p className="hint">{t("Cargando la sala…")}</p>;
+  if (!room) return <PageHero game={null} title={t("Sala")} lead={t("Cargando la sala…")} />;
 
   const names = Object.fromEntries(room.members.map((member) => [member.steam_id, member.name]));
   const host = room.members.find((member) => member.steam_id === room.host_steam_id);
@@ -120,102 +127,104 @@ function RoomPage({ code, viewer, onLogin, onBack }) {
 
   return (
     <section className="room" aria-labelledby="room-title">
-      <header className="room__hero">
-        <div>
-          <p className="eyebrow">
-            {t("Sala")} <span className="mono">{room.code}</span>
-          </p>
-          <h1 id="room-title">{t("¿Qué jugamos juntos?")}</h1>
-          <p className="room__lead">
-            {host
+      <div className={`stage${isSpinning ? " stage--spinning" : ""}`}>
+        <StageArt game={winner ?? restGame} resting={!winner} dimmed={isSpinning} />
+
+        <div className="stage__head">
+          <h1 id="room-title" className={winner ? "visually-hidden" : undefined}>{t("¿Qué jugamos juntos?")}</h1>
+          {winner && <WinnerTitle winner={winner} />}
+        </div>
+
+        <div className="stage__reel">
+          <CoverReel pool={pool} spin={spin} onSettled={() => setSettledId(spin?.id)} onRest={setRestGame} />
+        </div>
+        <p className="visually-hidden" aria-live="polite">
+          {isSpinning ? t("Girando la ruleta…") : winner ? t("Salió {name}", { name: winner.name }) : ""}
+        </p>
+
+        <p className="room__lead">
+          {room.is_member && !room.is_host
+            ? t("Estás adentro. Cuando {name} gire, lo ves acá al mismo tiempo.", { name: host?.name ?? t("quien armó la sala") })
+            : host
               ? t("Vetá los juegos que no querés. {name} gira y sale uno de los que nadie vetó.", { name: host.name })
               : t("Vetá los juegos que no querés. Quien armó la sala gira y sale uno de los que nadie vetó.")}
-          </p>
-        </div>
-        <div className="room__share">
+        </p>
+
+        <div className="stage__actions">
+          {winner && (
+            <a className={`button${room.is_host ? "" : " button--primary"}`} href={`steam://run/${winner.appid}`}>
+              <PlayIcon /> {t("Jugar ahora")}
+            </a>
+          )}
+          {!viewer ? (
+            <SteamLoginButton onClick={onLogin} />
+          ) : !room.is_member ? (
+            <button type="button" className="button button--primary roulette__spin--large" onClick={() => run(async () => {
+              const joined = await joinRoom(room.code);
+              track("room_join");
+              return joined;
+            })} disabled={busy}>
+              {t("Entrar a la sala")}
+            </button>
+          ) : (
+            room.is_host && (
+              <button
+                type="button"
+                className="button button--primary roulette__spin--large"
+                onClick={() => {
+                  unlockAudio();
+                  track("room_spin");
+                  run(() => spinRoom(room.code));
+                }}
+                disabled={busy || isSpinning || available === 0}
+              >
+                {isSpinning ? t("Girando…") : t("Girar para todos")}
+              </button>
+            )
+          )}
           <button type="button" className="button" onClick={copyLink}>
             {copied ? t("¡Link copiado!") : t("Copiar link de la sala")}
           </button>
+          {winner && (
+            <a className="button" href={`https://store.steampowered.com/app/${winner.appid}/`} target="_blank" rel="noopener noreferrer">
+              {t("Ver en Steam")} ↗
+            </a>
+          )}
         </div>
-      </header>
+        {!viewer && <p className="room__lead">{t("Iniciá sesión con Steam para entrar a la sala y vetar juegos.")}</p>}
 
-      <ul className="room__members" aria-label={t("Personas en la sala")}>
-        {room.members.map((member) => (
-          <li key={member.steam_id} className="room__member">
-            {member.avatar ? <img src={member.avatar} alt="" /> : <span className="room__avatar" aria-hidden="true" />}
-            <span>{member.name}</span>
-            {member.steam_id === room.host_steam_id && <span className="tag">{t("arma")}</span>}
-          </li>
-        ))}
-      </ul>
-
-      <Reel pool={pool} spin={spin} onSettled={() => setSettledId(spin?.id)} />
-      <p className="visually-hidden" aria-live="polite">
-        {isSpinning ? t("Girando la ruleta…") : winner ? t("Salió {name}", { name: winner.name }) : ""}
-      </p>
-
-      <div className="room__controls">
-        {!viewer ? (
-          <>
-            <p className="hint">{t("Iniciá sesión con Steam para entrar a la sala y vetar juegos.")}</p>
-            <SteamLoginButton onClick={onLogin} />
-          </>
-        ) : !room.is_member ? (
-          <button type="button" className="button button--primary room__main" onClick={() => run(async () => {
-            const joined = await joinRoom(room.code);
-            track("room_join");
-            return joined;
-          })} disabled={busy}>
-            {t("Entrar a la sala")}
-          </button>
-        ) : room.is_host ? (
-          <button
-            type="button"
-            className="button button--primary room__main"
-            onClick={() => {
-              unlockAudio();
-              track("room_spin");
-              run(() => spinRoom(room.code));
-            }}
-            disabled={busy || isSpinning || available === 0}
-          >
-            {isSpinning ? t("Girando…") : t("Girar para todos")}
-          </button>
-        ) : (
-          <p className="hint">{t("Estás adentro. Cuando {name} gire, lo ves acá al mismo tiempo.", { name: host?.name ?? t("quien armó la sala") })}</p>
+        {actionError && (
+          <p className="error-text" role="alert">
+            {actionError}
+          </p>
         )}
-        <p className="room__count mono">
-          {t("{available} de {total} juegos en juego", { available: formatNumber(available), total: formatNumber(pool.length) })}
-        </p>
-      </div>
 
-      {actionError && (
-        <p className="error-text" role="alert">
-          {actionError}
-        </p>
-      )}
-
-      {winner && (
-        <div className="room__winner">
-          <img src={winner.image} alt="" />
-          <div>
-            <p className="eyebrow">{t("Salió")}</p>
-            <h2>{winner.name}</h2>
-            <div className="room__winner-actions">
-              <a className="button button--primary" href={`steam://run/${winner.appid}`}>
-                ▶ {t("Jugar ahora")}
-              </a>
-              <a className="button" href={`https://store.steampowered.com/app/${winner.appid}/`} target="_blank" rel="noopener noreferrer">
-                {t("Ver en Steam")} ↗
-              </a>
+        <div className="hero-foot room__foot">
+          <ul className="room__members" aria-label={t("Personas en la sala")}>
+            {room.members.map((member) => (
+              <li key={member.steam_id} className="room__member">
+                {member.avatar ? <img src={member.avatar} alt="" /> : <span className="room__avatar" aria-hidden="true" />}
+                <span>{member.name}</span>
+                {member.steam_id === room.host_steam_id && <span className="tag">{t("arma")}</span>}
+              </li>
+            ))}
+          </ul>
+          <dl className="hero-stats">
+            <div>
+              <dt>{t("Sala")}</dt>
+              <dd>{room.code}</dd>
             </div>
-          </div>
+            <div className="hero-stats__accent">
+              <dt>{t("de {total} juegos en juego", { total: formatNumber(pool.length) })}</dt>
+              <dd>{formatNumber(available)}</dd>
+            </div>
+          </dl>
         </div>
-      )}
+      </div>
 
       <section className="room__pool" aria-labelledby="room-pool">
         <div className="room__pool-heading">
-          <h2 id="room-pool">{t("Juegos de la sala")}</h2>
+          <h2 id="room-pool" className="section-title">{t("Juegos de la sala")}</h2>
           <input
             className="text-input"
             type="search"
@@ -231,14 +240,14 @@ function RoomPage({ code, viewer, onLogin, onBack }) {
             const mine = viewer && voters.includes(viewer.steam_id);
             return (
               <li key={game.appid} className={`room-game${voters.length ? " room-game--vetoed" : ""}`}>
-                <img src={game.image} alt="" loading="lazy" />
+                <GameCover game={game} lazy />
                 <div className="room-game__body">
                   <strong>{game.name}</strong>
                   <small className="muted">{voters.length ? t("Vetado por {names}", { names: voters.map((id) => names[id] ?? t("alguien")).join(", ") }) : " "}</small>
                   {room.is_member && (
                     <button
                       type="button"
-                      className="text-button"
+                      className="button room-game__veto"
                       aria-pressed={Boolean(mine)}
                       onClick={() => run(() => setRoomVeto(room.code, game.appid, !mine))}
                       disabled={busy || isSpinning}
@@ -265,11 +274,13 @@ function RoomPage({ code, viewer, onLogin, onBack }) {
 function RoomMessage({ title, text, onBack }) {
   return (
     <section className="room">
-      <h1>{title}</h1>
-      <p className="hint">{text}</p>
-      <button type="button" className="button" onClick={onBack}>
-        {t("Ir a la ruleta")}
-      </button>
+      <PageHero game={PAGE_ART.family} title={title} lead={text}>
+        <div className="page-hero__actions">
+          <button type="button" className="button button--primary" onClick={onBack}>
+            {t("Ir a la ruleta")}
+          </button>
+        </div>
+      </PageHero>
     </section>
   );
 }

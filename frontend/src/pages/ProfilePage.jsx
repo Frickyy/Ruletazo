@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { deleteMyData, fetchGamesInCommon, fetchProfile, updateMyPreferences } from "../services/profileService.js";
+import GameCover from "../components/GameCover.jsx";
+import PageHero from "../components/PageHero.jsx";
 import SteamLoginButton from "../components/SteamLoginButton.jsx";
+import { PAGE_ART } from "../services/heroGame.js";
 import { MODE_OPTIONS, matchesFilters } from "../services/libraryFilters.js";
 import SupporterBadge from "../components/SupporterBadge.jsx";
 import { shareYearCard } from "../services/yearCard.js";
@@ -37,7 +40,7 @@ function Challenges({ challenges, backlog, isMe }) {
   return (
     <section className="profile-section" aria-labelledby="profile-challenges">
       <div className="profile-section__heading">
-        <h2 id="profile-challenges">{t("Desafíos de {month}", { month: t(MONTHS[challenges.month - 1]) })}</h2>
+        <h2 id="profile-challenges" className="section-title">{t("Desafíos de {month}", { month: t(MONTHS[challenges.month - 1]) })}</h2>
         <span className="muted mono">
           {t("{done} de {total} cumplidos", { done, total: challenges.items.length })}
         </span>
@@ -118,21 +121,28 @@ function ProfilePage({ profileId, viewer, onLogin, onOpenForum, onAddToFamily, f
   if (!targetId) {
     return (
       <section className="profile-page">
-        <h1>{t("Tu perfil")}</h1>
-        <p className="hint">{t("Iniciá sesión con Steam para ver y armar tu perfil.")}</p>
-        <SteamLoginButton onClick={onLogin} className="profile-page__login" />
+        <PageHero game={PAGE_ART.profile} title={t("Tu perfil")} lead={t("Iniciá sesión con Steam para ver y armar tu perfil.")}>
+          <div className="page-hero__actions">
+            <SteamLoginButton onClick={onLogin} />
+          </div>
+        </PageHero>
       </section>
     );
   }
   if (error) {
     return (
       <section className="profile-page">
-        <h1>{t("Perfil")}</h1>
-        <p className="hint">{error}</p>
+        <PageHero game={PAGE_ART.profile} title={t("Perfil")} lead={error} />
       </section>
     );
   }
-  if (!profile) return <p className="hint">{t("Cargando perfil…")}</p>;
+  if (!profile) {
+    return (
+      <section className="profile-page">
+        <PageHero game={null} title={t("Perfil")} lead={t("Cargando perfil…")} />
+      </section>
+    );
+  }
 
   async function savePreference(patch) {
     setSaving(true);
@@ -163,25 +173,30 @@ function ProfilePage({ profileId, viewer, onLogin, onOpenForum, onAddToFamily, f
   }
 
   const { summary } = profile;
+  // El arte: lo que está jugando, si no un favorito, si no lo último que terminó.
+  const shown = profile.playing[0] ?? profile.favorites[0] ?? profile.finished[0];
+  const art = shown ? { appid: shown.appid, name: shown.name, image: shown.header_image } : PAGE_ART.profile;
   // La familia puede tener SteamID64, vanity names o links: se compara contra todos.
   const isFamily = familyIds.some((id) => familyIdMatches(id, profile));
 
   return (
     <section className="profile-page" aria-labelledby="profile-title">
-      <header className="profile-hero">
-        {profile.avatar ? <img className="profile-hero__avatar" src={profile.avatar} alt="" /> : <span className="profile-hero__avatar" aria-hidden="true" />}
-        <div className="profile-hero__info">
-          <p className="eyebrow">{profile.is_me ? t("Tu perfil") : t("Perfil")}</p>
-          <h1 id="profile-title">
-            {profile.name}
+      <PageHero
+        game={art}
+        titleId="profile-title"
+        title={
+          <span className="profile-hero__title">
+            {profile.avatar ? <img className="profile-hero__avatar" src={profile.avatar} alt="" /> : <span className="profile-hero__avatar" aria-hidden="true" />}
+            <span>{profile.name}</span>
             {profile.is_supporter && <SupporterBadge />}
-          </h1>
-          <p className="profile-hero__meta">
-            <span className={`tag${profile.is_public ? " tag--public" : ""}`}>{profile.is_public ? t("Público") : t("Privado")}</span>
-            <span>{t("{count} juegos en la biblioteca", { count: formatNumber(profile.library_size) })}</span>
-          </p>
-        </div>
-        <div className="profile-hero__actions">
+          </span>
+        }
+      >
+        <p className="profile-hero__meta">
+          <span className={`tag${profile.is_public ? " tag--public" : ""}`}>{profile.is_public ? t("Público") : t("Privado")}</span>
+          <span>{t("{count} juegos en la biblioteca", { count: formatNumber(profile.library_size) })}</span>
+        </p>
+        <div className="page-hero__actions">
           {profile.is_me && (
             <button
               type="button"
@@ -224,7 +239,25 @@ function ProfilePage({ profileId, viewer, onLogin, onOpenForum, onAddToFamily, f
           )}
           {!profile.is_me && isFamily && <span className="tag">{t("En tu familia")}</span>}
         </div>
-      </header>
+        <dl className="profile-stats">
+          <div>
+            <dt>{t("Jugando")}</dt>
+            <dd>{summary.counts.playing}</dd>
+          </div>
+          <div>
+            <dt>{t("Terminados")}</dt>
+            <dd>{summary.counts.finished}</dd>
+          </div>
+          <div>
+            <dt>{t("Abandonados")}</dt>
+            <dd>{summary.counts.abandoned}</dd>
+          </div>
+          <div className="profile-stats__accent">
+            <dt>{t("Terminados en {year}", { year: summary.year })}</dt>
+            <dd>{summary.finished_this_year}</dd>
+          </div>
+        </dl>
+      </PageHero>
 
       {profile.is_me && (
         <section className="profile-settings" aria-label={t("Preferencias del perfil")}>
@@ -255,25 +288,6 @@ function ProfilePage({ profileId, viewer, onLogin, onOpenForum, onAddToFamily, f
         </section>
       )}
 
-      <dl className="profile-stats">
-        <div>
-          <dt>{t("Jugando")}</dt>
-          <dd>{summary.counts.playing}</dd>
-        </div>
-        <div>
-          <dt>{t("Terminados")}</dt>
-          <dd>{summary.counts.finished}</dd>
-        </div>
-        <div>
-          <dt>{t("Abandonados")}</dt>
-          <dd>{summary.counts.abandoned}</dd>
-        </div>
-        <div className="profile-stats__accent">
-          <dt>{t("Terminados en {year}", { year: summary.year })}</dt>
-          <dd>{summary.finished_this_year}</dd>
-        </div>
-      </dl>
-
       {profile.challenges && <Challenges challenges={profile.challenges} backlog={profile.backlog} isMe={profile.is_me} />}
 
       <GameShelf
@@ -298,7 +312,7 @@ function ProfilePage({ profileId, viewer, onLogin, onOpenForum, onAddToFamily, f
       <GameShelf title={t("Favoritos")} games={profile.favorites} empty={t("Sin favoritos todavía.")} />
 
       <section className="profile-section" aria-labelledby="profile-reviews">
-        <h2 id="profile-reviews">{t("Reseñas en el foro")}</h2>
+        <h2 id="profile-reviews" className="section-title">{t("Reseñas en el foro")}</h2>
         {profile.reviews.length === 0 ? (
           <p className="hint">{t("Todavía no escribió reseñas.")}</p>
         ) : (
@@ -354,7 +368,7 @@ function DeleteData({ onDeleted }) {
 
   return (
     <section className="profile-section profile-danger" aria-labelledby="profile-danger">
-      <h2 id="profile-danger">{t("Borrar mis datos")}</h2>
+      <h2 id="profile-danger" className="section-title">{t("Borrar mis datos")}</h2>
       <p className="hint">
         {t("Elimina tu perfil, favoritos, ocultos, estados, progreso de logros, la copia de tu biblioteca y tus mensajes del foro, y cierra tu sesión. No se puede deshacer.")}
       </p>
@@ -413,7 +427,7 @@ function SteamSync({ enabled, saving, onChange, result }) {
 function GameShelf({ title, games, empty, children }) {
   return (
     <section className="profile-section" aria-label={title}>
-      <h2>{title}</h2>
+      <h2 className="section-title">{title}</h2>
       {children}
       {games.length === 0 ? (
         <p className="hint">{empty}</p>
@@ -421,7 +435,7 @@ function GameShelf({ title, games, empty, children }) {
         <ul className="profile-shelf">
           {games.map((game) => (
             <li key={game.appid} title={game.name}>
-              <img src={game.header_image} alt="" loading="lazy" />
+              <GameCover game={game} lazy />
               <span>{game.name}</span>
             </li>
           ))}
@@ -455,7 +469,7 @@ function GamesInCommon({ steamId, name }) {
   return (
     <section className="profile-section profile-common" aria-labelledby="profile-common">
       <div className="profile-common__header">
-        <h2 id="profile-common">{t("¿Qué tenemos en común?")}</h2>
+        <h2 id="profile-common" className="section-title">{t("¿Qué tenemos en común?")}</h2>
         {games && (
           <select className="select" value={mode} onChange={(event) => setMode(event.target.value)} aria-label={t("Modo de juego")}>
             {MODE_OPTIONS.map((option) => (
@@ -487,7 +501,7 @@ function GamesInCommon({ steamId, name }) {
             <ul className="profile-shelf">
               {filtered.slice(0, 48).map((game) => (
                 <li key={game.appid} title={game.name}>
-                  <img src={game.header_image} alt="" loading="lazy" />
+                  <GameCover game={game} lazy />
                   <span>{game.name}</span>
                 </li>
               ))}
