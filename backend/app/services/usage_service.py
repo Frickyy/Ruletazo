@@ -35,6 +35,11 @@ EVENTS = frozenset(
         "ask_choose",  # y eligió uno
         "ask_result",  # se abrió el link con la respuesta
         "year_share",  # generó la imagen de "Compartir mi año"
+        "pick_accept",  # tocó "Voy con este" en el juego que salió
+        "pick_return",  # volvió otro día con un juego elegido
+        "pick_played",  # y Steam dice que lo jugó desde entonces
+        "newyear_spin",  # giró para elegir su primer juego del año
+        "newyear_share",  # y lo compartió
         "streamer_overlay",  # abrió la ruleta del modo streamer (la fuente de OBS)
         "ui_error",  # una parte de la página falló al dibujarse (components/ErrorBoundary.jsx)
     }

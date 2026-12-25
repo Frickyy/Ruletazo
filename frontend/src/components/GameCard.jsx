@@ -13,9 +13,10 @@ import { formatNumber, locale, t, useLang } from "../i18n/index.js";
  * No sabe de dónde vienen los datos (eso es de `RoulettePage` y `gameService`).
  * `onToggleFavorite` es opcional: sin sesión no se muestra la estrella.
  * `isDemo`: juego de la biblioteca de ejemplo (sin sesión); no se muestran horas jugadas.
+ * `onAccept` ("Voy con este") es opcional; con `isCurrentPick` ya vas con ese juego.
  * `onSpinAgain` ("Otro") y `onHide` ("No me lo muestres más") son opcionales.
  */
-function GameCard({ game, isStale = false, isDemo = false, hiddenHours = false, askPool, onToggleFavorite, onSpinAgain, onHide, onSetState, onOpenForum, achievementProgress, isLoadingAchievements, achievementError }) {
+function GameCard({ game, isStale = false, isDemo = false, hiddenHours = false, askPool, onToggleFavorite, onAccept, isCurrentPick = false, onSpinAgain, onHide, onSetState, onOpenForum, achievementProgress, isLoadingAchievements, achievementError }) {
   const playtimeHours = Math.round(game.playtime_forever_minutes / 60);
   // Solo se puede lanzar si es tuyo (un juego de un familiar se juega desde su cuenta compartida).
   const canPlay = !isDemo && game.source !== "friend";
@@ -92,6 +93,11 @@ function GameCard({ game, isStale = false, isDemo = false, hiddenHours = false, 
               <a className="button button--primary" href={`steam://run/${game.appid}`}>
                 ▶ {t("Jugar ahora")}
               </a>
+            )}
+            {onAccept && (
+              <button type="button" className="button" onClick={() => onAccept(game)} disabled={isCurrentPick} title={t("Queda arriba de la ruleta y, cuando vuelvas, te decimos cuánto lo jugaste")}>
+                {isCurrentPick ? `✓ ${t("Vas con este")}` : t("Voy con este")}
+              </button>
             )}
             {onSpinAgain && (
               <button type="button" className={`button${canPlay ? "" : " button--primary"}`} onClick={onSpinAgain} title={t("Gira de nuevo y este juego no vuelve a salir por hoy")}>

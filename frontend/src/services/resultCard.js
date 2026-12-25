@@ -37,7 +37,8 @@ export function wrapTitle(ctx, text, maxWidth) {
   return [lines[0], fit(ctx, lines.slice(1).join(" "), maxWidth)];
 }
 
-export async function renderResultCard(game) {
+/** `title`, `line` (una frase en lugar de los datos del juego) e `invite` cambian los textos de "Me tocó". */
+export async function renderResultCard(game, { title = t("Me tocó"), line = null, invite = t("¿Qué te toca a vos?") } = {}) {
   await document.fonts?.ready;
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
@@ -58,7 +59,9 @@ export async function renderResultCard(game) {
 
   ctx.fillStyle = TEXT;
   ctx.font = `700 120px ${DISPLAY}`;
-  ctx.fillText(t("Me tocó"), PAD, 420);
+  // Si el título ocupa dos líneas, crece para arriba: la portada no se mueve.
+  const heading = wrapTitle(ctx, title, WIDTH - PAD * 2);
+  heading.forEach((text, index) => ctx.fillText(text, PAD, 420 - (heading.length - 1 - index) * 130));
 
   // Portada (460×215 en Steam) a todo el ancho, con borde rosa como en el rodillo.
   const coverW = WIDTH - PAD * 2;
@@ -85,8 +88,8 @@ export async function renderResultCard(game) {
   ctx.font = `700 76px ${DISPLAY}`;
   const titleLines = wrapTitle(ctx, game.name, WIDTH - PAD * 2);
   let y = coverY + coverH + 140;
-  for (const line of titleLines) {
-    ctx.fillText(line, PAD, y);
+  for (const text of titleLines) {
+    ctx.fillText(text, PAD, y);
     y += 88;
   }
 
@@ -94,6 +97,7 @@ export async function renderResultCard(game) {
   const facts = [];
   if (game.duration_hours) facts.push(t("{hours} h para terminarlo", { hours: Math.max(1, Math.round(game.duration_hours)) }));
   if (game.review_score_desc) facts.push(t(game.review_score_desc));
+  if (line) facts.splice(0, facts.length, line);
   ctx.font = `600 40px ${BODY}`;
   let x = PAD;
   y += 30;
@@ -112,7 +116,7 @@ export async function renderResultCard(game) {
   // Pie: la invitación y la dirección.
   ctx.fillStyle = MUTED;
   ctx.font = `500 44px ${BODY}`;
-  ctx.fillText(t("¿Qué te toca a vos?"), PAD, HEIGHT - PAD - 90);
+  ctx.fillText(invite, PAD, HEIGHT - PAD - 90);
   ctx.fillStyle = ACCENT;
   ctx.font = `700 64px ${DISPLAY}`;
   ctx.fillText("ruletazo.app", PAD, HEIGHT - PAD);

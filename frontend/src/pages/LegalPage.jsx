@@ -79,7 +79,7 @@ function Privacy({ contact }) {
       <h2>Cookies y almacenamiento</h2>
       <p>
         Usamos una sola cookie, necesaria para mantener tu sesión (firmada, dura 30 días y no se puede leer desde la página). Algunas
-        preferencias, como los filtros, el idioma o el historial de giros, se guardan en tu navegador, igual que una marca (mientras la
+        preferencias, como los filtros, el idioma, el historial de giros o el juego con el que vas, se guardan en tu navegador, igual que una marca (mientras la
         pestaña está abierta) para no contar dos veces la misma visita. No usamos cookies de publicidad ni de seguimiento.
       </p>
 
@@ -201,7 +201,7 @@ function PrivacyEn({ contact }) {
       <h2>Cookies and storage</h2>
       <p>
         We use a single cookie, needed to keep you signed in (signed, lasts 30 days and can&apos;t be read by the page). Some preferences,
-        like filters, language or spin history, are stored in your browser, as is a mark (while the tab is open) so the same visit
+        like filters, language, spin history or the game you picked, are stored in your browser, as is a mark (while the tab is open) so the same visit
         isn&apos;t counted twice. We don&apos;t use advertising or tracking cookies.
       </p>
 

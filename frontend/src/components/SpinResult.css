@@ -39,6 +39,14 @@
   line-height: 1.4;
 }
 
-.spin-result__button {
+.spin-result__actions {
+  display: flex;
   flex: none;
+  gap: 0.6rem;
+}
+
+@media (max-width: 640px) {
+  .spin-result {
+    flex-wrap: wrap;
+  }
 }
