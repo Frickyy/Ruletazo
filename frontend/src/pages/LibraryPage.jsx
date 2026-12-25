@@ -215,7 +215,8 @@ function LibraryPage({
     );
   }
 
-  const isLoading = status === "loading";
+  // "idle" es el instante antes de pedirla: sin contarlo, aparecía el arte de reserva y "0 de 0 juegos".
+  const isLoading = status === "loading" || status === "idle";
   const openGame = openAppid === null ? null : games.find((game) => game.appid === openAppid);
   const moreCount = [mode !== "any", durationEnabled && duration !== "any", hideJunk].filter(Boolean).length;
   // En el celular, horas, estado y género también quedan guardados ahí.
@@ -421,9 +422,22 @@ function LibraryPage({
             <li key={game.appid} className={`library-tile${game.state ? ` library-tile--${game.state}` : ""}`}>
               <button type="button" className="library-tile__open" onClick={() => openGameDialog(game)}>
                 <GameCover game={game} lazy />
-                {game.is_favorite && <span className="library-tile__star" title={t("Favorito")} aria-hidden="true">★</span>}
                 <span className="library-tile__name">{game.name}</span>
               </button>
+              {!game.is_hidden && (
+                <button
+                  type="button"
+                  className="library-tile__star"
+                  onClick={() => handleToggleFavorite(game)}
+                  aria-pressed={game.is_favorite}
+                  aria-label={game.is_favorite ? t("Quitar {name} de favoritos", { name: game.name }) : t("Agregar {name} a favoritos", { name: game.name })}
+                  title={game.is_favorite ? t("Quitar de favoritos") : t("Agregar a favoritos")}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z" />
+                  </svg>
+                </button>
+              )}
               <div className="library-tile__foot">
                 <span className="library-tile__meta">
                   {game.source === "friend"
