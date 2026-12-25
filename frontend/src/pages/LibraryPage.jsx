@@ -6,18 +6,21 @@ import GameStatePicker from "../components/GameStatePicker.jsx";
 import {
   DURATION_OPTIONS,
   MODE_OPTIONS,
-  PLAYTIME_OPTIONS,
   SORT_OPTIONS,
   STATE_LABELS,
   STATE_OPTIONS,
   durationFilterAvailable,
   knownDurationCount,
   genresOf,
+  hasHiddenPlaytime,
+  hasLastPlayed,
+  playtimeOptions,
   matchesFilters,
   sortGames,
 } from "../services/libraryFilters.js";
 import ClassificationBanner from "../components/ClassificationBanner.jsx";
 import PrivateLibraryHelp from "../components/PrivateLibraryHelp.jsx";
+import HiddenHoursNotice from "../components/HiddenHoursNotice.jsx";
 import { formatNumber, locale, t } from "../i18n/index.js";
 import { usePageTitle } from "../services/pageTitle.js";
 import "./LibraryPage.css";
@@ -39,7 +42,7 @@ function LibraryPage({
   onHideSoftwareChange,
   hideJunk = false,
   onHideJunkChange,
-  playtimeFilter = "all",
+  playtimeFilter: chosenPlaytimeFilter = "all",
   onPlaytimeFilterChange,
   includeFamily,
   onIncludeFamilyChange,
@@ -73,6 +76,11 @@ function LibraryPage({
   const readOnly = Boolean(guest);
 
   const genres = useMemo(() => genresOf(games), [games]);
+  // Lo que depende de datos que Steam no da para todas las bibliotecas (ver playtimeOptions).
+  const hoursOptions = useMemo(() => playtimeOptions(games), [games]);
+  const playtimeFilter = hoursOptions.some((option) => option.id === chosenPlaytimeFilter) ? chosenPlaytimeFilter : "all";
+  const lastPlayedKnown = useMemo(() => hasLastPlayed(games), [games]);
+  const hiddenHours = useMemo(() => hasHiddenPlaytime(games), [games]);
   // La duración sale de IGDB o de quienes terminaron el juego en Ruletazo. Mientras la tenga
   // menos de la mitad de los juegos, el filtro no se muestra.
   const durationEnabled = useMemo(() => durationFilterAvailable(games), [games]);
@@ -246,7 +254,7 @@ function LibraryPage({
         )}
 
         <select className="select" value={playtimeFilter} onChange={(event) => onPlaytimeFilterChange?.(event.target.value)} aria-label={t("Horas jugadas")}>
-          {PLAYTIME_OPTIONS.map((option) => (
+          {hoursOptions.map((option) => (
             <option key={option.id} value={option.id}>
               {t(option.label)}
             </option>
@@ -294,7 +302,7 @@ function LibraryPage({
 
         <div className="library-page__sort">
           <select className="select" value={sortBy} onChange={(event) => setSortBy(event.target.value)} aria-label={t("Ordenar por")}>
-            {SORT_OPTIONS.filter((option) => durationEnabled || option.id !== "duration").map((option) => (
+            {SORT_OPTIONS.filter((option) => (durationEnabled || option.id !== "duration") && (lastPlayedKnown || option.id !== "last_played")).map((option) => (
               <option key={option.id} value={option.id}>
                 {t(option.label)}
               </option>
@@ -334,6 +342,8 @@ function LibraryPage({
       </div>
 
       <ClassificationBanner classification={classification} onPause={setClassificationPaused} />
+
+      {hiddenHours && <HiddenHoursNotice isOwn={!readOnly} />}
 
       {library.isPrivate && !actionError ? (
         <PrivateLibraryHelp isOwn={!guest} onRetry={() => library.reload()} />

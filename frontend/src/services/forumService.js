@@ -99,6 +99,6 @@ export function forumErrorMessage(err, fallback = t("Algo salió mal. Probá de 
   const detail = err?.response?.data?.detail;
   if (typeof detail === "string") return detail;
   if (Array.isArray(detail)) return t("Revisá los datos: hay campos vacíos o demasiado largos.");
-  if (err?.request && !err.response) return t("No se pudo conectar con el backend. ¿Está corriendo?");
+  if (err?.request && !err.response) return t("No pudimos conectar con Ruletazo. Revisá tu conexión y probá de nuevo.");
   return fallback;
 }

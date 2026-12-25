@@ -31,10 +31,10 @@ IMMUTABLE = "public, max-age=31536000, immutable"
 SHORT = "public, max-age=3600"
 
 # Primera parte de la dirección de cada sección (VIEW_SLUGS en frontend/src/routes.js).
-APP_SECTIONS = frozenset({"ruleta", "biblioteca", "familia", "foro", "perfil", "privacidad", "terminos", "sala", "obs"})
+APP_SECTIONS = frozenset({"ruleta", "biblioteca", "familia", "foro", "perfil", "privacidad", "terminos", "sala", "obs", "elegir"})
 # Lo de cada persona (su biblioteca, su familia, su perfil) y las salas, que duran un rato, no
 # van a Google. Con hash nunca se indexaron: así los perfiles siguen fuera de los buscadores.
-NOINDEX_SECTIONS = frozenset({"biblioteca", "familia", "perfil", "sala"})
+NOINDEX_SECTIONS = frozenset({"biblioteca", "familia", "perfil", "sala", "elegir"})
 NOINDEX_TAG = '<meta name="robots" content="noindex" />'
 # Título y descripción de las secciones públicas, para buscadores y vistas previas: antes todas
 # llegaban con los de la portada. Los títulos son los mismos que pone usePageTitle en cada página.
@@ -44,6 +44,9 @@ SECTION_META = {
         "Poné la ruleta de tu biblioteca de Steam en tu stream: una fuente de navegador para OBS con fondo transparente. Gratis.",
     ),
     "foro": ("Foro · Ruletazo", "Reseñas con puntaje y discusiones de juegos de Steam, escritas por quienes los jugaron."),
+    # No va a Google (NOINDEX_SECTIONS), pero es lo que se ve al pegar el link en WhatsApp o Discord.
+    "sala": ("¿Qué jugamos juntos? Entrá a la sala · Ruletazo", "Entrá con tu cuenta de Steam, vetá los juegos que no querés y la ruleta elige uno para todos."),
+    "elegir": ("No sabe qué jugar. ¿Elegís vos? · Ruletazo", "Tres juegos de su biblioteca de Steam: tocá uno y mandale la respuesta. No hace falta cuenta."),
     "privacidad": ("Política de privacidad · Ruletazo", "Qué datos guarda Ruletazo, para qué los usa y cómo borrarlos."),
     "terminos": ("Términos de uso · Ruletazo", "Las condiciones para usar Ruletazo, la ruleta de tu biblioteca de Steam."),
 }
@@ -98,7 +101,7 @@ def page_html(index_html: str, request_path: str, indexable: bool) -> str:
 
     html = _OG_URL.sub(with_path, _HOME_ONLY.sub("", index_html), count=1)
     meta = SECTION_META.get(request_path.strip("/").split("/", 1)[0])
-    if indexable and meta:
+    if meta:
         html = _with_meta(html, *meta)
     if indexable:
         # /ruleta es la portada con otra dirección: su canonical queda en "/", como viene.

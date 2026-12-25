@@ -3,9 +3,11 @@ import Reel from "../components/Reel.jsx";
 import SteamLoginButton from "../components/SteamLoginButton.jsx";
 import { unlockAudio } from "../services/reelSound.js";
 import { fetchRoom, joinRoom, setRoomVeto, spinRoom } from "../services/roomService.js";
+import { searchKey } from "../services/libraryFilters.js";
 import { formatNumber, t } from "../i18n/index.js";
 import { buildPath } from "../routes.js";
 import { usePageTitle } from "../services/pageTitle.js";
+import { track } from "../services/track.js";
 import "./RoomPage.css";
 
 const POLL_MS = 2000;
@@ -27,15 +29,18 @@ function RoomPage({ code, viewer, onLogin, onBack }) {
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [copied, setCopied] = useState(false);
   const seenSpinId = useRef(null);
+  // Si ya se leyó la sala una vez: solo lo que salió antes de entrar se muestra quieto.
+  const roomLoaded = useRef(false);
 
   function applyRoom(next) {
     setRoom(next);
     setError("");
     const nextSpin = next.spin;
+    // Al entrar se muestra el último resultado quieto; los giros nuevos se animan (también el primero).
+    const instant = !roomLoaded.current;
+    roomLoaded.current = true;
     if (!nextSpin || nextSpin.id === seenSpinId.current) return;
     const winner = next.pool.find((game) => game.appid === nextSpin.appid);
-    // Al entrar se muestra el último resultado quieto; los giros nuevos se animan.
-    const instant = seenSpinId.current === null;
     seenSpinId.current = nextSpin.id;
     if (winner) setSpin({ id: nextSpin.id, winner, instant });
   }
@@ -44,6 +49,7 @@ function RoomPage({ code, viewer, onLogin, onBack }) {
     if (!code) return undefined;
     let cancelled = false;
     seenSpinId.current = null;
+    roomLoaded.current = false;
     async function poll() {
       if (document.hidden) return;
       try {
@@ -70,8 +76,8 @@ function RoomPage({ code, viewer, onLogin, onBack }) {
   const pool = useMemo(() => room?.pool ?? [], [poolKey]);
 
   const filtered = useMemo(() => {
-    const value = search.trim().toLocaleLowerCase("es");
-    return value ? pool.filter((game) => game.name.toLocaleLowerCase("es").includes(value)) : pool;
+    const value = searchKey(search);
+    return value ? pool.filter((game) => searchKey(game.name).includes(value)) : pool;
   }, [pool, search]);
 
   useEffect(() => setVisible(PAGE_SIZE), [search]);
@@ -155,7 +161,11 @@ function RoomPage({ code, viewer, onLogin, onBack }) {
             <SteamLoginButton onClick={onLogin} />
           </>
         ) : !room.is_member ? (
-          <button type="button" className="button button--primary room__main" onClick={() => run(() => joinRoom(room.code))} disabled={busy}>
+          <button type="button" className="button button--primary room__main" onClick={() => run(async () => {
+            const joined = await joinRoom(room.code);
+            track("room_join");
+            return joined;
+          })} disabled={busy}>
             {t("Entrar a la sala")}
           </button>
         ) : room.is_host ? (
@@ -164,6 +174,7 @@ function RoomPage({ code, viewer, onLogin, onBack }) {
             className="button button--primary room__main"
             onClick={() => {
               unlockAudio();
+              track("room_spin");
               run(() => spinRoom(room.code));
             }}
             disabled={busy || isSpinning || available === 0}

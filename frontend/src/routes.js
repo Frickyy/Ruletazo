@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
  *   /perfil                           tu perfil
  *   /perfil/<steamid>                 el perfil de otra persona
  *   /sala/<código>                    una sala para elegir en grupo
+ *   /elegir/<appid>-<appid>-<appid>   un amigo elige entre tres juegos (con /<appid> al final, su respuesta)
  *   /privacidad · /terminos
  *   /obs                              modo streamer (con ?perfil= o ?demo=1 es la superposición, ver main.jsx)
  *
@@ -28,6 +29,7 @@ const VIEW_SLUGS = {
   terms: "terminos",
   room: "sala",
   streamer: "obs",
+  choose: "elegir",
 };
 const SLUG_VIEWS = Object.fromEntries(Object.entries(VIEW_SLUGS).map(([view, slug]) => [slug, view]));
 
@@ -37,6 +39,7 @@ export function parseRoute(path) {
   if (view === "room") {
     return { view, forumTarget: null, roomCode: /^[A-Za-z0-9]{4,12}$/.test(parts[1] ?? "") ? parts[1].toUpperCase() : null };
   }
+  if (view === "choose") return { view, forumTarget: null, choice: parseChoice(parts[1], parts[2]) };
   if (view === "profile") {
     return { view, forumTarget: null, profileId: /^[\w.-]{2,64}$/.test(parts[1] ?? "") ? parts[1] : null };
   }
@@ -48,6 +51,18 @@ export function parseRoute(path) {
     return { view, forumTarget: { appid, threadId: Number(parts[4]) } };
   }
   return { view, forumTarget: { appid, tab: parts[3] === "discusiones" ? "threads" : "reviews" } };
+}
+
+/** Los juegos de /elegir/1-2-3 y, si ya eligieron, cuál. Null si la dirección no sirve. */
+function parseChoice(list = "", chosen = "") {
+  if (!/^\d{1,10}(-\d{1,10}){1,2}$/.test(list)) return null;
+  const appids = [...new Set(list.split("-").map(Number))];
+  if (appids.length < 2 || appids.includes(0)) return null;
+  return { appids, chosen: appids.includes(Number(chosen)) ? Number(chosen) : null };
+}
+
+export function choicePath({ appids, chosen = null }) {
+  return `/${VIEW_SLUGS.choose}/${appids.join("-")}${chosen ? `/${chosen}` : ""}`;
 }
 
 /** La dirección de una sección. La ruleta es la portada (/), así no hay dos direcciones para lo mismo. */
@@ -70,6 +85,7 @@ export function routeFromLocation({ pathname, hash }) {
 
 /** La dirección de siempre para una ruta ya leída (ej. /sala/abc234 → /sala/ABC234, /ruleta → /). */
 export function pathOfRoute(route) {
+  if (route.choice) return choicePath(route.choice);
   return buildPath(route.view, route.forumTarget, route.profileId ?? route.roomCode);
 }
 

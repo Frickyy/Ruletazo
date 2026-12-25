@@ -75,3 +75,15 @@ def test_deleting_data_closes_own_rooms_and_leaves_others(db_session):
     state = room_service.room_state(room_service.get_room(db_session, other), ANA["steam_id"])
     assert [member["steam_id"] for member in state["members"]] == [ANA["steam_id"]]
     assert state["vetoes"] == {}
+
+
+def test_room_uses_the_store_cover_and_ignores_the_one_sent_by_the_browser(db_session):
+    """Los juegos nuevos no tienen la portada en la dirección de siempre: en la sala se veían vacíos."""
+    from app.models.game import CachedGameDetails
+
+    db_session.add(CachedGameDetails(appid=10, header_image="https://shared.akamai.steamstatic.com/apps/10/abc/header.jpg"))
+    db_session.commit()
+    state = room_service.create_room(db_session, ANA, [{**GAMES[0], "image": "https://otro-sitio.com/x.jpg"}, GAMES[1]])
+    images = {game["appid"]: game["image"] for game in state["pool"]}
+    assert images[10] == "https://shared.akamai.steamstatic.com/apps/10/abc/header.jpg"
+    assert images[20].endswith("/20/header.jpg")

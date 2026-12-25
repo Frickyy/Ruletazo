@@ -113,12 +113,12 @@ def build_profile(db: Session, target_steam_id: str, viewer_steam_id: str | None
     ).scalars().all()
 
     wanted_appids = {row.appid for row in states} | {row.appid for row in favorites}
-    covers = _covers(db, wanted_appids)
+    covers_by_appid = covers(db, wanted_appids)
     # Juegos de la biblioteca familiar no están en la suya: buscamos el nombre en otras copias.
     other_names = _names_from_any_library(db, wanted_appids - names.keys())
 
     def game(appid: int) -> dict:
-        return {"appid": appid, "name": names.get(appid) or other_names.get(appid, f"App {appid}"), "header_image": covers.get(appid) or STEAM_HEADER_IMAGE_URL.format(appid=appid)}
+        return {"appid": appid, "name": names.get(appid) or other_names.get(appid, f"App {appid}"), "header_image": covers_by_appid.get(appid) or STEAM_HEADER_IMAGE_URL.format(appid=appid)}
 
     profile = {
         "steam_id": target_steam_id,
@@ -253,7 +253,7 @@ def _names_from_any_library(db: Session, appids: set[int]) -> dict[int, str]:
     return {appid: name for appid, name in rows if name}
 
 
-def _covers(db: Session, appids: set[int]) -> dict[int, str]:
+def covers(db: Session, appids: set[int]) -> dict[int, str]:
     if not appids:
         return {}
     rows = db.execute(

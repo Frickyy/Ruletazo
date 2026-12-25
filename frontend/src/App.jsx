@@ -7,6 +7,7 @@ const ForumPage = lazy(() => import("./pages/ForumPage.jsx"));
 const LegalPage = lazy(() => import("./pages/LegalPage.jsx"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage.jsx"));
 const RoomPage = lazy(() => import("./pages/RoomPage.jsx"));
+const ChoosePage = lazy(() => import("./pages/ChoosePage.jsx"));
 const StreamerPage = lazy(() => import("./pages/StreamerPage.jsx"));
 import SiteFooter from "./components/SiteFooter.jsx";
 import SteamLoginButton from "./components/SteamLoginButton.jsx";
@@ -14,6 +15,7 @@ import { fetchRecentActivity } from "./services/forumService.js";
 import { fetchPublicConfig } from "./services/profileService.js";
 import { createRoom } from "./services/roomService.js";
 import { track, trackOnce } from "./services/track.js";
+import { rememberPlace } from "./services/loginReturn.js";
 import { dropRefParam, visitSource } from "./services/visitSource.js";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import SteamIdInput from "./components/SteamIdInput.jsx";
@@ -49,13 +51,13 @@ function App() {
   const isLoggedIn = Boolean(steamId);
   const [familyIds, setFamilyIds] = useState(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem(FAMILY_IDS_KEY) ?? "null");
+      const saved = JSON.parse(readStorage(FAMILY_IDS_KEY) ?? "null");
       if (Array.isArray(saved)) return saved.slice(0, 5);
     } catch { /* usa el valor anterior si existía */ }
-    const legacyId = localStorage.getItem(FRIEND_STEAM_ID_KEY) ?? "";
+    const legacyId = readStorage(FRIEND_STEAM_ID_KEY) ?? "";
     return legacyId ? [legacyId] : [""];
   });
-  const [{ view: activeView, forumTarget, profileId, roomCode }, navigate] = useRoute();
+  const [{ view: activeView, forumTarget, profileId, roomCode, choice }, navigate] = useRoute();
   // Cada página pone su título; Familia está acá mismo.
   usePageTitle(t("Familia"), activeView === "family");
   const [guestId, setGuestId] = useState(() => readStorage(GUEST_ID_KEY) ?? "");
@@ -94,7 +96,7 @@ function App() {
   }, []);
   const [authMessage, setAuthMessage] = useState("");
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
-  const [includeFamily, setIncludeFamily] = useState(() => localStorage.getItem("steamRoulette.includeFamily") !== "false");
+  const [includeFamily, setIncludeFamily] = useState(() => readStorage("steamRoulette.includeFamily") !== "false");
   const [playtimeFilter, setPlaytimeFilter] = useState("all");
   // Ocultar juegos +18: activado por defecto.
   const [hideAdult, setHideAdult] = useState(() => readStorage("steamRoulette.hideAdult") !== "false");
@@ -108,7 +110,7 @@ function App() {
     // saca de la dirección para que no viaje en los links que la gente comparte.
     trackOnce("visit", { source: visitSource(window.location.search, document.referrer, window.location.hostname) });
     dropRefParam();
-    LEGACY_SESSION_KEYS.forEach((key) => localStorage.removeItem(key));
+    LEGACY_SESSION_KEYS.forEach(removeStorage);
     const params = new URLSearchParams(window.location.search);
     const returnedFromSteam = params.get("login") === "success";
     if (params.get("auth_error")) {
@@ -141,12 +143,12 @@ function App() {
   const familyIdsStorageValue = familyIdsValue.join(",");
 
   useEffect(() => {
-    localStorage.setItem(FAMILY_IDS_KEY, JSON.stringify(familyIds));
-    localStorage.setItem(FRIEND_STEAM_ID_KEY, familyIdsValue.join(","));
+    writeStorage(FAMILY_IDS_KEY, JSON.stringify(familyIds));
+    writeStorage(FRIEND_STEAM_ID_KEY, familyIdsValue.join(","));
   }, [familyIds, familyIdsStorageValue]);
 
   useEffect(() => {
-    localStorage.setItem("steamRoulette.includeFamily", String(includeFamily));
+    writeStorage("steamRoulette.includeFamily", String(includeFamily));
   }, [includeFamily]);
 
   useEffect(() => {
@@ -237,6 +239,7 @@ function App() {
 
   function handleSteamLogin() {
     track("login_click");
+    rememberPlace();
     const apiUrl = import.meta.env.VITE_API_URL ?? "/api";
     window.location.href = `${apiUrl}/auth/login`;
   }
@@ -386,6 +389,8 @@ function App() {
         {activeView === "room" && (
           <RoomPage code={roomCode} viewer={profile} onLogin={handleSteamLogin} onBack={() => setActiveView("roulette")} />
         )}
+
+        {activeView === "choose" && <ChoosePage choice={choice} onSpin={() => setActiveView("roulette")} />}
 
         {activeView === "forum" && (
           <ForumPage

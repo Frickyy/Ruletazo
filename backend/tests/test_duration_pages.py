@@ -247,3 +247,58 @@ def test_names_drop_trademark_symbols(db_session):
 
     assert "<title>¿Cuánto dura Middle-earth: Shadow of War? 30 h · Ruletazo</title>" in html
     assert "™" not in html
+
+
+def test_titles_and_descriptions_fit_in_a_search_result(db_session):
+    short = pages_router.page_title("Celeste", 13.0, None)
+    assert short == "¿Cuánto dura Celeste? 13 h · Ruletazo"
+    # Si no entra la marca, se va la marca y quedan las horas.
+    long = pages_router.page_title("Five Nights at Freddy's: Security Breach", 12.0, 8.8)
+    assert long == "¿Cuánto dura Five Nights at Freddy's: Security Breach? 12 h (8,8 h la historia)"
+
+    db_session.add(DurationPage(appid=1, slug="largo", name="Five Nights at Freddy's: Security Breach", quick_hours=8.8, full_hours=32.0))
+    db_session.add(_details(1, hours=12.0))
+    db_session.commit()
+    html = _client(db_session).get("/cuanto-dura/largo").text
+    description = html.split('<meta name="description" content="')[1].split('"')[0].replace("&#x27;", "'")
+    assert len(description) <= 160
+    assert description.endswith("al 100 %. Promedio de jugadores en IGDB.")
+
+
+def test_times_that_contradict_each_other_are_left_out(db_session):
+    # Datos reales de Doom II (al 100 % "tarda menos") y Metro 2033 (ir directo "tarda más").
+    db_session.add(DurationPage(appid=1, slug="doom-ii", name="DOOM II", quick_hours=7.2, full_hours=15.0))
+    db_session.add(_details(1, hours=15.8, igdb_samples=4))
+    db_session.add(DurationPage(appid=2, slug="metro", name="Metro 2033", quick_hours=10.6, full_hours=27.2))
+    db_session.add(_details(2, hours=10.3))
+    db_session.commit()
+    client = _client(db_session)
+
+    doom = client.get("/cuanto-dura/doom-ii").text
+    assert "Yendo directo a la historia: unas 7,2 horas" in doom and "Al 100 %" not in doom
+    assert "4 personas" in doom and "Son pocas personas" in doom
+    metro = client.get("/cuanto-dura/metro").text
+    assert "Yendo directo a la historia" not in metro and "Al 100 %, con todo: unas 27 horas" in metro
+    assert "Son pocas personas" not in metro
+
+
+def test_game_page_links_the_studio_and_names_the_year(db_session):
+    for appid, name, studio in [(1, "Portal", "Valve"), (2, "Portal 2", "Valve"), (3, "Otro", "Nadie")]:
+        db_session.add(DurationPage(appid=appid, slug=f"juego-{appid}", name=name))
+        db_session.add(_details(appid, developer=studio))
+    db_session.commit()
+
+    html = _client(db_session).get("/cuanto-dura/juego-1").text
+
+    assert "para terminar Portal (2011), con la historia" in html
+    assert "Más juegos de Valve" in html
+    assert html.count('href="/cuanto-dura/juego-2"') == 1  # en el estudio y no otra vez en los parecidos
+    assert "Más juegos de Nadie" not in _client(db_session).get("/cuanto-dura/juego-3").text
+
+
+def test_a_trailing_slash_goes_to_the_page(db_session):
+    response = _client(db_session).get("/cuanto-dura/portal-2/")
+    assert response.status_code == 301 and response.headers["location"] == "/cuanto-dura/portal-2"
+    # Una dirección rara no puede mandar a otro sitio.
+    odd = _client(db_session).get("/cuanto-dura/%5Cevil.com/")
+    assert odd.headers["location"] == "/cuanto-dura/%5Cevil.com"

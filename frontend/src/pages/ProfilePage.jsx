@@ -7,6 +7,7 @@ import { shareYearCard } from "../services/yearCard.js";
 import { formatNumber, t, tk } from "../i18n/index.js";
 import { buildPath } from "../routes.js";
 import { usePageTitle } from "../services/pageTitle.js";
+import { track } from "../services/track.js";
 import "./ProfilePage.css";
 
 /**
@@ -187,6 +188,7 @@ function ProfilePage({ profileId, viewer, onLogin, onOpenForum, onAddToFamily, f
               className="button"
               disabled={sharingYear}
               onClick={async () => {
+                track("year_share");
                 setSharingYear(true);
                 try {
                   const result = await shareYearCard(profile);

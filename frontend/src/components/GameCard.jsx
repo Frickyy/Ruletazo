@@ -1,19 +1,22 @@
 import { useEffect, useState } from "react";
+import AskFriends from "./AskFriends.jsx";
 import GameStatePicker from "./GameStatePicker.jsx";
 import DurationValue from "./DurationValue.jsx";
 import PriceValue from "./PriceValue.jsx";
 import { shareDoneLabel, shareResult } from "../services/shareResult.js";
 import { track } from "../services/track.js";
-import { formatNumber, locale, t } from "../i18n/index.js";
+import { fetchEnglishSynopsis } from "../services/gameService.js";
+import { formatNumber, locale, t, useLang } from "../i18n/index.js";
 
 /**
  * Componente presentacional: recibe el juego elegido y lo muestra.
  * No sabe de dónde vienen los datos (eso es de `RoulettePage` y `gameService`).
  * `onToggleFavorite` es opcional: sin sesión no se muestra la estrella.
  * `isDemo`: juego de la biblioteca de ejemplo (sin sesión); no se muestran horas jugadas.
+ * `onAccept` ("Voy con este") es opcional; con `isCurrentPick` ya vas con ese juego.
  * `onSpinAgain` ("Otro") y `onHide` ("No me lo muestres más") son opcionales.
  */
-function GameCard({ game, isStale = false, isDemo = false, onToggleFavorite, onSpinAgain, onHide, onSetState, onOpenForum, achievementProgress, isLoadingAchievements, achievementError }) {
+function GameCard({ game, isStale = false, isDemo = false, hiddenHours = false, askPool, onToggleFavorite, onAccept, isCurrentPick = false, onSpinAgain, onHide, onSetState, onOpenForum, achievementProgress, isLoadingAchievements, achievementError }) {
   const playtimeHours = Math.round(game.playtime_forever_minutes / 60);
   // Solo se puede lanzar si es tuyo (un juego de un familiar se juega desde su cuenta compartida).
   const canPlay = !isDemo && game.source !== "friend";
@@ -83,15 +86,18 @@ function GameCard({ game, isStale = false, isDemo = false, onToggleFavorite, onS
               ))}
             </ul>
           )}
-          <p className="game-card__description">
-            {game.short_description || t("Steam no tiene una sinopsis para este juego.")}
-          </p>
+          <Synopsis key={game.appid} game={game} />
           <div className="game-card__links">
             {canPlay && (
               // Abre el cliente de Steam y lanza el juego (lo instala primero si hace falta).
               <a className="button button--primary" href={`steam://run/${game.appid}`}>
                 ▶ {t("Jugar ahora")}
               </a>
+            )}
+            {onAccept && (
+              <button type="button" className="button" onClick={() => onAccept(game)} disabled={isCurrentPick} title={t("Queda arriba de la ruleta y, cuando vuelvas, te decimos cuánto lo jugaste")}>
+                {isCurrentPick ? `✓ ${t("Vas con este")}` : t("Voy con este")}
+              </button>
             )}
             {onSpinAgain && (
               <button type="button" className={`button${canPlay ? "" : " button--primary"}`} onClick={onSpinAgain} title={t("Gira de nuevo y este juego no vuelve a salir por hoy")}>
@@ -110,6 +116,7 @@ function GameCard({ game, isStale = false, isDemo = false, onToggleFavorite, onS
               {shareDoneLabel(shareStatus) ?? (shareStatus === "working" ? t("Armando la imagen…") : t("Compartir"))}
             </button>
           </div>
+          {askPool?.length > 1 && !game.is_adult && <AskFriends key={game.appid} winner={game} pool={askPool} />}
           {onSetState && (
             <GameStatePicker state={game.state} onChange={(state) => onSetState(game, state)} />
           )}
@@ -171,7 +178,7 @@ function GameCard({ game, isStale = false, isDemo = false, onToggleFavorite, onS
           {!isDemo && (
             <div>
               <dt>{game.source === "friend" ? t("Horas de tu familiar") : t("Tu tiempo de juego")}</dt>
-              <dd className="mono">{playtimeHours} h</dd>
+              <dd className="mono">{hiddenHours && game.source !== "friend" ? t("Oculto en Steam") : `${playtimeHours} h`}</dd>
             </div>
           )}
         </dl>
@@ -227,6 +234,30 @@ function GameCard({ game, isStale = false, isDemo = false, onToggleFavorite, onS
   );
 }
 
+/**
+ * La sinopsis guardada está en español. Con la página en inglés se pide la de Steam en ese idioma;
+ * mientras llega no se muestra nada, y si no llega queda la española.
+ */
+function Synopsis({ game }) {
+  const english = useLang() === "en";
+  const [translated, setTranslated] = useState(null); // null: todavía no llegó
+  useEffect(() => {
+    if (!english) return undefined;
+    let alive = true;
+    fetchEnglishSynopsis(game.appid)
+      .catch(() => "")
+      .then((text) => alive && setTranslated(text));
+    return () => {
+      alive = false;
+    };
+  }, [english, game.appid]);
+
+  if (english && translated === null) return <p className="game-card__description" aria-hidden="true">…</p>;
+  if (english && translated) return <p className="game-card__description">{translated}</p>;
+  if (!game.short_description) return <p className="game-card__description">{t("Steam no tiene una sinopsis para este juego.")}</p>;
+  return <p className="game-card__description" lang="es">{game.short_description}</p>;
+}
+
 // Cada fuente de puntajes: nombre y qué hay detrás del número (para el texto al pasar el mouse).
 const CRITIC_SOURCES = {
   metacritic: { name: "Metacritic", detail: () => t("Promedio de la crítica en Metacritic") },
@@ -256,12 +287,13 @@ export function Critics({ scores = [] }) {
                   {source.name}
                   {source.label && <span className="critics__label">{t(source.label)}</span>}
                 </span>
+                <span className="visually-hidden">{detail}</span>
               </>
             );
             return (
               <li key={item.source} title={detail}>
                 {item.url ? (
-                  <a className="critics__item" href={item.url} target="_blank" rel="noopener noreferrer" aria-label={`${source.name}${source.label ? ` (${t(source.label)})` : ""}: ${item.score}/100. ${detail}`}>
+                  <a className="critics__item" href={item.url} target="_blank" rel="noopener noreferrer">
                     {content}
                   </a>
                 ) : (

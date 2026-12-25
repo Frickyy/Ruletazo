@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   addFavorite,
   fetchGameDetails,
@@ -15,22 +15,28 @@ import { coverAccent } from "../services/coverColor.js";
 import ClassificationBanner from "../components/ClassificationBanner.jsx";
 import GuestStart from "../components/GuestStart.jsx";
 import PrivateLibraryHelp from "../components/PrivateLibraryHelp.jsx";
+import HiddenHoursNotice from "../components/HiddenHoursNotice.jsx";
 import {
   DURATION_OPTIONS,
   MODE_OPTIONS,
-  PLAYTIME_OPTIONS,
   durationFilterAvailable,
   knownDurationCount,
   genresOf,
+  hasHiddenPlaytime,
+  playtimeOptions,
   matchesFilters,
   pickWeighted,
   smartWeight,
 } from "../services/libraryFilters.js";
 import { unlockAudio } from "../services/reelSound.js";
 import { DEMO_GAMES } from "../services/demoGames.js";
-import { track } from "../services/track.js";
+import { track, trackOnce } from "../services/track.js";
 import { usePageTitle } from "../services/pageTitle.js";
 import Reel from "../components/Reel.jsx";
+import SpinResult from "../components/SpinResult.jsx";
+import CurrentPick from "../components/CurrentPick.jsx";
+import { createPick, isReturn, ownMinutes, pickProgress, useCurrentPick } from "../services/currentPick.js";
+import { newYearFilter, newYearSeason } from "../services/newYear.js";
 import { formatNumber, t } from "../i18n/index.js";
 import "../components/GameCard.css";
 import "./RoulettePage.css";
@@ -55,7 +61,7 @@ function RoulettePage({
   hideJunk = false,
   onHideJunkChange,
   hasFamily,
-  playtimeFilter = "all",
+  playtimeFilter: chosenPlaytimeFilter = "all",
   onPlaytimeFilterChange,
   includeFamily,
   onIncludeFamilyChange,
@@ -84,10 +90,20 @@ function RoulettePage({
   const [notice, setNotice] = useState(null); // { text, undo? }
   const [creatingRoom, setCreatingRoom] = useState(false);
   const [history, addToHistory] = useSpinHistory(steamId);
+  const cardRef = useRef(null);
+  // "Voy con este" y, a fin de año, "Mi primer juego de…" (ver currentPick.js y newYear.js).
+  const [pick, setPick] = useCurrentPick(steamId);
+  const [justPicked, setJustPicked] = useState(false);
+  const [newYearSpin, setNewYearSpin] = useState(false);
+  const newYear = useMemo(() => newYearSeason(), []);
   // "Otro": el juego que no querías no vuelve a salir hasta que cierres la pestaña.
   const [skipped, setSkipped] = useSessionSet("steamRoulette.skippedToday");
 
   const genres = useMemo(() => genresOf(games), [games]);
+  const hoursOptions = useMemo(() => playtimeOptions(games), [games]);
+  // Si la opción elegida no se ofrece en esta biblioteca, tampoco filtra.
+  const playtimeFilter = hoursOptions.some((option) => option.id === chosenPlaytimeFilter) ? chosenPlaytimeFilter : "all";
+  const hiddenHours = useMemo(() => Boolean(steamId) && hasHiddenPlaytime(games), [steamId, games]);
   // La duración sale de IGDB o de quienes terminaron el juego en Ruletazo. Si la tienen pocos
   // juegos, el filtro no se muestra (ver durationFilterAvailable).
   const durationEnabled = useMemo(() => durationFilterAvailable(games), [games]);
@@ -113,6 +129,9 @@ function RoulettePage({
   // justo al girar), pero no pueden ganar.
   const spinnable = useMemo(() => pool.filter((game) => !skipped.has(game.appid)), [pool, skipped]);
 
+  // "Que elijan mis amigos": el link lo abre cualquiera, así que nunca lleva juegos +18.
+  const askPool = useMemo(() => spinnable.filter((game) => !gamesById.get(game.appid)?.is_adult), [spinnable, gamesById]);
+
   const isSpinning = spin !== null && settledSpinId !== spin.id;
   const isLoadingDetails = spin !== null && settledSpinId === spin.id && details?.spinId !== spin.id;
   const shownGame = spin && details?.spinId === settledSpinId ? details.game : null;
@@ -134,6 +153,25 @@ function RoulettePage({
   );
   const libraryLoading = Boolean(steamId) && libraryStatus === "loading";
   const canSpin = !isSpinning && !libraryLoading && spinnable.length > 0;
+  const pickGame = pick ? gamesById.get(pick.appid) : null;
+  const pickMinutes = ownMinutes(pickGame, hiddenHours);
+  // Recién con la biblioteca cargada: antes no se sabe si lo jugaste.
+  const showPick = Boolean(pick) && libraryStatus === "ready";
+
+  useEffect(() => {
+    if (!showPick) return;
+    if (isReturn(pick)) trackOnce("pick_return");
+    if (!pick.counted && pickProgress(pick, pickMinutes).state === "played") {
+      track("pick_played");
+      setPick({ ...pick, counted: true });
+    }
+  }, [showPick, pick, pickMinutes, setPick]);
+
+  // Lo elegido para el año nuevo es de un perfil: al cambiarlo se empieza de nuevo.
+  useEffect(() => {
+    setNewYearSpin(false);
+    setJustPicked(false);
+  }, [steamId]);
 
   useEffect(() => {
     if (!shownGame) return; // girando: se mantienen los del juego anterior hasta tener el nuevo
@@ -176,6 +214,28 @@ function RoulettePage({
 
   useEffect(() => () => applyAccent(null), []);
 
+  // Al pegar un perfil, en el celular el formulario está más abajo que la ruleta: cuando carga la
+  // biblioteca se vuelve arriba, porque si no el rodillo y el botón de girar quedaban fuera de la vista.
+  const guestPasted = useRef(false);
+  useEffect(() => {
+    if (!guestPasted.current || !steamId || libraryStatus === "loading" || libraryStatus === "idle") return;
+    guestPasted.current = false;
+    if (libraryStatus === "ready") window.scrollTo({ top: 0, behavior: scrollBehavior() });
+  }, [steamId, libraryStatus]);
+
+  function handleGuestPaste(profile) {
+    guestPasted.current = true;
+    onGuestChange(profile);
+  }
+
+  /** Del resultado de abajo del rodillo a la ficha; el foco también va, para el teclado y los lectores de pantalla. */
+  function showCard() {
+    const card = cardRef.current;
+    if (!card) return;
+    card.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+    card.focus({ preventScroll: true });
+  }
+
   function handleSpin({ exclude } = {}) {
     if (isSpinning || libraryLoading) return;
     const candidates = exclude ? spinnable.filter((game) => game.appid !== exclude.appid) : spinnable;
@@ -202,6 +262,62 @@ function RoulettePage({
     track(steamId ? "spin" : "demo_spin");
     // Ruleta inteligente: salen más seguido los sin estrenar, cortos, bien reseñados… (ver smartWeight).
     showGame(pickWeighted(candidates, smart && steamId ? (game) => smartWeight(gamesById.get(game.appid)) : undefined));
+  }
+
+  /** "Voy con este": queda arriba de la ruleta hasta que lo cambies. */
+  function handleAccept(game) {
+    track("pick_accept");
+    setPick(createPick(game, { minutes: ownMinutes(gamesById.get(game.appid), hiddenHours), newYear: newYearSpin ? newYear : null }));
+    setNewYearSpin(false);
+    setJustPicked(true);
+    setNotice(null);
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
+  }
+
+  function handleDropPick() {
+    const dropped = pick;
+    setPick(null);
+    setNotice({
+      text: t("Listo, ya no vas con {name}.", { name: dropped.name }),
+      undo: () => {
+        setPick(dropped);
+        setNotice(null);
+      },
+    });
+  }
+
+  /** Con sesión queda marcado como terminado; si no se pudo guardar, el juego sigue arriba. */
+  async function handleFinishPick() {
+    if (isLoggedIn && pickGame && !(await handleSetState(pickGame, "finished"))) return;
+    setPick(null);
+    setNotice({ text: t("¡Terminaste {name}! ¿Cuál sigue?", { name: pick.name }) });
+  }
+
+  /** Gira entre los que nunca abriste: deja puesto ese filtro (a la vista) y saca los demás. */
+  function handleNewYearSpin() {
+    if (isSpinning || libraryLoading) return;
+    const base = { hideAdult, hideSoftware, hideJunk, includeFinished: false };
+    // Los de un familiar no: "nunca lo abrí" se dice con las horas propias.
+    const own = games.filter((game) => game.source !== "friend" && !skipped.has(game.appid));
+    const filter = newYearFilter(own, base, hiddenHours);
+    const candidates = own.filter((game) => matchesFilters(game, { ...base, playtimeFilter: filter }));
+    if (candidates.length === 0) {
+      setNotice({ text: t("No quedan otros juegos con estos filtros.") });
+      return;
+    }
+    setCollection("all");
+    setGenre("");
+    setDuration("any");
+    setMode("any");
+    setInCommon(false);
+    setIncludeFinished(false);
+    onPlaytimeFilterChange?.(filter);
+    setNotice(null);
+    setNewYearSpin(true);
+    unlockAudio();
+    track("spin");
+    track("newyear_spin");
+    showGame(toReelGame(pickWeighted(candidates)));
   }
 
   // Barra espaciadora para girar (salvo que se esté escribiendo o haya un botón con foco).
@@ -253,11 +369,12 @@ function RoulettePage({
       await setGameState(target.appid, state);
     } catch {
       setNotice({ text: t("No se pudo guardar el estado. Probá de nuevo.") });
-      return;
+      return false;
     }
     updateGame(target.appid, { state });
     setDetails((current) => (current?.game?.appid === target.appid ? { ...current, game: { ...current.game, state } } : current));
     setLastCard((current) => (current?.appid === target.appid ? { ...current, state } : current));
+    return true;
   }
 
   /** "No me lo muestres más": sale de la ruleta y se gira otra vez. Se puede deshacer. */
@@ -293,6 +410,11 @@ function RoulettePage({
     }
   }
 
+  // Tiene que estar en tu biblioteca: al pegar un perfil, a la vista puede seguir uno de la de ejemplo.
+  const canAccept = (game) => Boolean(steamId && game) && gamesById.has(game.appid);
+  // Hasta que tengas tu juego del año nuevo; con la biblioteca de ejemplo no hay "los que nunca abriste".
+  const offerNewYear = Boolean(newYear && steamId) && libraryStatus === "ready" && pick?.newYear !== newYear;
+
   let status = null;
   if (libraryLoading) status = <p className="hint roulette__hint">{t("Cargando tu biblioteca…")}</p>;
   else if (steamId && library.isPrivate) {
@@ -301,6 +423,14 @@ function RoulettePage({
         isOwn={!guest}
         onRetry={() => library.reload()}
         onChangeProfile={guest ? () => onGuestChange?.("") : undefined}
+        onPlayDemo={
+          guest
+            ? () => {
+                onGuestChange?.("");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }
+            : undefined
+        }
       />
     );
   } else if (steamId && libraryStatus === "error") {
@@ -353,22 +483,33 @@ function RoulettePage({
                 : t("Biblioteca de ejemplo")}
           </p>
           <h1 id="roulette-title">{t("¿Qué jugamos hoy?")}</h1>
+          {offerNewYear ? (
+            <div className="new-year">
+              <p>{t("¿Con qué juego arrancás {year}? Girá entre los que nunca abriste.", { year: newYear })}</p>
+              <button type="button" className="button button--primary" onClick={handleNewYearSpin} disabled={isSpinning}>
+                {t("Elegir mi primer juego")}
+              </button>
+            </div>
+          ) : showPick ? null : ( // con un juego elegido ya sabés cómo funciona
           <p className="roulette__lead">
             {steamId
               ? t("Girá la ruleta: el juego que frene en el centro es el que te toca.")
               : t("Probá la ruleta con {count} juegos de ejemplo, o pegá el link de tu perfil de Steam para girar con tu biblioteca.", { count: DEMO_GAMES.length })}
           </p>
+          )}
         </div>
         {statsGames.length > 0 && (
-          <dl className="roulette__stats">
+          <dl className={`roulette__stats${steamId ? "" : " roulette__stats--demo"}`}>
             <div>
               <dt>{t("juegos")}</dt>
               <dd>{formatNumber(statsGames.length)}</dd>
             </div>
-            <div>
-              <dt>{t("sin estrenar")}</dt>
-              <dd>{formatNumber(unplayedCount)}</dd>
-            </div>
+            {!hiddenHours && (
+              <div>
+                <dt>{t("sin estrenar")}</dt>
+                <dd>{formatNumber(unplayedCount)}</dd>
+              </div>
+            )}
             <div className="roulette__stat--accent">
               <dt>{t("en la ruleta")}</dt>
               <dd>{formatNumber(pool.length)}</dd>
@@ -376,6 +517,18 @@ function RoulettePage({
           </dl>
         )}
       </header>
+
+      {showPick && (
+        <CurrentPick
+          pick={pick}
+          minutesNow={pickMinutes}
+          focused={justPicked}
+          canPlay={Boolean(pickGame) && pickGame.source !== "friend"}
+          canShare={Boolean(pick.newYear) && pick.newYear === newYear && !pickGame?.is_adult}
+          onFinish={handleFinishPick}
+          onDrop={handleDropPick}
+        />
+      )}
 
       {/* Ejemplo sin girar todavía: el rodillo parece una imagen quieta, así que invita a tocarlo
           (casi nadie que llega gira la ruleta de ejemplo). Tocarlo gira igual que el botón. */}
@@ -391,6 +544,10 @@ function RoulettePage({
       <p className="visually-hidden" aria-live="polite">
         {isSpinning ? t("Girando la ruleta…") : settledWinner ? t("Te tocó {name}", { name: settledWinner.name }) : ""}
       </p>
+
+      {/* La ficha queda más abajo que la pantalla (en el celular y en muchas notebooks): sin esto, el
+          rodillo frenaba y no se veía que había algo más. */}
+      {spin && <SpinResult winner={settledWinner} game={shownGame} onShowCard={showCard} onAccept={canAccept(settledWinner) && pick?.appid !== settledWinner.appid ? () => handleAccept(settledWinner) : undefined} />}
 
       {/* Controles en una grilla de 4 columnas, todo al mismo alto:
           fila 1: girar | horas jugadas (2) | género — fila 2: colección (2) | modo | duración — fila 3: opciones. */}
@@ -426,7 +583,7 @@ function RoulettePage({
         </div>
 
         <div className="segmented roulette__wide" role="group" aria-label={t("Horas jugadas")}>
-          {PLAYTIME_OPTIONS.filter((option) => steamId || option.id !== "stale").map((option) => (
+          {hoursOptions.map((option) => (
             <button
               key={option.id}
               type="button"
@@ -440,7 +597,7 @@ function RoulettePage({
           ))}
         </div>
 
-        {!steamId && onGuestChange && <GuestStart onGuest={onGuestChange} onLogin={onLogin} />}
+        {!steamId && onGuestChange && <GuestStart onGuest={handleGuestPaste} onLogin={onLogin} />}
 
         {steamId && (
           <>
@@ -569,6 +726,8 @@ function RoulettePage({
 
       {steamId && <ClassificationBanner classification={library.classification} onPause={library.setClassificationPaused} />}
 
+      {hiddenHours && <HiddenHoursNotice isOwn={!guest} />}
+
       {notice && (
         <p className="roulette__notice" role="status">
           {notice.text}
@@ -593,10 +752,12 @@ function RoulettePage({
           onPick={handlePick}
           onLogin={onLogin}
           isStale={Boolean(spin)}
+          hiddenHours={hiddenHours}
         />
       )}
 
       {cardGame && (
+        <div className="roulette__card" ref={cardRef} tabIndex={-1}>
         <GameCard
           game={cardGame}
           isStale={cardIsStale}
@@ -604,12 +765,17 @@ function RoulettePage({
           isLoadingAchievements={isLoadingAchievements}
           achievementError={achievementError}
           isDemo={!steamId}
+          hiddenHours={hiddenHours}
+          askPool={steamId ? askPool : undefined}
           onToggleFavorite={isLoggedIn ? handleToggleFavorite : undefined}
+          onAccept={canAccept(cardGame) ? handleAccept : undefined}
+          isCurrentPick={pick?.appid === cardGame.appid}
           onOpenForum={onOpenForum}
           onSpinAgain={spinnable.length > 1 ? () => handleSpin({ exclude: cardGame }) : undefined}
           onHide={isLoggedIn ? handleHide : undefined}
           onSetState={isLoggedIn ? handleSetState : undefined}
         />
+        </div>
       )}
     </section>
   );
@@ -691,6 +857,11 @@ function emptyPoolMessage(duration) {
 /** Filtro de horas de la biblioteca de ejemplo (sin sesión no hay "Abandonados"). */
 // En el celular se "toca"; con mouse, se hace clic.
 const TOUCH_SCREEN = typeof window !== "undefined" && window.matchMedia?.("(hover: none)").matches;
+
+/** Desplazamiento suave, salvo que la persona haya pedido menos movimiento. */
+function scrollBehavior() {
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+}
 
 function matchesDemoPlaytime(game, playtimeFilter) {
   if (playtimeFilter === "zero") return game.playtime_forever_minutes === 0;

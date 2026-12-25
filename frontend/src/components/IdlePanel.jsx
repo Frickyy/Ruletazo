@@ -13,17 +13,17 @@ const TOP_PLAYED_COUNT = 5;
  * Con sesión: algunos juegos sin estrenar (se pueden elegir a mano) y los más jugados.
  * Sin sesión: cómo funciona y una invitación a iniciar sesión.
  */
-function IdlePanel({ steamId, library, pool, onPick, onLogin, isStale = false }) {
+function IdlePanel({ steamId, library, pool, onPick, onLogin, isStale = false, hiddenHours = false }) {
   // isStale: ya se giró y se está esperando la ficha; el panel se atenúa en vez de desaparecer.
   return (
     <div className={`idle-panel-wrap${isStale ? " idle-panel-wrap--stale" : ""}`} inert={isStale ? "" : undefined}>
       <DailyGame games={steamId ? library : pool} onPick={onPick} isDemo={!steamId} />
-      {steamId ? <LibraryPanel library={library} pool={pool} onPick={onPick} /> : <DemoPanel onLogin={onLogin} />}
+      {steamId ? <LibraryPanel library={library} pool={pool} onPick={onPick} hiddenHours={hiddenHours} /> : <DemoPanel onLogin={onLogin} />}
     </div>
   );
 }
 
-function LibraryPanel({ library, pool, onPick }) {
+function LibraryPanel({ library, pool, onPick, hiddenHours }) {
   // Se eligen una vez por biblioteca/filtros, no en cada render.
   const unplayed = useMemo(() => {
     const poolIds = new Set(pool.map((game) => game.appid));
@@ -45,12 +45,17 @@ function LibraryPanel({ library, pool, onPick }) {
 
   return (
     <div className="idle-panel">
-      <BacklogValue games={library} />
+      {/* Con las horas ocultas no se sabe cuáles están sin estrenar: serían todos. */}
+      {!hiddenHours && <BacklogValue games={library} />}
       {unplayed.length > 0 && (
         <section className="idle-panel__block" aria-labelledby="idle-unplayed">
           <div className="idle-panel__heading">
             <h2 id="idle-unplayed">{t("Esperando su turno")}</h2>
-            <p className="hint">{t("Juegos sin estrenar que entran en la ruleta. Si alguno te tienta, elegilo directo.")}</p>
+            <p className="hint">
+              {hiddenHours
+                ? t("Juegos que entran en la ruleta. Si alguno te tienta, elegilo directo.")
+                : t("Juegos sin estrenar que entran en la ruleta. Si alguno te tienta, elegilo directo.")}
+            </p>
           </div>
           <ul className="idle-covers">
             {unplayed.map((game) => (

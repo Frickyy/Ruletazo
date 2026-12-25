@@ -119,3 +119,8 @@ def test_action_and_sports_games_stay_out_of_puzzle_and_couch_lists(db_session):
 
     assert "Resident Evil 2" not in [entry.page.name for entry in game_lists.games_for(puzzles, entries)]
     assert "FIFA 22" not in [entry.page.name for entry in game_lists.games_for(couch, entries)]
+
+
+def test_a_trailing_slash_goes_to_the_list(db_session):
+    response = _client(db_session).get("/listas/juegos-de-terror/")
+    assert response.status_code == 301 and response.headers["location"] == "/listas/juegos-de-terror"

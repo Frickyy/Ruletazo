@@ -1,0 +1,117 @@
+.ask__open {
+  align-self: flex-start;
+}
+
+.ask {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-raised);
+}
+
+.ask h3,
+.ask .hint {
+  margin: 0;
+}
+
+.ask__games {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+}
+
+.ask__games img,
+.choose__option img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 460 / 215;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.ask__games span {
+  display: block;
+  margin-top: 0.35rem;
+  overflow-wrap: anywhere;
+}
+
+.ask__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.ask__manual {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+}
+
+.choose {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.choose__lead {
+  margin: 0.5rem 0 0;
+  color: var(--text-soft);
+}
+
+.choose__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choose__option {
+  width: 100%;
+  padding: 0.6rem;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.choose__option:hover,
+.choose__option[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+
+.choose__option span {
+  display: block;
+  padding: 0.6rem 0.25rem 0.25rem;
+}
+
+.choose__winner {
+  width: min(100%, 34rem);
+  height: auto;
+  aspect-ratio: 460 / 215;
+  object-fit: cover;
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+}
+
+.choose__next {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.choose__next h2,
+.choose__next p {
+  margin: 0 0 0.6rem;
+}
