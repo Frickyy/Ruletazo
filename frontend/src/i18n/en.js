@@ -463,7 +463,7 @@ const en = {
   // ---------- Imagen del año ----------
   "Mi {year}": "My {year}",
   "en juegos": "in games",
-  "terminados en {year}": "finished in {year}",
+  "terminados": "finished",
   "jugando ahora": "playing now",
   "Lo último que terminé": "What I finished lately",
   "Lo que estoy jugando": "What I'm playing",
@@ -679,6 +679,14 @@ const en = {
   "Tengo {count} juegos de Steam sin estrenar que hoy valen {value} en la tienda 💀 ¿Cuánto vale tu pila?":
     "I have {count} unplayed Steam games worth {value} at today's store prices 💀 How much is your pile worth?",
   "Tengo {count} juegos de Steam sin estrenar 💀 ¿Cuántos tenés vos?": "I have {count} unplayed Steam games 💀 How many do you have?",
+
+  // ---------- Horas ocultas en Steam ----------
+  "Steam no nos muestra las horas de esta biblioteca.": "Steam doesn't show us this library's playtime.",
+  "La ruleta anda igual, pero no sabemos qué juegos ya jugaste.": "The roulette still works, but we can't tell which games you've already played.",
+  "Para arreglarlo, en la privacidad de tu perfil de Steam destildá la casilla que mantiene privado tu tiempo de juego.": "To fix it, open your Steam profile's privacy settings and untick the box that keeps your playtime private.",
+  "Si es tu perfil, en la privacidad de Steam destildá la casilla que mantiene privado tu tiempo de juego.": "If this is your profile, open Steam's privacy settings and untick the box that keeps your playtime private.",
+  "Oculto en Steam": "Hidden on Steam",
+  "Juegos que entran en la ruleta. Si alguno te tienta, elegilo directo.": "Games that are in the roulette. If one tempts you, pick it directly.",
 
   // ---------- Biblioteca privada en Steam ----------
   "Tu biblioteca de Steam es privada": "Your Steam library is private",

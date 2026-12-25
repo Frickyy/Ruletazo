@@ -16,6 +16,36 @@ export const PLAYTIME_OPTIONS = [
   { id: "stale", label: tk("Abandonados"), title: tk("Jugados, pero no en los últimos 6 meses") /* STALE_DAYS / 30 */ },
 ];
 
+/**
+ * Las opciones de horas que sirven para esta biblioteca. "Abandonados" necesita la fecha de la última
+ * partida, y Steam no la da para la cuenta de otras personas: sin ninguna fecha no se ofrece, porque
+ * nunca encontraba nada.
+ */
+export function playtimeOptions(games) {
+  return hasLastPlayed(games) ? PLAYTIME_OPTIONS : PLAYTIME_OPTIONS.filter((option) => option.id !== "stale");
+}
+
+export function hasLastPlayed(games) {
+  return games.some((game) => game.last_played);
+}
+
+// Con menos juegos, que estén todos en 0 puede ser cierto.
+export const MIN_GAMES_FOR_HIDDEN_HOURS = 10;
+
+/**
+ * Steam deja mostrar los juegos y ocultar las horas ("mantener en privado mi tiempo de juego total"):
+ * llegan todos en 0 y la página los daba por sin estrenar. Mira solo los propios, no los de la familia.
+ */
+export function hasHiddenPlaytime(games) {
+  const own = games.filter((game) => game.source !== "friend");
+  return own.length >= MIN_GAMES_FOR_HIDDEN_HOURS && own.every((game) => !game.playtime_forever_minutes);
+}
+
+/** Para buscar: sin mayúsculas, tildes, ™ ni apóstrofos curvos ("Marvel’s" se escribe "marvel's"). */
+export function searchKey(text = "") {
+  return text.normalize("NFD").replace(/[\u0300-\u036f™®©]/g, "").replace(/[’‘`´]/g, "'").toLowerCase().trim();
+}
+
 // Según la duración de cada juego (IGDB o la comunidad). Los juegos sin dato quedan fuera al filtrar por duración.
 export const DURATION_OPTIONS = [
   { id: "any", label: tk("Cualquier duración") },
@@ -114,7 +144,7 @@ export function matchesFilters(game, filters = {}, now = Date.now()) {
   if (hideSoftware && game.is_software) return false;
   if (hideJunk && isJunk(game)) return false;
   if (genre && !(game.genres ?? []).includes(genre)) return false;
-  if (search && !game.name.toLocaleLowerCase("es").includes(search.trim().toLocaleLowerCase("es"))) return false;
+  if (search && !searchKey(game.name).includes(searchKey(search))) return false;
 
   const minutes = game.playtime_forever_minutes ?? 0;
   if (playtimeFilter === "zero" && minutes !== 0) return false;

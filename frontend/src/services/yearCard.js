@@ -61,7 +61,7 @@ export async function renderYearCard(profile) {
 
   // Números
   const stats = [
-    [String(profile.summary?.finished_this_year ?? 0), t("terminados en {year}", { year })],
+    [String(profile.summary?.finished_this_year ?? 0), t("terminados")],
     [String(profile.summary?.counts?.playing ?? 0), t("jugando ahora")],
     [String(profile.backlog?.unplayed ?? 0), t("sin estrenar")],
   ];
@@ -118,7 +118,7 @@ export async function renderYearCard(profile) {
   if (challenges.length) ctx.fillText(t("Desafíos del mes: {done} de {total}", { done, total: challenges.length }), PAD, HEIGHT - PAD);
   ctx.fillStyle = ACCENT;
   ctx.font = `700 26px ${DISPLAY}`;
-  const tagline = t("¿Qué jugamos hoy?");
+  const tagline = "ruletazo.app";
   ctx.fillText(tagline, WIDTH - PAD - ctx.measureText(tagline).width, HEIGHT - PAD);
 
   return new Promise((resolve, reject) => {

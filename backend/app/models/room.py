@@ -18,7 +18,8 @@ class Room(Base):
 
     code: Mapped[str] = mapped_column(String(12), primary_key=True)
     host_steam_id: Mapped[str] = mapped_column(String(32), index=True)
-    # [{"appid": int, "name": str}] — la portada se arma con el appid, no se guarda una URL ajena.
+    # [{"appid": int, "name": str, "image": str}] — la portada sale de nuestra copia de la tienda, nunca del
+    # navegador; si no la tenemos, falta "image" y se arma con el appid.
     pool: Mapped[list[dict]] = mapped_column(JSON, default=list)
     # [{"steam_id": str, "name": str, "avatar": str}]
     members: Mapped[list[dict]] = mapped_column(JSON, default=list)

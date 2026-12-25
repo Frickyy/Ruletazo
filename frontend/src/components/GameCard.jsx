@@ -13,7 +13,7 @@ import { formatNumber, locale, t } from "../i18n/index.js";
  * `isDemo`: juego de la biblioteca de ejemplo (sin sesión); no se muestran horas jugadas.
  * `onSpinAgain` ("Otro") y `onHide` ("No me lo muestres más") son opcionales.
  */
-function GameCard({ game, isStale = false, isDemo = false, onToggleFavorite, onSpinAgain, onHide, onSetState, onOpenForum, achievementProgress, isLoadingAchievements, achievementError }) {
+function GameCard({ game, isStale = false, isDemo = false, hiddenHours = false, onToggleFavorite, onSpinAgain, onHide, onSetState, onOpenForum, achievementProgress, isLoadingAchievements, achievementError }) {
   const playtimeHours = Math.round(game.playtime_forever_minutes / 60);
   // Solo se puede lanzar si es tuyo (un juego de un familiar se juega desde su cuenta compartida).
   const canPlay = !isDemo && game.source !== "friend";
@@ -171,7 +171,7 @@ function GameCard({ game, isStale = false, isDemo = false, onToggleFavorite, onS
           {!isDemo && (
             <div>
               <dt>{game.source === "friend" ? t("Horas de tu familiar") : t("Tu tiempo de juego")}</dt>
-              <dd className="mono">{playtimeHours} h</dd>
+              <dd className="mono">{hiddenHours && game.source !== "friend" ? t("Oculto en Steam") : `${playtimeHours} h`}</dd>
             </div>
           )}
         </dl>

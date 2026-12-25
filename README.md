@@ -27,7 +27,7 @@ La primera vez, la página tarda unos segundos en leer tu biblioteca: una barra 
 
 ### Filtros
 
-- **Por cuánto lo jugaste**: sin estrenar (0 horas), poco jugados (menos de 2 horas) o abandonados (jugados, pero no en los últimos 6 meses).
+- **Por cuánto lo jugaste**: sin estrenar (0 horas), poco jugados (menos de 2 horas) o abandonados (jugados, pero no en los últimos 6 meses; solo aparece si Steam da la fecha de tu última partida).
 - **Tu colección**: favoritos, los que estás *Jugando* o los que tienen *Casi al 100%* de los logros.
 - **Género**, **duración** (cortos, medianos o largos) y **modo de juego** (un jugador, cooperativo, multijugador, pantalla compartida).
 - **Ruleta inteligente** (opcional): todos pueden salir, pero salen más seguido los sin estrenar, los cortos, los bien reseñados, tus favoritos y los que estás jugando.

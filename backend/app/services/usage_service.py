@@ -28,6 +28,9 @@ EVENTS = frozenset(
         "share",  # compartió lo que le tocó
         "backlog_share",  # compartió su pila sin jugar
         "room_create",  # armó una sala grupal
+        "room_join",  # entró a la sala de otra persona
+        "room_spin",  # giró para todos en una sala
+        "year_share",  # generó la imagen de "Compartir mi año"
         "streamer_overlay",  # abrió la ruleta del modo streamer (la fuente de OBS)
         "ui_error",  # una parte de la página falló al dibujarse (components/ErrorBoundary.jsx)
     }

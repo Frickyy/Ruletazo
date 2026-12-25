@@ -177,7 +177,14 @@ def test_personal_sections_have_no_canonical():
 
 
 def test_every_public_section_has_its_meta():
-    assert set(SECTION_META) == APP_SECTIONS - NOINDEX_SECTIONS - {"ruleta"}
+    # La sala no va a buscadores, pero su link se comparte: también lleva título propio.
+    assert set(SECTION_META) == APP_SECTIONS - NOINDEX_SECTIONS - {"ruleta"} | {"sala"}
+
+
+def test_a_shared_room_link_says_what_it_is():
+    html = page_html(_real_index(), "/sala/ABC123", indexable=False)
+    assert '<meta property="og:title" content="¿Qué jugamos juntos? Entrá a la sala · Ruletazo"' in html
+    assert NOINDEX_TAG in html
 
 
 def test_the_old_roulette_address_points_to_the_home():

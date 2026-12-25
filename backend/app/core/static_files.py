@@ -44,6 +44,8 @@ SECTION_META = {
         "Poné la ruleta de tu biblioteca de Steam en tu stream: una fuente de navegador para OBS con fondo transparente. Gratis.",
     ),
     "foro": ("Foro · Ruletazo", "Reseñas con puntaje y discusiones de juegos de Steam, escritas por quienes los jugaron."),
+    # No va a Google (NOINDEX_SECTIONS), pero es lo que se ve al pegar el link en WhatsApp o Discord.
+    "sala": ("¿Qué jugamos juntos? Entrá a la sala · Ruletazo", "Entrá con tu cuenta de Steam, vetá los juegos que no querés y la ruleta elige uno para todos."),
     "privacidad": ("Política de privacidad · Ruletazo", "Qué datos guarda Ruletazo, para qué los usa y cómo borrarlos."),
     "terminos": ("Términos de uso · Ruletazo", "Las condiciones para usar Ruletazo, la ruleta de tu biblioteca de Steam."),
 }
@@ -98,7 +100,7 @@ def page_html(index_html: str, request_path: str, indexable: bool) -> str:
 
     html = _OG_URL.sub(with_path, _HOME_ONLY.sub("", index_html), count=1)
     meta = SECTION_META.get(request_path.strip("/").split("/", 1)[0])
-    if indexable and meta:
+    if meta:
         html = _with_meta(html, *meta)
     if indexable:
         # /ruleta es la portada con otra dirección: su canonical queda en "/", como viene.

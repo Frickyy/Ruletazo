@@ -1,4 +1,7 @@
+import asyncio
 from datetime import datetime, timedelta, timezone
+
+from sqlalchemy.orm import sessionmaker
 
 from app.models.game import CachedGameDetails, CachedLibraryEntry
 from app.services import favorites_service, library_service
@@ -227,3 +230,25 @@ async def test_personal_data_is_only_shown_to_its_owner(db_session, monkeypatch)
     assert (owner[0].is_favorite, owner[0].state) == (True, "playing")
     assert (stranger[0].is_favorite, stranger[0].state) == (False, None)
     assert (detail.is_favorite, detail.state) == (False, None)
+
+
+def test_classify_survives_another_visitor_saving_the_same_games(db_session, monkeypatch):
+    """Dos personas cargan su biblioteca a la vez: la segunda fallaba al guardar los juegos repetidos."""
+    steam_id = "76561198000000001"
+    now = datetime.now(timezone.utc)
+    db_session.add(CachedLibraryEntry(steam_id=steam_id, appid=620, name="Portal 2", playtime_forever_minutes=0, fetched_at=now))
+    db_session.commit()
+
+    async def while_steam_answers(appids):
+        with sessionmaker(bind=db_session.get_bind())() as other:
+            other.add(CachedGameDetails(appid=620, fetched_at=now))
+            other.commit()
+        return {620: {"store_available": True, "genres": ["Puzles"], "short_description": "", "developer": "Valve", "price_cents": 999,
+                      "release_date": "2011-04-18", "header_image": "", "player_categories": [], "is_adult": False, "is_software": False,
+                      "review_score_desc": "", "review_total": 0, "review_positive": 0}}
+
+    monkeypatch.setattr(library_service.store_browse, "get_items", while_steam_answers)
+    result = asyncio.run(library_service.classify_library_batch(db_session, steam_id, 100))
+
+    assert (result["processed"], result["remaining"]) == (1, 0)
+    assert db_session.get(CachedGameDetails, 620).genres == ["Puzles"]

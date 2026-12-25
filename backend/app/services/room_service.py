@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import flag_modified
 
 from app.models.room import Room
+from app.services import profile_service
 
 ROOM_TTL_HOURS = 12
 MAX_POOL = 1000
@@ -35,7 +36,7 @@ class RoomError(Exception):
 
 def create_room(db: Session, host: dict, games: list[dict]) -> dict:
     """`host`: {"steam_id", "name", "avatar"}. `games`: [{"appid", "name"}] (el pool de la ruleta)."""
-    pool = _clean_pool(games)
+    pool = _with_covers(db, _clean_pool(games))
     if len(pool) < 2:
         raise RoomError("Hacen falta al menos 2 juegos para armar una sala.")
     _purge_expired(db)
@@ -106,7 +107,7 @@ def room_state(room: Room, viewer_steam_id: str | None) -> dict:
         "is_host": viewer_steam_id == room.host_steam_id,
         "is_member": any(member["steam_id"] == viewer_steam_id for member in room.members),
         "members": room.members,
-        "pool": [{**game, "image": STEAM_HEADER_IMAGE_URL.format(appid=game["appid"])} for game in room.pool],
+        "pool": [{**game, "image": game.get("image") or STEAM_HEADER_IMAGE_URL.format(appid=game["appid"])} for game in room.pool],
         "vetoes": room.vetoes,
         "spin": {"id": room.spin_id, "appid": room.spin_appid} if room.spin_id else None,
         "expires_at": (_aware(room.created_at) + timedelta(hours=ROOM_TTL_HOURS)).isoformat(),
@@ -123,6 +124,13 @@ def _clean_pool(games: list[dict]) -> list[dict]:
         seen.add(appid)
         pool.append({"appid": appid, "name": str(game.get("name") or f"App {appid}")[:MAX_NAME_LENGTH]})
     return pool
+
+
+def _with_covers(db: Session, pool: list[dict]) -> list[dict]:
+    """La portada que ya guardamos de la tienda: los juegos nuevos no la tienen en la dirección de
+    siempre y en la sala se veían sin imagen. Se guarda al armarla, así consultar la sala no cuesta más."""
+    covers = profile_service.covers(db, {game["appid"] for game in pool})
+    return [{**game, "image": covers[game["appid"]]} if game["appid"] in covers else game for game in pool]
 
 
 def _member(person: dict) -> dict:

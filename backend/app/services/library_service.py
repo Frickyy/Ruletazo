@@ -251,6 +251,10 @@ async def classify_library_batch(db: Session, identifier: str, limit: int) -> di
     pending = [entry for entry in entries if not _is_classified(details_map.get(entry.appid))]
     to_process = pending[:limit]
     store_data = await store_browse.get_items([entry.appid for entry in to_process])
+    # Se vuelve a leer: mientras Steam respondía, otra persona con los mismos juegos pudo guardarlos, y
+    # agregarlos de nuevo hacía fallar la tanda entera (y dejaba esa biblioteca sin géneros ni filtros).
+    db.expire_all()
+    details_map = _get_cached_details_map(db, [entry.appid for entry in entries])
     failed = 0
     for entry in to_process:
         data = store_data[entry.appid]

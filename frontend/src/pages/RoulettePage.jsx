@@ -15,13 +15,15 @@ import { coverAccent } from "../services/coverColor.js";
 import ClassificationBanner from "../components/ClassificationBanner.jsx";
 import GuestStart from "../components/GuestStart.jsx";
 import PrivateLibraryHelp from "../components/PrivateLibraryHelp.jsx";
+import HiddenHoursNotice from "../components/HiddenHoursNotice.jsx";
 import {
   DURATION_OPTIONS,
   MODE_OPTIONS,
-  PLAYTIME_OPTIONS,
   durationFilterAvailable,
   knownDurationCount,
   genresOf,
+  hasHiddenPlaytime,
+  playtimeOptions,
   matchesFilters,
   pickWeighted,
   smartWeight,
@@ -55,7 +57,7 @@ function RoulettePage({
   hideJunk = false,
   onHideJunkChange,
   hasFamily,
-  playtimeFilter = "all",
+  playtimeFilter: chosenPlaytimeFilter = "all",
   onPlaytimeFilterChange,
   includeFamily,
   onIncludeFamilyChange,
@@ -88,6 +90,10 @@ function RoulettePage({
   const [skipped, setSkipped] = useSessionSet("steamRoulette.skippedToday");
 
   const genres = useMemo(() => genresOf(games), [games]);
+  const hoursOptions = useMemo(() => playtimeOptions(games), [games]);
+  // Si la opción elegida no se ofrece en esta biblioteca, tampoco filtra.
+  const playtimeFilter = hoursOptions.some((option) => option.id === chosenPlaytimeFilter) ? chosenPlaytimeFilter : "all";
+  const hiddenHours = useMemo(() => Boolean(steamId) && hasHiddenPlaytime(games), [steamId, games]);
   // La duración sale de IGDB o de quienes terminaron el juego en Ruletazo. Si la tienen pocos
   // juegos, el filtro no se muestra (ver durationFilterAvailable).
   const durationEnabled = useMemo(() => durationFilterAvailable(games), [games]);
@@ -365,10 +371,12 @@ function RoulettePage({
               <dt>{t("juegos")}</dt>
               <dd>{formatNumber(statsGames.length)}</dd>
             </div>
-            <div>
-              <dt>{t("sin estrenar")}</dt>
-              <dd>{formatNumber(unplayedCount)}</dd>
-            </div>
+            {!hiddenHours && (
+              <div>
+                <dt>{t("sin estrenar")}</dt>
+                <dd>{formatNumber(unplayedCount)}</dd>
+              </div>
+            )}
             <div className="roulette__stat--accent">
               <dt>{t("en la ruleta")}</dt>
               <dd>{formatNumber(pool.length)}</dd>
@@ -426,7 +434,7 @@ function RoulettePage({
         </div>
 
         <div className="segmented roulette__wide" role="group" aria-label={t("Horas jugadas")}>
-          {PLAYTIME_OPTIONS.filter((option) => steamId || option.id !== "stale").map((option) => (
+          {hoursOptions.map((option) => (
             <button
               key={option.id}
               type="button"
@@ -569,6 +577,8 @@ function RoulettePage({
 
       {steamId && <ClassificationBanner classification={library.classification} onPause={library.setClassificationPaused} />}
 
+      {hiddenHours && <HiddenHoursNotice isOwn={!guest} />}
+
       {notice && (
         <p className="roulette__notice" role="status">
           {notice.text}
@@ -593,6 +603,7 @@ function RoulettePage({
           onPick={handlePick}
           onLogin={onLogin}
           isStale={Boolean(spin)}
+          hiddenHours={hiddenHours}
         />
       )}
 
@@ -604,6 +615,7 @@ function RoulettePage({
           isLoadingAchievements={isLoadingAchievements}
           achievementError={achievementError}
           isDemo={!steamId}
+          hiddenHours={hiddenHours}
           onToggleFavorite={isLoggedIn ? handleToggleFavorite : undefined}
           onOpenForum={onOpenForum}
           onSpinAgain={spinnable.length > 1 ? () => handleSpin({ exclude: cardGame }) : undefined}

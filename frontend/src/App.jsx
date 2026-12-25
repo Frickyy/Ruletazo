@@ -14,6 +14,7 @@ import { fetchRecentActivity } from "./services/forumService.js";
 import { fetchPublicConfig } from "./services/profileService.js";
 import { createRoom } from "./services/roomService.js";
 import { track, trackOnce } from "./services/track.js";
+import { rememberPlace } from "./services/loginReturn.js";
 import { dropRefParam, visitSource } from "./services/visitSource.js";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import SteamIdInput from "./components/SteamIdInput.jsx";
@@ -237,6 +238,7 @@ function App() {
 
   function handleSteamLogin() {
     track("login_click");
+    rememberPlace();
     const apiUrl = import.meta.env.VITE_API_URL ?? "/api";
     window.location.href = `${apiUrl}/auth/login`;
   }

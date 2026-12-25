@@ -1,0 +1,18 @@
+.hidden-hours {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text-soft);
+}
+
+.hidden-hours strong {
+  color: var(--text);
+}
+
+.hidden-hours a {
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+}

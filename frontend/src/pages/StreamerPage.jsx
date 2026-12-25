@@ -11,6 +11,11 @@ import "./StreamerPage.css";
 function StreamerPage({ defaultProfile = "" }) {
   usePageTitle(t("Modo streamer"));
   const [profile, setProfile] = useState(defaultProfile);
+  // Al abrir /obs directo, tu perfil se conoce un momento después: se completa solo si no escribiste nada.
+  const touched = useRef(false);
+  useEffect(() => {
+    if (!touched.current && defaultProfile) setProfile(defaultProfile);
+  }, [defaultProfile]);
   const [filter, setFilter] = useState("todos");
   const [background, setBackground] = useState("transparente");
   const [sound, setSound] = useState(true);
@@ -64,7 +69,10 @@ function StreamerPage({ defaultProfile = "" }) {
               className="text-input"
               placeholder="steamcommunity.com/id/…"
               value={profile}
-              onChange={(event) => setProfile(event.target.value)}
+              onChange={(event) => {
+                touched.current = true;
+                setProfile(event.target.value);
+              }}
               autoComplete="off"
               inputMode="url"
             />
