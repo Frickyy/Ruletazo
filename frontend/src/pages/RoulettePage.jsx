@@ -310,6 +310,14 @@ function RoulettePage({
         isOwn={!guest}
         onRetry={() => library.reload()}
         onChangeProfile={guest ? () => onGuestChange?.("") : undefined}
+        onPlayDemo={
+          guest
+            ? () => {
+                onGuestChange?.("");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }
+            : undefined
+        }
       />
     );
   } else if (steamId && libraryStatus === "error") {
