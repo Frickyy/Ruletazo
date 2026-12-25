@@ -90,7 +90,7 @@ function ForumHome({ onTargetChange, viewer }) {
   // El arte es el del último juego del que se habló.
   const latest = activity?.[0];
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const art = useMemo(() => (latest ? { appid: latest.appid, name: latest.game_name, image: steamHeader(latest.appid) } : PAGE_ART.forum), [latest?.appid]);
+  const art = useMemo(() => (latest ? { appid: latest.appid, name: latest.game_name, image: latest.header_image ?? steamHeader(latest.appid) } : PAGE_ART.forum), [latest?.appid]);
 
   return (
     <section className="forum" aria-labelledby="forum-title">
@@ -155,7 +155,7 @@ function ForumHome({ onTargetChange, viewer }) {
                     )
                   }
                 >
-                  <GameCover game={{ appid: item.appid, image: steamHeader(item.appid) }} lazy />
+                  <GameCover game={{ appid: item.appid, name: item.game_name, image: item.header_image ?? steamHeader(item.appid) }} lazy />
                   <span className="forum-list__text">
                     <strong>{item.kind === "review" ? t("Reseña de {name}", { name: item.game_name }) : item.title}</strong>
                     <span className="muted">
