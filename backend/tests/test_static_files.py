@@ -178,7 +178,7 @@ def test_personal_sections_have_no_canonical():
 
 def test_every_public_section_has_its_meta():
     # La sala no va a buscadores, pero su link se comparte: también lleva título propio.
-    assert set(SECTION_META) == APP_SECTIONS - NOINDEX_SECTIONS - {"ruleta"} | {"sala"}
+    assert set(SECTION_META) == APP_SECTIONS - NOINDEX_SECTIONS - {"ruleta"} | {"sala", "elegir"}
 
 
 def test_a_shared_room_link_says_what_it_is():

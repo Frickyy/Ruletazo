@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import AskFriends from "./AskFriends.jsx";
 import GameStatePicker from "./GameStatePicker.jsx";
 import DurationValue from "./DurationValue.jsx";
 import PriceValue from "./PriceValue.jsx";
@@ -13,7 +14,7 @@ import { formatNumber, locale, t } from "../i18n/index.js";
  * `isDemo`: juego de la biblioteca de ejemplo (sin sesión); no se muestran horas jugadas.
  * `onSpinAgain` ("Otro") y `onHide` ("No me lo muestres más") son opcionales.
  */
-function GameCard({ game, isStale = false, isDemo = false, hiddenHours = false, onToggleFavorite, onSpinAgain, onHide, onSetState, onOpenForum, achievementProgress, isLoadingAchievements, achievementError }) {
+function GameCard({ game, isStale = false, isDemo = false, hiddenHours = false, askPool, onToggleFavorite, onSpinAgain, onHide, onSetState, onOpenForum, achievementProgress, isLoadingAchievements, achievementError }) {
   const playtimeHours = Math.round(game.playtime_forever_minutes / 60);
   // Solo se puede lanzar si es tuyo (un juego de un familiar se juega desde su cuenta compartida).
   const canPlay = !isDemo && game.source !== "friend";
@@ -110,6 +111,7 @@ function GameCard({ game, isStale = false, isDemo = false, hiddenHours = false, 
               {shareDoneLabel(shareStatus) ?? (shareStatus === "working" ? t("Armando la imagen…") : t("Compartir"))}
             </button>
           </div>
+          {askPool?.length > 1 && !game.is_adult && <AskFriends key={game.appid} winner={game} pool={askPool} />}
           {onSetState && (
             <GameStatePicker state={game.state} onChange={(state) => onSetState(game, state)} />
           )}

@@ -30,6 +30,10 @@ EVENTS = frozenset(
         "room_create",  # armó una sala grupal
         "room_join",  # entró a la sala de otra persona
         "room_spin",  # giró para todos en una sala
+        "ask_share",  # mandó tres juegos para que un amigo elija
+        "ask_open",  # alguien abrió ese link
+        "ask_choose",  # y eligió uno
+        "ask_result",  # se abrió el link con la respuesta
         "year_share",  # generó la imagen de "Compartir mi año"
         "streamer_overlay",  # abrió la ruleta del modo streamer (la fuente de OBS)
         "ui_error",  # una parte de la página falló al dibujarse (components/ErrorBoundary.jsx)

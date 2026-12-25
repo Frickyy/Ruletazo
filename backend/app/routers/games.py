@@ -11,10 +11,12 @@ from app.core.config import get_settings
 from app.core.rate_limit import background, steam_reads
 from app.core.security import current_steam_id, require_steam_id
 from app.db.session import get_db
-from app.models.game import CachedLibraryEntry
+from app.models.game import CachedGameDetails, CachedLibraryEntry
 from app.schemas.game import Game
-from app.services import achievements_service, forum_service, favorites_service, game_details_service, hidden_service, library_service, regional_prices
+from app.services import achievements_service, forum_service, favorites_service, game_details_service, hidden_service, library_service, profile_service, regional_prices
 from app.services.steam_client import InvalidSteamIDError, PrivateProfileError, SteamAPIError, SteamClient
+
+STEAM_HEADER_IMAGE_URL = "https://cdn.cloudflare.steamstatic.com/steam/apps/{appid}/header.jpg"
 
 router = APIRouter(prefix="/api/games", tags=["games"])
 
@@ -115,6 +117,31 @@ def build_daily_game(db: Session, day: date) -> DailyGame:
 def get_daily_game(db: Session = Depends(get_db)) -> DailyGame:
     """El juego del día de la comunidad y cuántos lo tienen. No expone a nadie: es solo un conteo."""
     return build_daily_game(db, date.today())
+
+
+class GameName(BaseModel):
+    appid: int
+    name: str
+    header_image: str
+
+
+@router.get("/names", response_model=list[GameName], dependencies=[Depends(steam_reads)])
+def get_game_names(
+    appids: str = Query(..., max_length=40, pattern=r"^\d{1,10}(,\d{1,10}){1,2}$", description="Dos o tres appids separados por coma."),
+    db: Session = Depends(get_db),
+) -> list[GameName]:
+    """Nombre y portada de los juegos de un link "que elijan mis amigos", en el mismo orden. Solo lo que
+    ya está guardado (no se le pide nada a Steam) y nada +18: el link lo puede abrir cualquiera."""
+    ids = list(dict.fromkeys(int(appid) for appid in appids.split(",")))
+    names = {game.appid: game.name for game in _MOCK_LIBRARY}
+    names.update(db.execute(select(CachedLibraryEntry.appid, CachedLibraryEntry.name).where(CachedLibraryEntry.appid.in_(ids))).all())
+    adult = set(db.execute(select(CachedGameDetails.appid).where(CachedGameDetails.appid.in_(ids), CachedGameDetails.is_adult)).scalars())
+    covers = profile_service.covers(db, set(ids))
+    return [
+        GameName(appid=appid, name=names[appid], header_image=covers.get(appid) or STEAM_HEADER_IMAGE_URL.format(appid=appid))
+        for appid in ids
+        if appid in names and appid not in adult
+    ]
 
 
 class RegionalPrice(BaseModel):

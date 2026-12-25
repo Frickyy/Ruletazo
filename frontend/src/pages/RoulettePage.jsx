@@ -119,6 +119,9 @@ function RoulettePage({
   // justo al girar), pero no pueden ganar.
   const spinnable = useMemo(() => pool.filter((game) => !skipped.has(game.appid)), [pool, skipped]);
 
+  // "Que elijan mis amigos": el link lo abre cualquiera, así que nunca lleva juegos +18.
+  const askPool = useMemo(() => spinnable.filter((game) => !gamesById.get(game.appid)?.is_adult), [spinnable, gamesById]);
+
   const isSpinning = spin !== null && settledSpinId !== spin.id;
   const isLoadingDetails = spin !== null && settledSpinId === spin.id && details?.spinId !== spin.id;
   const shownGame = spin && details?.spinId === settledSpinId ? details.game : null;
@@ -616,6 +619,7 @@ function RoulettePage({
           achievementError={achievementError}
           isDemo={!steamId}
           hiddenHours={hiddenHours}
+          askPool={steamId ? askPool : undefined}
           onToggleFavorite={isLoggedIn ? handleToggleFavorite : undefined}
           onOpenForum={onOpenForum}
           onSpinAgain={spinnable.length > 1 ? () => handleSpin({ exclude: cardGame }) : undefined}

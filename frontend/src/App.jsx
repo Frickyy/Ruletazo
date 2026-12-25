@@ -7,6 +7,7 @@ const ForumPage = lazy(() => import("./pages/ForumPage.jsx"));
 const LegalPage = lazy(() => import("./pages/LegalPage.jsx"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage.jsx"));
 const RoomPage = lazy(() => import("./pages/RoomPage.jsx"));
+const ChoosePage = lazy(() => import("./pages/ChoosePage.jsx"));
 const StreamerPage = lazy(() => import("./pages/StreamerPage.jsx"));
 import SiteFooter from "./components/SiteFooter.jsx";
 import SteamLoginButton from "./components/SteamLoginButton.jsx";
@@ -56,7 +57,7 @@ function App() {
     const legacyId = localStorage.getItem(FRIEND_STEAM_ID_KEY) ?? "";
     return legacyId ? [legacyId] : [""];
   });
-  const [{ view: activeView, forumTarget, profileId, roomCode }, navigate] = useRoute();
+  const [{ view: activeView, forumTarget, profileId, roomCode, choice }, navigate] = useRoute();
   // Cada página pone su título; Familia está acá mismo.
   usePageTitle(t("Familia"), activeView === "family");
   const [guestId, setGuestId] = useState(() => readStorage(GUEST_ID_KEY) ?? "");
@@ -388,6 +389,8 @@ function App() {
         {activeView === "room" && (
           <RoomPage code={roomCode} viewer={profile} onLogin={handleSteamLogin} onBack={() => setActiveView("roulette")} />
         )}
+
+        {activeView === "choose" && <ChoosePage choice={choice} onSpin={() => setActiveView("roulette")} />}
 
         {activeView === "forum" && (
           <ForumPage

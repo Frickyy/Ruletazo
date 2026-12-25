@@ -20,6 +20,12 @@ export async function fetchGameDetails({ steamId, friendSteamId, appid }) {
   return data;
 }
 
+/** Nombre y portada de los juegos de un link "que elijan mis amigos". */
+export async function fetchGameNames(appids) {
+  const { data } = await api.get("/games/names", { params: { appids: appids.join(",") } });
+  return data;
+}
+
 /** El juego del día de la comunidad y cuántos jugadores de Ruletazo lo tienen. */
 export async function fetchDailyGame() {
   const { data } = await api.get("/games/daily");
