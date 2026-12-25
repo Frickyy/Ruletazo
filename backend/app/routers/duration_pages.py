@@ -138,7 +138,7 @@ def _layout(*, title: str, description: str, path: str, body: str, art: int, ima
 <meta property="og:image" content="{escape(image)}" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-<link rel="stylesheet" href="/landing.css?v=2" />
+<link rel="stylesheet" href="/landing.css?v=3" />
 <style>{STYLE}</style>
 {ld}{"".join(f'<script src="{escape(src)}" defer></script>' + chr(10) for src in scripts)}</head>
 <body style="{_art(art)}">

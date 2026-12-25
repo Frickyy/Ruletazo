@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.models.forum import ForumPost, ForumReport, ForumReview, ForumThread
+from app.services import profile_service
 
 SCORE_MIN = 1
 SCORE_MAX = 10
@@ -348,7 +349,10 @@ def recent_activity(db: Session, limit: int = 12) -> list[dict]:
         for thread in threads
     ]
     items.sort(key=lambda item: item["at"], reverse=True)
-    return items[:limit]
+    items = items[:limit]
+    # Los juegos nuevos no tienen la portada en la dirección de siempre: va la que guardamos de la tienda.
+    covers = profile_service.covers(db, {item["appid"] for item in items})
+    return [{**item, "header_image": covers.get(item["appid"])} for item in items]
 
 
 # ---------- Denuncias (moderación) ----------
