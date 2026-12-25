@@ -4,6 +4,7 @@ y su sitemap. Qué juegos tienen página lo decide services/duration_pages.py.""
 import json
 import re
 from html import escape
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
@@ -19,6 +20,11 @@ SITE = "https://ruletazo.app"
 BASE = "/cuanto-dura/"
 CACHE = {"Cache-Control": "public, max-age=3600"}
 PRICE_SCRIPT = "/precio-hora.js"
+# Lo que entra en un resultado de Google antes de que lo corte.
+MAX_TITLE = 60
+MAX_DESCRIPTION = 160
+# Con menos personas que esto, la página avisa que el promedio puede cambiar mucho.
+FEW_SAMPLES = 8
 # Rangos del índice, en horas: [desde, hasta).
 RANGES = [
     ("Para una tarde", "menos de 5 horas", 0, 5),
@@ -73,12 +79,21 @@ def _story_differs(quick: float | None, hours: float) -> bool:
     return quick is not None and quick < hours * 0.85
 
 
+def _full_differs(full: float | None, hours: float) -> bool:
+    """El tiempo "al 100 %" se muestra solo si es mayor que el normal: cada tiempo sale de personas
+    distintas, y con pocas a veces hacer todo "lleva menos" que terminarlo."""
+    return full is not None and full > hours
+
+
 def page_title(name: str, hours: float, quick: float | None) -> str:
-    """Con la respuesta en el título, que es lo que muestra Google: "¿Cuánto dura X? 12 h (8 h la historia)"."""
+    """Con la respuesta en el título, que es lo que muestra Google: "¿Cuánto dura X? 12 h (8 h la historia)".
+    La marca va solo si entra: antes que "Ruletazo", que no se corten las horas."""
     answer = short_hours(hours)
     if _story_differs(quick, hours):
         answer += f" ({short_hours(quick)} la historia)"
-    return f"¿Cuánto dura {name}? {answer} · Ruletazo"
+    title = f"¿Cuánto dura {name}? {answer}"
+    branded = f"{title} · Ruletazo"
+    return branded if len(branded) <= MAX_TITLE else title
 
 
 def display_name(name: str) -> str:
@@ -138,6 +153,13 @@ def _game_link(entry: PageEntry) -> str:
     return f'<li><a href="{BASE}{escape(entry.page.slug)}">{escape(display_name(entry.page.name))}</a> <small>{short_hours(entry.hours)}</small></li>'
 
 
+def _studio_box(name: str | None, games: list[PageEntry]) -> str:
+    if not name or not games:
+        return ""
+    links = "".join(_game_link(other) for other in games)
+    return f'<div class="more"><strong>Más juegos de {escape(name)}</strong><ul class="games">{links}</ul></div>'
+
+
 def _lists_box(lists) -> str:
     if not lists:
         return ""
@@ -145,14 +167,15 @@ def _lists_box(lists) -> str:
     return f'<div class="more"><strong>Aparece en estas listas</strong><ul class="games">{links}</ul></div>'
 
 
-def render_page(entry: PageEntry, related: list[PageEntry], lists: list[tuple[str, str]] = ()) -> str:
-    """`lists`: (dirección, título) de las listas de /listas/ en las que aparece el juego."""
+def render_page(entry: PageEntry, related: list[PageEntry], lists: list[tuple[str, str]] = (), studio: list[PageEntry] = ()) -> str:
+    """`lists`: (dirección, título) de las listas de /listas/ en las que aparece el juego.
+    `studio`: otros juegos del mismo estudio (muchas veces, los de la misma saga)."""
     page, details = entry.page, entry.details
     name = display_name(page.name)
     times = []
-    if page.quick_hours is not None:
+    if _story_differs(page.quick_hours, entry.hours):
         times.append(f"<li>Yendo directo a la historia: {hours_text(page.quick_hours)}</li>")
-    if page.full_hours is not None:
+    if _full_differs(page.full_hours, entry.hours):
         times.append(f"<li>Al 100 %, con todo: {hours_text(page.full_hours)}</li>")
     year = (re.search(r"\d{4}", details.release_date or "") or [None])[0]
     facts = " · ".join(escape(part) for part in [", ".join(details.genres or []), year, details.developer] if part)
@@ -162,12 +185,15 @@ def render_page(entry: PageEntry, related: list[PageEntry], lists: list[tuple[st
     )
     source_link = f'<a href="{escape(details.igdb_url)}">IGDB</a>' if details.igdb_url else '<a href="https://www.igdb.com/">IGDB</a>'
     people = f"{details.igdb_samples} personas" if details.igdb_samples != 1 else "una persona"
+    few = " Son pocas personas: tomalo como una idea, no como un dato exacto." if (details.igdb_samples or 0) < FEW_SAMPLES else ""
+    # "Doom" es de 1993 y de 2016, y mucha gente lo busca con el año.
+    dated = f"{name} ({year})" if year and year not in name else name
     synopsis = f"<section><h2>De qué se trata</h2><p>{escape(details.short_description)}</p></section>" if details.short_description else ""
     body = f"""<p class="crumbs"><a href="{BASE}">Cuánto dura cada juego</a></p>
 <h1>¿Cuánto dura {escape(name)}?</h1>
-<div class="answer"><strong>{hours_text(entry.hours).capitalize()}</strong><span>para terminarlo, con la historia y algunos extras</span></div>
+<div class="answer"><strong>{hours_text(entry.hours).capitalize()}</strong><span>para terminar {escape(dated)}, con la historia y algunos extras</span></div>
 {f'<ul class="times">{"".join(times)}</ul>' if times else ""}
-<p class="source">Según lo que cargaron {people} en {source_link}. Es un promedio: cada uno juega a su ritmo.</p>
+<p class="source">Según lo que cargaron {people} en {source_link}. Es un promedio: cada uno juega a su ritmo.{few}</p>
 <p class="price" data-appid="{page.appid}" data-hours="{entry.hours:.2f}" hidden></p>
 <img class="cover" src="{escape(_cover(entry))}" alt="{escape(name)}" width="460" height="215" loading="lazy" />
 {f'<p class="facts">{facts}</p>' if facts else ""}
@@ -175,13 +201,17 @@ def render_page(entry: PageEntry, related: list[PageEntry], lists: list[tuple[st
 <p class="facts"><a href="https://store.steampowered.com/app/{page.appid}/">Ver en Steam</a></p>
 {synopsis}
 <div class="ctabox"><strong>¿Lo tenés en Steam?</strong><p>Pegá tu perfil y dejá que la ruleta elija qué jugar hoy: te muestra cuánto dura cada juego antes de empezarlo. Gratis y sin anuncios.</p><a class="cta" href="/?ref=cuanto-dura">Girar la ruleta gratis →</a></div>
-{_lists_box(lists)}<div class="more"><strong>Otros juegos que duran parecido</strong><ul class="games">{"".join(_game_link(other) for other in related)}</ul><p><a href="{BASE}">Ver todos los juegos</a></p></div>"""
+{_studio_box(details.developer, studio)}{_lists_box(lists)}<div class="more"><strong>Otros juegos que duran parecido</strong><ul class="games">{"".join(_game_link(other) for other in related)}</ul><p><a href="{BASE}">Ver todos los juegos</a></p></div>"""
     description = f"{name}: {short_hours(entry.hours)} para terminarlo"
     if _story_differs(page.quick_hours, entry.hours):
         description += f", {short_hours(page.quick_hours)} yendo directo a la historia"
     if page.full_hours is not None and page.full_hours > entry.hours * 1.15:
         description += f" y {short_hours(page.full_hours)} para hacerlo al 100 %"
-    description += ". Promedio de jugadores en IGDB. Mirá cuánto dura antes de empezarlo y dejá que la ruleta elija qué jugar de tu Steam."
+    description += "."
+    # Las frases enteras que entren: una cortada por la mitad no le dice nada a nadie.
+    for sentence in (" Promedio de jugadores en IGDB.", " Y una ruleta que elige qué jugar de tu Steam."):
+        if len(description) + len(sentence) <= MAX_DESCRIPTION:
+            description += sentence
     json_ld = {
         "@context": "https://schema.org",
         "@type": "VideoGame",
@@ -253,6 +283,12 @@ def index(db: Session = Depends(get_db)) -> HTMLResponse:
     return HTMLResponse(render_index(duration_pages.entries(db)), headers=CACHE)
 
 
+@router.get("/cuanto-dura/{slug}/", include_in_schema=False)
+def game_page_with_slash(slug: str) -> RedirectResponse:
+    # Quien enlaza con una barra de más llegaba a un 404.
+    return RedirectResponse(f"{BASE}{quote(slug, safe='')}", status_code=301)
+
+
 @router.get("/cuanto-dura/{slug}", response_class=HTMLResponse, include_in_schema=False)
 def game_page(slug: str, db: Session = Depends(get_db)) -> HTMLResponse:
     entry = duration_pages.entry_by_slug(db, slug)
@@ -260,4 +296,7 @@ def game_page(slug: str, db: Session = Depends(get_db)) -> HTMLResponse:
         return HTMLResponse(render_not_found(), status_code=404, headers={"Cache-Control": "no-cache"})
     all_entries = duration_pages.entries(db)
     lists = [(f"/listas/{game_list.slug}", game_list.heading) for game_list in game_lists.lists_with(entry.page.appid, all_entries)]
-    return HTMLResponse(render_page(entry, duration_pages.related(all_entries, entry), lists), headers=CACHE)
+    studio = duration_pages.same_studio(all_entries, entry)
+    # Los del estudio ya tienen su bloque: que no se repitan entre los que duran parecido.
+    others = [other for other in all_entries if other not in studio]
+    return HTMLResponse(render_page(entry, duration_pages.related(others, entry), lists, studio), headers=CACHE)

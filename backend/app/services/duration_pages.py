@@ -195,6 +195,15 @@ def related(all_entries: list[PageEntry], entry: PageEntry, count: int = 6) -> l
     return sorted(others, key=lambda other: (abs(other.hours - entry.hours), other.page.name.casefold()))[:count]
 
 
+def same_studio(all_entries: list[PageEntry], entry: PageEntry, count: int = 6) -> list[PageEntry]:
+    """Otros juegos del mismo estudio, los más conocidos primero."""
+    studio = entry.details.developer
+    if not studio:
+        return []
+    others = [other for other in all_entries if other.details.developer == studio and other.page.appid != entry.page.appid]
+    return sorted(others, key=lambda other: (-(other.details.review_total or 0), other.page.name.casefold()))[:count]
+
+
 async def refresh_loop(session_factory) -> None:
     """Una vez por día, en segundo plano (solo en producción y con claves de IGDB; ver main.py)."""
     await asyncio.sleep(STARTUP_DELAY_SECONDS)

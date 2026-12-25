@@ -694,7 +694,7 @@ const en = {
     "If you keep the box that hides your total playtime checked, your games will show up with no hours played.",
   "Probando…": "Trying…",
   "Probar de nuevo": "Try again",
-  "Ruletazo · ¿Qué jugar? La ruleta de tu biblioteca de Steam": "Ruletazo · What to play? Spin your Steam library",
+  "Ruleta de Steam: elige qué jugar de tu biblioteca · Ruletazo": "Random Steam game picker: spin your library · Ruletazo",
   "Política de privacidad": "Privacy policy",
   "Términos de uso": "Terms of use",
   "{name}: reseñas y discusiones": "{name}: reviews and discussions",

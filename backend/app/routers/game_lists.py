@@ -2,6 +2,7 @@
 con el mismo diseño). Qué juegos van en cada una lo decide services/game_lists.py."""
 
 from html import escape
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
@@ -127,6 +128,11 @@ def index_without_slash() -> RedirectResponse:
 @router.get("/listas/", response_class=HTMLResponse, include_in_schema=False)
 def index(db: Session = Depends(get_db)) -> HTMLResponse:
     return HTMLResponse(render_index(game_lists.published(duration_pages.entries(db))), headers=CACHE)
+
+
+@router.get("/listas/{slug}/", include_in_schema=False)
+def list_page_with_slash(slug: str) -> RedirectResponse:
+    return RedirectResponse(f"{BASE}{quote(slug, safe='')}", status_code=301)
 
 
 @router.get("/listas/{slug}", response_class=HTMLResponse, include_in_schema=False)
