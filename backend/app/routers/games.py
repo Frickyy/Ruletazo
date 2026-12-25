@@ -13,7 +13,7 @@ from app.core.security import current_steam_id, require_steam_id
 from app.db.session import get_db
 from app.models.game import CachedGameDetails, CachedLibraryEntry
 from app.schemas.game import Game
-from app.services import achievements_service, forum_service, favorites_service, game_details_service, hidden_service, library_service, profile_service, regional_prices
+from app.services import achievements_service, english_synopsis, forum_service, favorites_service, game_details_service, hidden_service, library_service, profile_service, regional_prices
 from app.services.steam_client import InvalidSteamIDError, PrivateProfileError, SteamAPIError, SteamClient
 
 STEAM_HEADER_IMAGE_URL = "https://cdn.cloudflare.steamstatic.com/steam/apps/{appid}/header.jpg"
@@ -203,6 +203,12 @@ async def get_random_game(
     if game is None:
         raise HTTPException(status_code=404, detail="No hay juegos que coincidan con ese filtro.")
     return game
+
+
+@router.get("/synopsis", dependencies=[Depends(steam_reads)])
+async def get_english_synopsis(appid: int = Query(..., gt=0, description="appid del juego.")) -> dict[str, str]:
+    """La sinopsis en inglés (la de la ficha está en español). Vacía si Steam no la tiene."""
+    return {"synopsis": await english_synopsis.get_synopsis(appid)}
 
 
 @router.get("/details", response_model=Game, dependencies=[Depends(steam_reads)])

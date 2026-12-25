@@ -7,6 +7,7 @@ from app.services.steam_client import (
     PrivateProfileError,
     SteamAPIError,
     SteamClient,
+    steam_id_from_invite_url,
 )
 
 STEAM_ID64 = "76561198000000000"
@@ -22,6 +23,25 @@ async def test_resolve_steam_id_extracts_id_from_profile_url():
     async with SteamClient(api_key="fake-key") as client:
         result = await client.resolve_steam_id(f"https://steamcommunity.com/profiles/{STEAM_ID64}")
     assert result == STEAM_ID64
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://s.team/p/hjqp",
+        "s.team/p/hj-qp/ABCDEFGH",
+        "https://steamcommunity.com/user/hjqp/",
+    ],
+)
+async def test_resolve_steam_id_reads_the_short_invite_link(url):
+    # Sin respx: si pidiera algo a Steam, la prueba fallaría.
+    async with SteamClient(api_key="fake-key") as client:
+        assert await client.resolve_steam_id(url) == "76561197960287930"
+
+
+@pytest.mark.parametrize("url", ["hjqp", "https://s.team/p/aeiou", "https://s.team/p/hjqphjqphjqp", "https://s.team/p/b"])
+def test_steam_id_from_invite_url_ignores_other_texts(url):
+    assert steam_id_from_invite_url(url) is None
 
 
 @respx.mock

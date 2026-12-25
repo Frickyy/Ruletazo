@@ -5,7 +5,8 @@ import DurationValue from "./DurationValue.jsx";
 import PriceValue from "./PriceValue.jsx";
 import { shareDoneLabel, shareResult } from "../services/shareResult.js";
 import { track } from "../services/track.js";
-import { formatNumber, locale, t } from "../i18n/index.js";
+import { fetchEnglishSynopsis } from "../services/gameService.js";
+import { formatNumber, locale, t, useLang } from "../i18n/index.js";
 
 /**
  * Componente presentacional: recibe el juego elegido y lo muestra.
@@ -84,9 +85,7 @@ function GameCard({ game, isStale = false, isDemo = false, hiddenHours = false, 
               ))}
             </ul>
           )}
-          <p className="game-card__description">
-            {game.short_description || t("Steam no tiene una sinopsis para este juego.")}
-          </p>
+          <Synopsis key={game.appid} game={game} />
           <div className="game-card__links">
             {canPlay && (
               // Abre el cliente de Steam y lanza el juego (lo instala primero si hace falta).
@@ -227,6 +226,30 @@ function GameCard({ game, isStale = false, isDemo = false, hiddenHours = false, 
       )}
     </article>
   );
+}
+
+/**
+ * La sinopsis guardada está en español. Con la página en inglés se pide la de Steam en ese idioma;
+ * mientras llega no se muestra nada, y si no llega queda la española.
+ */
+function Synopsis({ game }) {
+  const english = useLang() === "en";
+  const [translated, setTranslated] = useState(null); // null: todavía no llegó
+  useEffect(() => {
+    if (!english) return undefined;
+    let alive = true;
+    fetchEnglishSynopsis(game.appid)
+      .catch(() => "")
+      .then((text) => alive && setTranslated(text));
+    return () => {
+      alive = false;
+    };
+  }, [english, game.appid]);
+
+  if (english && translated === null) return <p className="game-card__description" aria-hidden="true">…</p>;
+  if (english && translated) return <p className="game-card__description">{translated}</p>;
+  if (!game.short_description) return <p className="game-card__description">{t("Steam no tiene una sinopsis para este juego.")}</p>;
+  return <p className="game-card__description" lang="es">{game.short_description}</p>;
 }
 
 // Cada fuente de puntajes: nombre y qué hay detrás del número (para el texto al pasar el mouse).

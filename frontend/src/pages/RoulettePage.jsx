@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   addFavorite,
   fetchGameDetails,
@@ -33,6 +33,7 @@ import { DEMO_GAMES } from "../services/demoGames.js";
 import { track } from "../services/track.js";
 import { usePageTitle } from "../services/pageTitle.js";
 import Reel from "../components/Reel.jsx";
+import SpinResult from "../components/SpinResult.jsx";
 import { formatNumber, t } from "../i18n/index.js";
 import "../components/GameCard.css";
 import "./RoulettePage.css";
@@ -86,6 +87,7 @@ function RoulettePage({
   const [notice, setNotice] = useState(null); // { text, undo? }
   const [creatingRoom, setCreatingRoom] = useState(false);
   const [history, addToHistory] = useSpinHistory(steamId);
+  const cardRef = useRef(null);
   // "Otro": el juego que no querías no vuelve a salir hasta que cierres la pestaña.
   const [skipped, setSkipped] = useSessionSet("steamRoulette.skippedToday");
 
@@ -184,6 +186,28 @@ function RoulettePage({
   }, [settledWinner?.appid, settledSpinId]);
 
   useEffect(() => () => applyAccent(null), []);
+
+  // Al pegar un perfil, en el celular el formulario está más abajo que la ruleta: cuando carga la
+  // biblioteca se vuelve arriba, porque si no el rodillo y el botón de girar quedaban fuera de la vista.
+  const guestPasted = useRef(false);
+  useEffect(() => {
+    if (!guestPasted.current || !steamId || libraryStatus === "loading" || libraryStatus === "idle") return;
+    guestPasted.current = false;
+    if (libraryStatus === "ready") window.scrollTo({ top: 0, behavior: scrollBehavior() });
+  }, [steamId, libraryStatus]);
+
+  function handleGuestPaste(profile) {
+    guestPasted.current = true;
+    onGuestChange(profile);
+  }
+
+  /** Del resultado de abajo del rodillo a la ficha; el foco también va, para el teclado y los lectores de pantalla. */
+  function showCard() {
+    const card = cardRef.current;
+    if (!card) return;
+    card.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+    card.focus({ preventScroll: true });
+  }
 
   function handleSpin({ exclude } = {}) {
     if (isSpinning || libraryLoading) return;
@@ -377,7 +401,7 @@ function RoulettePage({
           </p>
         </div>
         {statsGames.length > 0 && (
-          <dl className="roulette__stats">
+          <dl className={`roulette__stats${steamId ? "" : " roulette__stats--demo"}`}>
             <div>
               <dt>{t("juegos")}</dt>
               <dd>{formatNumber(statsGames.length)}</dd>
@@ -410,6 +434,10 @@ function RoulettePage({
       <p className="visually-hidden" aria-live="polite">
         {isSpinning ? t("Girando la ruleta…") : settledWinner ? t("Te tocó {name}", { name: settledWinner.name }) : ""}
       </p>
+
+      {/* La ficha queda más abajo que la pantalla (en el celular y en muchas notebooks): sin esto, el
+          rodillo frenaba y no se veía que había algo más. */}
+      {spin && <SpinResult winner={settledWinner} game={shownGame} onShowCard={showCard} />}
 
       {/* Controles en una grilla de 4 columnas, todo al mismo alto:
           fila 1: girar | horas jugadas (2) | género — fila 2: colección (2) | modo | duración — fila 3: opciones. */}
@@ -459,7 +487,7 @@ function RoulettePage({
           ))}
         </div>
 
-        {!steamId && onGuestChange && <GuestStart onGuest={onGuestChange} onLogin={onLogin} />}
+        {!steamId && onGuestChange && <GuestStart onGuest={handleGuestPaste} onLogin={onLogin} />}
 
         {steamId && (
           <>
@@ -619,6 +647,7 @@ function RoulettePage({
       )}
 
       {cardGame && (
+        <div className="roulette__card" ref={cardRef} tabIndex={-1}>
         <GameCard
           game={cardGame}
           isStale={cardIsStale}
@@ -634,6 +663,7 @@ function RoulettePage({
           onHide={isLoggedIn ? handleHide : undefined}
           onSetState={isLoggedIn ? handleSetState : undefined}
         />
+        </div>
       )}
     </section>
   );
@@ -715,6 +745,11 @@ function emptyPoolMessage(duration) {
 /** Filtro de horas de la biblioteca de ejemplo (sin sesión no hay "Abandonados"). */
 // En el celular se "toca"; con mouse, se hace clic.
 const TOUCH_SCREEN = typeof window !== "undefined" && window.matchMedia?.("(hover: none)").matches;
+
+/** Desplazamiento suave, salvo que la persona haya pedido menos movimiento. */
+function scrollBehavior() {
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+}
 
 function matchesDemoPlaytime(game, playtimeFilter) {
   if (playtimeFilter === "zero") return game.playtime_forever_minutes === 0;

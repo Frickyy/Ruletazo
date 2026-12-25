@@ -18,6 +18,12 @@ _STEAM_ID64_RE = re.compile(r"^\d{17}$")
 # Permite pegar la URL completa del perfil (con /id/<vanity> o /profiles/<steamid64>)
 # en vez de tener que extraer el identificador a mano.
 _PROFILE_URL_RE = re.compile(r"steamcommunity\.com/(?:id|profiles)/([^/?#]+)", re.IGNORECASE)
+# El link corto de "Agregar un amigo" (s.team/p/abcd-efgh/TOKEN) y al que lleva
+# (steamcommunity.com/user/abcd-efgh). El código es el número de cuenta en hexadecimal, con cada
+# dígito cambiado por una letra, así que se resuelve sin pedirle nada a Steam.
+_INVITE_URL_RE = re.compile(r"(?:s\.team/p|steamcommunity\.com/user)/([a-z-]+)", re.IGNORECASE)
+_INVITE_ALPHABET = "bcdfghjkmnpqrtvw"
+_STEAM_ID64_BASE = 76561197960265728
 _RESOLUTION_CACHE_TTL_SECONDS = 3600
 _resolution_cache: dict[str, tuple[str, float]] = {}
 _resolution_lock = asyncio.Lock()
@@ -47,6 +53,18 @@ class PrivateProfileError(SteamAPIError):
     """El perfil o el detalle de biblioteca del usuario es privado."""
 
 
+def steam_id_from_invite_url(url: str) -> str | None:
+    """SteamID64 de un link corto de Steam, o None si no es uno o el código no es válido."""
+    match = _INVITE_URL_RE.search(url)
+    code = match.group(1).replace("-", "").lower() if match else ""
+    if not 1 <= len(code) <= 8 or any(letter not in _INVITE_ALPHABET for letter in code):
+        return None
+    account_id = 0
+    for letter in code:
+        account_id = account_id * 16 + _INVITE_ALPHABET.index(letter)
+    return str(_STEAM_ID64_BASE + account_id) if account_id else None
+
+
 class SteamClient:
     """Cliente async para los endpoints de la Steam Web API que usa la app.
 
@@ -72,6 +90,9 @@ class SteamClient:
     async def resolve_steam_id(self, identifier: str) -> str:
         """Acepta un SteamID64, una vanity URL (ej. "gaben") o la URL completa del perfil, y devuelve el SteamID64."""
         identifier = identifier.strip()
+        from_invite = steam_id_from_invite_url(identifier)
+        if from_invite:
+            return from_invite
         url_match = _PROFILE_URL_RE.search(identifier)
         if url_match:
             identifier = url_match.group(1)

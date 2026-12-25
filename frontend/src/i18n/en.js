@@ -67,6 +67,8 @@ const en = {
   "También con la barra espaciadora": "Also with the space bar",
   "Girar la ruleta": "Spin the wheel",
   "Girando…": "Spinning…",
+  "Dura {hours}": "Takes {hours}",
+  "Reseñas: {label}": "Reviews: {label}",
   "espacio": "space",
   "Silenciar el rodillo": "Mute the wheel",
   "Activar el sonido del rodillo": "Turn on the wheel sound",

@@ -279,9 +279,33 @@
   border-top: 1px solid var(--line);
 }
 
+/* Al ir a la ficha desde el resultado, que no quede tapada por la barra de arriba. */
+.roulette__card {
+  scroll-margin-top: 5.5rem;
+}
+
+.roulette__card:focus {
+  outline: none;
+}
+
+.roulette__card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 8px;
+}
+
 @media (max-width: 760px) {
+  .roulette__card {
+    scroll-margin-top: 8.5rem;
+  }
+
   .roulette__stats {
     width: 100%;
+  }
+
+  /* Los números de la biblioteca de ejemplo no dicen nada a quien recién llega y empujaban
+     hacia abajo el lugar para pegar el perfil. */
+  .roulette__stats--demo {
+    display: none;
   }
 
   .roulette__stats > div {
