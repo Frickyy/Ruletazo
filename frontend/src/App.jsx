@@ -51,10 +51,10 @@ function App() {
   const isLoggedIn = Boolean(steamId);
   const [familyIds, setFamilyIds] = useState(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem(FAMILY_IDS_KEY) ?? "null");
+      const saved = JSON.parse(readStorage(FAMILY_IDS_KEY) ?? "null");
       if (Array.isArray(saved)) return saved.slice(0, 5);
     } catch { /* usa el valor anterior si existía */ }
-    const legacyId = localStorage.getItem(FRIEND_STEAM_ID_KEY) ?? "";
+    const legacyId = readStorage(FRIEND_STEAM_ID_KEY) ?? "";
     return legacyId ? [legacyId] : [""];
   });
   const [{ view: activeView, forumTarget, profileId, roomCode, choice }, navigate] = useRoute();
@@ -96,7 +96,7 @@ function App() {
   }, []);
   const [authMessage, setAuthMessage] = useState("");
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
-  const [includeFamily, setIncludeFamily] = useState(() => localStorage.getItem("steamRoulette.includeFamily") !== "false");
+  const [includeFamily, setIncludeFamily] = useState(() => readStorage("steamRoulette.includeFamily") !== "false");
   const [playtimeFilter, setPlaytimeFilter] = useState("all");
   // Ocultar juegos +18: activado por defecto.
   const [hideAdult, setHideAdult] = useState(() => readStorage("steamRoulette.hideAdult") !== "false");
@@ -110,7 +110,7 @@ function App() {
     // saca de la dirección para que no viaje en los links que la gente comparte.
     trackOnce("visit", { source: visitSource(window.location.search, document.referrer, window.location.hostname) });
     dropRefParam();
-    LEGACY_SESSION_KEYS.forEach((key) => localStorage.removeItem(key));
+    LEGACY_SESSION_KEYS.forEach(removeStorage);
     const params = new URLSearchParams(window.location.search);
     const returnedFromSteam = params.get("login") === "success";
     if (params.get("auth_error")) {
@@ -143,12 +143,12 @@ function App() {
   const familyIdsStorageValue = familyIdsValue.join(",");
 
   useEffect(() => {
-    localStorage.setItem(FAMILY_IDS_KEY, JSON.stringify(familyIds));
-    localStorage.setItem(FRIEND_STEAM_ID_KEY, familyIdsValue.join(","));
+    writeStorage(FAMILY_IDS_KEY, JSON.stringify(familyIds));
+    writeStorage(FRIEND_STEAM_ID_KEY, familyIdsValue.join(","));
   }, [familyIds, familyIdsStorageValue]);
 
   useEffect(() => {
-    localStorage.setItem("steamRoulette.includeFamily", String(includeFamily));
+    writeStorage("steamRoulette.includeFamily", String(includeFamily));
   }, [includeFamily]);
 
   useEffect(() => {
