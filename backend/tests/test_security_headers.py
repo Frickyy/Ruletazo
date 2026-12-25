@@ -33,10 +33,20 @@ def test_every_response_gets_the_security_headers():
     assert response.headers["x-frame-options"] == "SAMEORIGIN"
     assert "camera=()" in response.headers["permissions-policy"]
     policy = response.headers["content-security-policy"]
-    assert "script-src 'self';" in policy and "object-src 'none'" in policy
+    assert "object-src 'none'" in policy
     assert policy.endswith("frame-ancestors 'self'")
     # HTTPS obligatorio solo en producción (en desarrollo la página va por http://localhost).
     assert "strict-transport-security" not in response.headers
+
+
+def test_only_our_scripts_and_the_cloudflare_beacon_can_run():
+    policy = _client().get("/api/algo").headers["content-security-policy"]
+    scripts = next(rule for rule in policy.split("; ") if rule.startswith("script-src"))
+
+    beacon = "https://static.cloudflareinsights.com/beacon.min.js"
+    assert scripts.split() == ["script-src", "'self'", beacon, f"{beacon}/"]
+    # Los datos del medidor van a este mismo dominio: no hace falta abrir ningún otro.
+    assert "connect-src 'self';" in policy
 
 
 def test_production_forces_https():

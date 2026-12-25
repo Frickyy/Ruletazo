@@ -1,9 +1,10 @@
 """Encabezados de seguridad en todas las respuestas: la página, la API y las páginas que arma el
 backend (/cuanto-dura/...).
 
-- Content-Security-Policy: solo corre JavaScript de este mismo dominio, y otra página no puede
-  meter Ruletazo en un iframe para engañar clics (frame-ancestors). Las portadas vienen de varios
-  dominios de Steam, por eso las imágenes se aceptan de cualquier sitio con HTTPS.
+- Content-Security-Policy: solo corre JavaScript de este mismo dominio y el medidor de visitas de
+  Cloudflare, y otra página no puede meter Ruletazo en un iframe para engañar clics (frame-ancestors).
+  Las portadas vienen de varios dominios de Steam, por eso las imágenes se aceptan de cualquier sitio
+  con HTTPS.
 - X-Content-Type-Options: el navegador no adivina el tipo de un archivo.
 - Referrer-Policy: a otros sitios les llega solo el dominio, no la dirección completa (que puede
   tener un perfil o el código de una sala).
@@ -15,10 +16,15 @@ El modo streamer (/obs) se puede meter en un iframe: hay programas de streaming 
 
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+# Cloudflare agrega su medidor (Web Analytics) a cada página que entrega, desde esta dirección. Sin
+# permitirla, el navegador lo frenaba y el panel quedaba vacío. Va el archivo solo y con la versión
+# atrás (/beacon.min.js/v…); lo que mide lo manda a este mismo dominio (/cdn-cgi/rum), sin cookies.
+_CLOUDFLARE_BEACON = "https://static.cloudflareinsights.com/beacon.min.js"
+
 CONTENT_SECURITY_POLICY = "; ".join(
     [
         "default-src 'self'",
-        "script-src 'self'",
+        f"script-src 'self' {_CLOUDFLARE_BEACON} {_CLOUDFLARE_BEACON}/",
         # Estilos en línea: los usan las páginas que arma el backend. Las fuentes son propias.
         "style-src 'self' 'unsafe-inline'",
         "font-src 'self'",
