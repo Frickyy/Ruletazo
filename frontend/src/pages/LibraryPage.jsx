@@ -227,7 +227,13 @@ function LibraryPage({
         game={isLoading ? null : art}
         title={t("Biblioteca")}
         titleId="library-title"
-        lead={isLoading ? t("Cargando biblioteca…") : t("{shown} de {total} juegos", { shown: formatNumber(filtered.length), total: formatNumber(games.length) })}
+        lead={
+          isLoading
+            ? t("Cargando biblioteca…")
+            : (loadError || library.isPrivate) && games.length === 0
+              ? null // "0 de 0 juegos" confundía: abajo se explica qué pasó
+              : t("{shown} de {total} juegos", { shown: formatNumber(filtered.length), total: formatNumber(games.length) })
+        }
       >
         <div className="library-page__search">
           <label htmlFor="library-search" className="visually-hidden">{t("Buscar por nombre")}</label>
