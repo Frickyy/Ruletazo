@@ -18,6 +18,7 @@ router = APIRouter(tags=["cuanto-dura"])
 
 SITE = "https://ruletazo.app"
 BASE = "/cuanto-dura/"
+INDEX_ART = 292030  # The Witcher 3: el arte del índice y de los avisos
 CACHE = {"Cache-Control": "public, max-age=3600"}
 PRICE_SCRIPT = "/precio-hora.js"
 # Lo que entra en un resultado de Google antes de que lo corte.
@@ -33,25 +34,25 @@ RANGES = [
     ("Para meses", "más de 40 horas", 40, float("inf")),
 ]
 STYLE = """
-.crumbs{margin:34px 0 0;font-size:15px}.crumbs a{color:var(--muted)}
-h1{margin-top:12px}
-.answer{display:grid;gap:4px;margin:6px 0 18px;padding:20px 22px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-.answer strong{font-size:clamp(30px,6vw,42px);line-height:1.1;color:var(--accent)}
-.answer span{color:var(--muted)}
-.times{margin:0 0 6px;padding-left:20px;color:#ddd6ce}
-.source{color:var(--muted);font-size:15px;margin:0 0 22px}
+.crumbs{margin:44px 0 0;font-size:15px;text-align:center;text-shadow:0 1px 14px #000}.crumbs a{color:var(--text)}
+.crumbs+h1{margin-top:14px}
+.answer{display:grid;gap:4px;margin:6px 0 18px;padding:22px;border:1px solid rgb(242 237 230/.16);border-radius:14px;background:rgb(19 18 17/.74);text-align:center}
+.answer strong{font-family:"Space Grotesk","Segoe UI",sans-serif;font-size:clamp(34px,6vw,52px);line-height:1.1;letter-spacing:-.03em;color:var(--accent)}
+.answer span{color:var(--text)}
+.times{margin:0 0 6px;padding-left:20px;color:var(--soft)}
+.source{color:var(--soft);font-size:15px;margin:0 0 22px}
 .cover{display:block;width:100%;max-width:460px;height:auto;border-radius:12px;margin:8px 0 10px}
 .facts{color:var(--muted);margin:0 0 4px;font-size:16px}
 .ctabox{margin:34px 0 0;padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-.ctabox p{margin:6px 0 14px;color:#ddd6ce}.ctabox .cta{margin:0}
+.ctabox p{margin:6px 0 14px;color:var(--soft)}.ctabox .cta{margin:0}
 .games{list-style:none;margin:8px 0 0;padding:0;columns:2 240px;column-gap:24px}
 .games li{break-inside:avoid;margin:0 0 6px}.games small{color:var(--muted)}
 .picks{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:14px;counter-reset:pick}
 .pick{display:grid;grid-template-columns:184px 1fr;gap:16px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);counter-increment:pick}
 .pick img{width:184px;height:auto;border-radius:8px}
 .pick h2{margin:0 0 4px;font-size:20px}.pick h2::before{content:counter(pick) ". ";color:var(--muted)}
-.pick p{margin:0 0 4px;color:#ddd6ce}.pick .pick__hours strong{color:var(--accent)}
-.price{margin:0 0 22px;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:#ddd6ce}.price strong{color:var(--accent)}.price small{color:var(--muted)}.price select{background:transparent;color:inherit;font:inherit;border:0;border-bottom:1px dashed var(--line)}.price s{color:var(--muted)}
+.pick p{margin:0 0 4px;color:var(--soft)}.pick .pick__hours strong{color:var(--accent)}
+.price{margin:0 0 22px;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--soft)}.price strong{color:var(--accent)}.price small{color:var(--muted)}.price select{background:transparent;color:inherit;font:inherit;border:0;border-bottom:1px dashed var(--line)}.price s{color:var(--muted)}
 .lists{margin:8px 0 18px;padding-left:20px}.lists li{margin:0 0 10px}.lists small{display:block;color:var(--muted)}
 @media (max-width:560px){.pick{grid-template-columns:1fr}.pick img{width:100%;max-width:460px}}
 """
@@ -112,7 +113,13 @@ def _json_ld(data: dict) -> str:
     return text.replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
 
 
-def _layout(*, title: str, description: str, path: str, body: str, image: str = f"{SITE}/og-image.png", json_ld: dict | None = None, scripts: tuple[str, ...] = ()) -> str:
+def _art(appid: int) -> str:
+    """El arte del juego para la cabecera (ver landing.css): el ancho y, para el celular, la portada chica."""
+    base = f"https://cdn.cloudflare.steamstatic.com/steam/apps/{appid}"
+    return f"--art:url({base}/library_hero.jpg);--art-small:url({base}/header.jpg)"
+
+
+def _layout(*, title: str, description: str, path: str, body: str, art: int, image: str = f"{SITE}/og-image.png", json_ld: dict | None = None, scripts: tuple[str, ...] = ()) -> str:
     url = f"{SITE}{path}"
     ld = f'<script type="application/ld+json">{_json_ld(json_ld)}</script>\n' if json_ld else ""
     return f"""<!doctype html>
@@ -131,11 +138,11 @@ def _layout(*, title: str, description: str, path: str, body: str, image: str = 
 <meta property="og:image" content="{escape(image)}" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-<link rel="stylesheet" href="/landing.css" />
+<link rel="stylesheet" href="/landing.css?v=2" />
 <style>{STYLE}</style>
 {ld}{"".join(f'<script src="{escape(src)}" defer></script>' + chr(10) for src in scripts)}</head>
-<body>
-<header><a href="/"><img src="/favicon.svg" alt="" />Ruletazo</a></header>
+<body style="{_art(art)}">
+<header><a href="/"><img src="/favicon.svg" alt="" />Ruletazo</a><nav><a href="/cuanto-dura/">Cuánto dura</a><a href="/listas/">Listas</a><a class="spin" href="/">Girar la ruleta</a></nav></header>
 <main>
 {body}
 </main>
@@ -230,6 +237,7 @@ def render_page(entry: PageEntry, related: list[PageEntry], lists: list[tuple[st
         description=description,
         path=f"{BASE}{page.slug}",
         body=body,
+        art=page.appid,
         image=_cover(entry),
         json_ld=json_ld,
         # Precio de hoy en la tienda de tu país y cuánto sale cada hora (sin JavaScript no se muestra nada).
@@ -254,6 +262,7 @@ def render_index(all_entries: list[PageEntry]) -> str:
         description=f"Cuántas horas se tarda en terminar {len(all_entries)} juegos populares de Steam, de los más cortos a los más largos, según IGDB.",
         path=BASE,
         body=body,
+        art=INDEX_ART,
     )
 
 
@@ -261,7 +270,7 @@ def render_not_found() -> str:
     body = f"""<h1>No encontramos ese juego</h1>
 <p class="lead">Puede que todavía no tenga página o que la dirección esté mal escrita.</p>
 <a class="cta" href="{BASE}">Ver todos los juegos</a>"""
-    return _layout(title="Juego no encontrado · Ruletazo", description="Ese juego todavía no tiene página.", path=BASE, body=body)
+    return _layout(title="Juego no encontrado · Ruletazo", description="Ese juego todavía no tiene página.", path=BASE, body=body, art=INDEX_ART)
 
 
 @router.get("/cuanto-dura/sitemap.xml", include_in_schema=False)

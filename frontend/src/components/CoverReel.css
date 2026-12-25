@@ -1,0 +1,149 @@
+/* --cover (el ancho de una tapa) lo define la portada: acá todo se mide con eso. */
+.cover-reel {
+  position: relative;
+  align-self: stretch;
+  height: calc(var(--cover) * 1.5);
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.cover-reel__stage {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0;
+  height: 100%;
+  perspective: 1300px;
+  transform-style: preserve-3d;
+}
+
+.cover-reel__tile {
+  position: absolute;
+  top: 0;
+  left: calc(var(--cover) / -2);
+  width: var(--cover);
+  height: calc(var(--cover) * 1.5);
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--surface-raised) var(--wide, none) center / auto 100%;
+  box-shadow: 0 24px 50px rgb(0 0 0 / 0.65);
+  visibility: hidden;
+  will-change: transform;
+}
+
+/* La sombra es un elemento aparte: cambiar su opacidad no obliga a redibujar la tapa en cada cuadro. */
+.cover-reel__tile i {
+  position: absolute;
+  inset: 0;
+  background: #0b0a09;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.cover-reel__tile img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Sin tapa vertical: la portada horizontal entera, sobre sí misma ampliada y borrosa. */
+.cover-reel__tile--wide img {
+  object-fit: contain;
+  background: rgb(19 18 17 / 0.45);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+/* Detrás de la tapa: solo se ve si la imagen no carga. */
+.cover-reel__name {
+  position: absolute;
+  inset: auto 0.8rem 0.9rem;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.cover-reel--settled .cover-reel__tile--center {
+  box-shadow: 0 0 0 3px var(--accent), 0 0 90px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+/* Flechas que marcan el centro, arriba y abajo. */
+.cover-reel__marker {
+  position: absolute;
+  inset: -1.6rem auto -1.6rem 0;
+  z-index: 70;
+}
+
+.cover-reel__marker::before,
+.cover-reel__marker::after {
+  position: absolute;
+  left: -12px;
+  border: 12px solid transparent;
+  content: "";
+}
+
+.cover-reel__marker::before {
+  top: 0;
+  border-top: 15px solid var(--accent);
+  border-bottom: 0;
+}
+
+.cover-reel__marker::after {
+  bottom: 0;
+  border-top: 0;
+  border-bottom: 15px solid var(--accent);
+}
+
+/* Antes del primer giro, toda la ruleta es un botón. */
+.cover-reel__tap {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  border: 0;
+  background: none;
+}
+
+@media (max-width: 760px) {
+  .cover-reel__marker {
+    inset-block: -1.25rem;
+  }
+
+  .cover-reel__marker::before,
+  .cover-reel__marker::after {
+    left: -10px;
+    border-width: 10px;
+  }
+
+  .cover-reel__marker::before {
+    border-bottom-width: 0;
+  }
+
+  .cover-reel__marker::after {
+    border-top-width: 0;
+  }
+}
+
+/* Modo liviano (ver services/lite.js): sin perspectiva, sombras ni capas de más. */
+.lite .cover-reel__stage {
+  perspective: none;
+  transform-style: flat;
+}
+
+.lite .cover-reel__tile {
+  box-shadow: none;
+}
+
+.lite .cover-reel__tile i {
+  will-change: auto;
+}
+
+.lite .cover-reel--spinning .cover-reel__tile i {
+  display: none;
+}
+
+.lite .cover-reel--settled .cover-reel__tile--center {
+  box-shadow: 0 0 0 3px var(--accent);
+}

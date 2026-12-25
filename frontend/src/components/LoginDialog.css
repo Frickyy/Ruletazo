@@ -1,0 +1,35 @@
+.login-dialog {
+  width: min(27rem, calc(100vw - 2rem));
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.login-dialog::backdrop {
+  background: rgb(10 9 9 / 0.78);
+}
+
+.login-dialog__inner {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.6rem;
+}
+
+.login-dialog h2 {
+  font-size: 1.5rem;
+}
+
+.login-dialog p {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+.login-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin-top: 0.4rem;
+}

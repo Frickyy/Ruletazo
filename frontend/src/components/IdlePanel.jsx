@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import BacklogValue from "./BacklogValue.jsx";
 import DailyGame from "./DailyGame.jsx";
+import GameCover from "./GameCover.jsx";
 import SteamLoginButton from "./SteamLoginButton.jsx";
 import { formatNumber, t } from "../i18n/index.js";
 import "./IdlePanel.css";
@@ -61,7 +62,7 @@ function LibraryPanel({ library, pool, onPick, hiddenHours }) {
             {unplayed.map((game) => (
               <li key={game.appid}>
                 <button type="button" className="idle-cover" onClick={() => onPick(game)}>
-                  <img src={game.header_image} alt="" loading="lazy" />
+                  <GameCover game={game} lazy />
                   <span className="idle-cover__name">{game.name}</span>
                 </button>
               </li>

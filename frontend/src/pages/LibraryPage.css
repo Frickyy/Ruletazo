@@ -4,38 +4,61 @@
   gap: 1.25rem;
 }
 
-.library-page__heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
+.library-page__search {
+  width: 100%;
+  max-width: 40rem;
+  margin-top: 1.6rem;
 }
 
-.library-page__heading h1,
-.library-page > h1 {
-  font-size: clamp(2rem, 4.5vw, 2.5rem);
+.library-page__search .text-input {
+  min-height: 56px;
+  padding: 0 1.25rem;
+  border-color: rgb(242 237 230 / 0.24);
+  border-radius: 12px;
+  background: rgb(19 18 17 / 0.78);
+  font-size: 1.0625rem;
 }
 
-.library-page__count {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.8125rem;
+.library-page .page-hero .guest-start {
+  width: 100%;
+  max-width: 46rem;
+  margin-top: 1.6rem;
+  background: color-mix(in srgb, var(--accent) 7%, rgb(19 18 17 / 0.86));
+  text-align: left;
 }
 
-.library-page__tools {
+.library-page__count-narrow {
+  display: none;
+}
+
+/* Con un perfil pegado: de quién es y cómo guardar lo que marcás. */
+.library-page__guest {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
-  padding-bottom: 1.25rem;
-  border-bottom: 1px solid var(--line);
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
 }
 
-.library-page__search {
+.library-page__guest p {
+  flex: 1 1 22rem;
+  margin: 0;
+}
+
+.library-page__bar {
   display: flex;
-  flex: 1 1 280px;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.library-page__bar > .segmented {
+  flex: none;
 }
 
 .library-page__sort {
@@ -43,46 +66,181 @@
   gap: 0.5rem;
 }
 
-.library-page__family {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-left: auto;
+/* ---------- Tapas ---------- */
+
+.library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 1.75rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.library-page__classify {
+.library-tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.library-tile__open {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-align: left;
+}
+
+.library-tile .game-cover {
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.45);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.library-tile__open:hover .game-cover {
+  box-shadow: 0 0 0 2px var(--accent), 0 16px 32px rgb(0 0 0 / 0.55);
+  transform: translateY(-4px);
+}
+
+.library-tile__open:focus-visible {
+  outline: none;
+}
+
+.library-tile__open:focus-visible .game-cover {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Los que ya no están en la pila se ven apagados. */
+.library-tile:is(.library-tile--finished, .library-tile--abandoned):not(:hover) .game-cover img {
+  opacity: 0.55;
+}
+
+.library-tile__star {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: rgb(19 18 17 / 0.82);
+  color: var(--accent);
+}
+
+.library-tile__name {
+  display: -webkit-box;
+  margin-top: 0.65rem;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.library-tile__foot .game-state-select {
+  flex: 0 1 7.25rem;
+}
+
+.library-tile__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
+.library-tile__meta {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+/* ---------- Marcar el estado, en las tapas y en la lista ---------- */
+
+.game-state-select {
+  min-width: 0;
+  min-height: 34px;
+  padding: 0 1.4rem 0 0.65rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' fill='none' stroke='%23a39c93' stroke-width='1.6'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E")
+    no-repeat right 0.55rem center;
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  appearance: none;
+  cursor: pointer;
+}
+
+.game-state-select:hover {
+  border-color: var(--muted);
+}
+
+.game-state-select--playing {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.game-state-select--finished {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.game-state-select--abandoned {
+  color: var(--muted);
+}
+
+/* Adentro del menú, los colores de siempre. */
+.game-state-select option {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* ---------- Al terminar uno: cuánta vida le queda al jefe ---------- */
+
+.pile-toast {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 50%;
+  z-index: 30;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem 1.1rem;
+  justify-content: center;
+  gap: 0.5rem 1.25rem;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: 0.75rem 1.1rem;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border-radius: 14px;
+  background: var(--surface-raised);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.55);
+  transform: translateX(-50%);
+  animation: pile-toast-in 220ms ease;
 }
 
-.library-page__classify p {
-  flex: 1 1 320px;
+.pile-toast p {
+  max-width: 24rem;
   margin: 0;
-  color: var(--text-soft);
-  font-size: 0.875rem;
+  font-weight: 600;
 }
 
-.library-page__classify-bar {
-  flex: 1 0 100%;
-  height: 4px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--line);
-}
-
-.library-page__classify-bar span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--accent);
-  transition: width 400ms ease;
+@keyframes pile-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 14px);
+  }
 }
 
 .library-page__sentinel {
@@ -109,11 +267,6 @@
   gap: 1.1rem;
   padding: 0.65rem 0;
   border-bottom: 1px solid var(--line);
-}
-
-/* Biblioteca de un perfil pegado: sin el botón de favorito. */
-.library-row--read-only {
-  grid-template-columns: 138px minmax(0, 1fr) auto;
 }
 
 .library-row__image {
@@ -151,16 +304,6 @@
   margin-top: 0.3rem;
 }
 
-.game-state-select {
-  min-height: 32px;
-  padding: 0 0.5rem;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface-raised);
-  color: var(--text);
-  font-size: 0.8125rem;
-}
-
 .library-row__forum {
   min-height: 32px;
   padding: 0;
@@ -180,8 +323,89 @@
 }
 
 @media (max-width: 760px) {
-  .library-page__family {
-    margin-left: 0;
+  /* Los filtros se guardan en "Más filtros" para que las tapas se vean sin bajar. */
+  .library-page__tools:not(.library-page__tools--open) > .select {
+    display: none;
+  }
+
+  .library-page__tools > .segmented {
+    flex: 1 1 13rem;
+  }
+
+  .library-page__tools > .button {
+    flex: 0 0 auto;
+    padding: 0 0.8rem;
+  }
+
+  .library-page__search,
+  .library-page .hero-foot {
+    margin-top: 1rem;
+  }
+
+  /* Los números del año están en el perfil. */
+  .library-page .hero-stats > div:nth-child(n + 4) {
+    display: none;
+  }
+
+  /* Queda la flecha; el texto sigue para los lectores de pantalla. */
+  .library-page__direction {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .library-page__count-wide {
+    display: none;
+  }
+
+  .library-page__count-narrow {
+    display: inline;
+  }
+
+  .library-page__sort {
+    flex: 1;
+    min-width: 0;
+    justify-content: flex-end;
+  }
+
+  .library-page__sort .select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .library-page__bar {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+
+  .library-page__bar > .segmented button {
+    padding: 0 0.7rem;
+  }
+
+  .library-page__guest {
+    padding: 0.75rem 0.9rem;
+    font-size: 0.875rem;
+  }
+
+  .library-grid {
+    grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+    gap: 1.25rem 0.75rem;
+  }
+
+  .library-tile__name {
+    font-size: 0.8125rem;
+  }
+
+  /* Entran tres por fila: el estado ocupa el renglón y las horas quedan en la ventana del juego. */
+  .library-tile__meta {
+    display: none;
+  }
+
+  .library-tile .game-state-select {
+    width: 100%;
+    min-height: 40px;
   }
 
   .library-row {
@@ -208,72 +432,5 @@
   .library-row .favorite-button {
     grid-column: 3;
     grid-row: 1 / span 2;
-  }
-
-  .library-row--read-only {
-    grid-template-columns: 96px minmax(0, 1fr);
-  }
-}
-
-/* ---------- Resumen de estados ---------- */
-
-.library-summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1.5rem;
-  margin: 0;
-  padding: 0.9rem 1.1rem;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-}
-
-.library-summary > div {
-  display: flex;
-  flex-direction: column-reverse;
-}
-
-.library-summary dt {
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
-.library-summary dd {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.4rem;
-  font-weight: 700;
-}
-
-.library-summary__year {
-  flex: 1 1 16rem;
-  margin: 0;
-  color: var(--text-soft);
-  font-size: 0.875rem;
-  text-align: right;
-}
-
-.library-summary__year strong {
-  color: var(--accent);
-}
-
-.tag--playing {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.tag--finished {
-  border-color: var(--success);
-  color: var(--success);
-}
-
-.tag--abandoned {
-  color: var(--muted);
-}
-
-@media (max-width: 640px) {
-  .library-summary__year {
-    text-align: left;
   }
 }

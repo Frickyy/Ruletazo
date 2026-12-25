@@ -18,6 +18,7 @@ from app.services.game_lists import GameList
 router = APIRouter(tags=["listas"])
 
 BASE = "/listas/"
+INDEX_ART = 1086940  # Baldur's Gate 3
 CTA = "/?ref=listas"
 
 
@@ -80,6 +81,7 @@ def render_list(game_list: GameList, games: list[PageEntry], published: list[tup
         description=description,
         path=f"{BASE}{game_list.slug}",
         body=body,
+        art=games[0].page.appid,
         image=_cover(games[0]),
         json_ld=json_ld,
     )
@@ -101,6 +103,7 @@ def render_index(published: list[tuple[GameList, list[PageEntry]]]) -> str:
         description=f"{len(published)} listas de juegos de Steam: de terror, cooperativos, para una tarde, RPG largos y más, con cuántas horas lleva terminar cada uno.",
         path=BASE,
         body=body,
+        art=INDEX_ART,
     )
 
 
@@ -108,7 +111,7 @@ def render_not_found() -> str:
     body = f"""<h1>No encontramos esa lista</h1>
 <p class="lead">Puede que la dirección esté mal escrita.</p>
 <a class="cta" href="{BASE}">Ver todas las listas</a>"""
-    return _layout(title="Lista no encontrada · Ruletazo", description="Esa lista no existe.", path=BASE, body=body)
+    return _layout(title="Lista no encontrada · Ruletazo", description="Esa lista no existe.", path=BASE, body=body, art=INDEX_ART)
 
 
 @router.get("/listas/sitemap.xml", include_in_schema=False)

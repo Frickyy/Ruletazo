@@ -1,52 +1,65 @@
-/* Alto fijo mínimo: así los botones no saltan entre "Girando…" y el resultado. */
 .spin-result {
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+.spin-result__facts {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.9rem;
-  min-height: 4rem;
-  padding: 0.6rem 0.75rem 0.6rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
-}
-
-.spin-result--spinning {
-  border-color: var(--line);
-  background: var(--surface);
-}
-
-.spin-result__text {
-  min-width: 0;
-}
-
-.spin-result p {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.1rem 1.4rem;
   margin: 0;
+  padding: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  list-style: none;
 }
 
-.spin-result__name {
+.spin-result__about {
   display: -webkit-box;
+  margin: 0.35rem 0 0;
   overflow: hidden;
-  font-weight: 700;
-  line-height: 1.3;
+  color: var(--text-soft);
+  font-size: 0.9375rem;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
-.spin-result__facts {
-  color: var(--muted);
-  font-size: 0.8125rem;
-  line-height: 1.4;
+.winner-title {
+  display: block;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  text-wrap: balance;
 }
 
-.spin-result__actions {
-  display: flex;
-  flex: none;
-  gap: 0.6rem;
+.winner-logo {
+  max-width: min(25rem, 80vw);
+  max-height: 4.75rem;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 26px rgb(0 0 0 / 0.8));
 }
 
-@media (max-width: 640px) {
-  .spin-result {
-    flex-wrap: wrap;
+.winner-logo--dark {
+  filter: brightness(0) invert(1) drop-shadow(0 4px 18px #000);
+}
+
+@media (max-width: 760px) {
+  .winner-logo {
+    max-height: 4rem;
+  }
+
+  .spin-result__facts {
+    font-size: 1rem;
+  }
+}
+
+/* En pantallas bajas, lo primero son los botones. */
+@media (max-height: 720px) {
+  .spin-result__about {
+    display: none;
   }
 }

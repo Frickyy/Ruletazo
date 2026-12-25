@@ -30,21 +30,18 @@
      y generaba scroll horizontal en el celular. */
   position: relative;
   display: block;
-  width: 92px;
+  width: 58px;
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--surface-raised);
-  aspect-ratio: 460 / 215;
   opacity: 0.75;
   transition: opacity 140ms ease, border-color 140ms ease;
 }
 
-.spin-history__item img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.spin-history__item .game-cover {
+  border-radius: 0;
 }
 
 .spin-history__item:hover:not(:disabled),

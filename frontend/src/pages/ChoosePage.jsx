@@ -1,4 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import GameCover from "../components/GameCover.jsx";
+import PageHero from "../components/PageHero.jsx";
+import PlayIcon from "../components/PlayIcon.jsx";
 import SendLinkButton from "../components/SendLinkButton.jsx";
 import { choiceUrl } from "../services/askFriends.js";
 import { fetchGameNames } from "../services/gameService.js";
@@ -41,43 +44,47 @@ function ChoosePage({ choice, onSpin }) {
     setPicked(appid);
   }
 
-  let body;
-  if (failed) body = <p className="error-text">{t("No se pudieron cargar los juegos. Probá de nuevo en un rato.")}</p>;
-  else if (choice && !games) body = <p className="hint">{t("Cargando…")}</p>;
-  else if (!choice || (choice.chosen ? !result : games.length < 2)) body = <p className="hint">{t("Este link no tiene juegos para elegir.")}</p>;
+  // De fondo, el arte del que ya está elegido o, si no, el del primero.
+  const shown = result ?? pickedGame ?? games?.[0];
+  const art = useMemo(() => (shown ? { appid: shown.appid, name: shown.name, image: shown.header_image } : null), [shown]);
+
+  let title = t("¿Cuál juega?");
+  let lead = null;
+  let body = null;
+  if (failed) lead = t("No se pudieron cargar los juegos. Probá de nuevo en un rato.");
+  else if (choice && !games) lead = t("Cargando…");
+  else if (!choice || (choice.chosen ? !result : games.length < 2)) lead = t("Este link no tiene juegos para elegir.");
   else if (result) {
+    title = t("Ya está decidido: jugás {name}", { name: result.name });
+    lead = t("Lo eligieron por vos entre {count} juegos de tu biblioteca.", { count: choice.appids.length });
     body = (
       <>
-        <header>
-          <h1>{t("Ya está decidido: jugás {name}", { name: result.name })}</h1>
-          <p className="choose__lead">{t("Lo eligieron por vos entre {count} juegos de tu biblioteca.", { count: choice.appids.length })}</p>
-        </header>
-        <img className="choose__winner" src={result.header_image} alt="" width="460" height="215" />
-        <div className="ask__actions">
-          <a className="button button--primary" href={`steam://run/${result.appid}`}>▶ {t("Jugar ahora")}</a>
+        <div className="choose__winner">
+          <GameCover game={result} />
+        </div>
+        <div className="page-hero__actions">
+          <a className="button button--primary" href={`steam://run/${result.appid}`}><PlayIcon /> {t("Jugar ahora")}</a>
           <button type="button" className="button" onClick={onSpin}>{t("Girar la ruleta")}</button>
         </div>
       </>
     );
   } else {
+    title = t("No sabe qué jugar. Elegí vos.");
+    lead = t("Son juegos de su biblioteca de Steam. Tocá uno y mandale la respuesta.");
     body = (
       <>
-        <header>
-          <h1>{t("No sabe qué jugar. Elegí vos.")}</h1>
-          <p className="choose__lead">{t("Son juegos de su biblioteca de Steam. Tocá uno y mandale la respuesta.")}</p>
-        </header>
         <ul className="choose__options">
           {games.map((game) => (
             <li key={game.appid}>
               <button type="button" className="choose__option" aria-pressed={picked === game.appid} aria-label={t("Elegir {name}", { name: game.name })} onClick={() => handlePick(game.appid)}>
-                <img src={game.header_image} alt="" width="460" height="215" />
+                <GameCover game={game} />
                 <span>{game.name}</span>
               </button>
             </li>
           ))}
         </ul>
         {pickedGame && (
-          <div className="ask__actions" role="status">
+          <div className="page-hero__actions" role="status">
             <strong className="ask__manual">{t("Elegiste {name}", { name: pickedGame.name })}</strong>
             <SendLinkButton
               key={picked}
@@ -93,10 +100,12 @@ function ChoosePage({ choice, onSpin }) {
 
   return (
     <section className="choose">
-      {body}
+      <PageHero game={art} title={title} lead={lead}>
+        {body}
+      </PageHero>
       {!result && (
         <div className="choose__next">
-          <h2>{t("¿Y a vos qué te toca?")}</h2>
+          <h2 className="section-title">{t("¿Y a vos qué te toca?")}</h2>
           <p className="hint">{t("Girá la ruleta con tu biblioteca de Steam. Gratis y sin crear cuenta.")}</p>
           <button type="button" className="button" onClick={onSpin}>{t("Girar la mía")}</button>
         </div>

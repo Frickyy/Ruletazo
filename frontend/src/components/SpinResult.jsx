@@ -1,45 +1,47 @@
+import { useEffect, useState } from "react";
 import { formatHours } from "./GameCard.jsx";
-import { t } from "../i18n/index.js";
+import { isDarkLogo, logoUrl, preload } from "../services/gameArt.js";
+import { playtimeText } from "../services/currentPick.js";
+import { t, useLang } from "../i18n/index.js";
 import "./SpinResult.css";
 
 /**
- * Lo que salió, pegado al rodillo: nombre, cuánto dura, reseñas y el botón que lleva a la ficha.
- * `winner` es null mientras gira; `game` (la ficha) puede llegar un rato después que el ganador.
- * `onAccept` ("Voy con este") es opcional: sin biblioteca propia, o si ya vas con ese, no se ofrece.
+ * Lo que salió, debajo de la tapa: cuánto dura, reseñas, cuánto lo jugaste y de qué trata.
+ * `game` (la ficha) puede llegar un rato después que el ganador; `minutes` es null si no se saben.
  * El anuncio para lectores de pantalla lo hace la ruleta, así que acá no se repite.
  */
-function SpinResult({ winner, game, onShowCard, onAccept }) {
-  if (!winner) {
-    return (
-      <div className="spin-result spin-result--spinning">
-        <p className="spin-result__facts">{t("Girando…")}</p>
-      </div>
-    );
-  }
+function SpinResult({ game, minutes }) {
+  const spanish = useLang() === "es";
   const facts = [
     game?.duration_hours != null && t("Dura {hours}", { hours: formatHours(game.duration_hours) }),
     game?.review_score_desc && t("Reseñas: {label}", { label: t(game.review_score_desc).toLowerCase() }),
+    minutes === 0 ? t("Sin estrenar") : minutes > 0 && t("Lo jugaste {time}", { time: playtimeText(minutes) }),
   ].filter(Boolean);
   return (
     <div className="spin-result">
-      <div className="spin-result__text">
-        <p className="spin-result__name">{t("Te tocó {name}", { name: winner.name })}</p>
-        {facts.length > 0 && <p className="spin-result__facts">{facts.join(" · ")}</p>}
-      </div>
-      <div className="spin-result__actions">
-        {onAccept && (
-          <button type="button" className="button button--primary" onClick={onAccept}>
-            {t("Voy con este")}
-          </button>
-        )}
-        {game && (
-          <button type="button" className="button" onClick={onShowCard}>
-            {t("Ver ficha")} <span aria-hidden="true">↓</span>
-          </button>
-        )}
-      </div>
+      <ul className="spin-result__facts">
+        {facts.map((fact) => (
+          <li key={fact}>{fact}</li>
+        ))}
+      </ul>
+      {spanish && game?.short_description && <p className="spin-result__about">{game.short_description}</p>}
     </div>
   );
+}
+
+/** El logo del juego en lugar del título; si no tiene, su nombre. */
+export function WinnerTitle({ winner }) {
+  const [logo, setLogo] = useState(null); // { appid, image }
+  useEffect(() => {
+    let cancelled = false;
+    preload(logoUrl(winner.appid)).then((image) => !cancelled && setLogo({ appid: winner.appid, dark: image && isDarkLogo(image), found: Boolean(image) }));
+    return () => {
+      cancelled = true;
+    };
+  }, [winner.appid]);
+  if (logo?.appid !== winner.appid) return null;
+  if (!logo.found) return <span className="winner-title">{winner.name}</span>;
+  return <img className={`winner-logo${logo.dark ? " winner-logo--dark" : ""}`} src={logoUrl(winner.appid)} alt={winner.name} />;
 }
 
 export default SpinResult;

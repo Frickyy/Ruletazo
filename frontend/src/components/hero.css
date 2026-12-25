@@ -1,0 +1,179 @@
+/* ---------- Cabeceras con arte (.stage en la ruleta y las salas, .page-hero en el resto) ----------
+   Controles translúcidos sobre el arte, los filtros al centro y, al pie, la vida del jefe con las cifras. */
+
+:is(.stage, .page-hero) .button {
+  min-height: 48px;
+  background-color: rgb(19 18 17 / 0.64);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+:is(.stage, .page-hero) .button--primary {
+  background-color: var(--accent);
+}
+
+:is(.stage, .page-hero) .button--primary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+:is(.stage, .page-hero) .button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.hero-filters,
+.hero-more {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  max-width: 76rem;
+  margin-top: 1.1rem;
+}
+
+.hero-filters :is(.segmented, .select, .button, .text-input) {
+  min-height: 44px;
+  background-color: rgb(19 18 17 / 0.64);
+  font-size: 0.875rem;
+}
+
+.hero-filters .segmented button {
+  padding: 0 0.85rem;
+}
+
+.hero-filters .button[aria-expanded="true"] {
+  border-color: var(--muted);
+}
+
+.hero-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.hero-toggles .toggle {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.hero-foot {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem 2rem;
+  width: 100%;
+  max-width: var(--page-width);
+  margin-top: 1.5rem;
+}
+
+.hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1.5rem;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.hero-stats > div {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.hero-stats dt {
+  color: var(--muted);
+}
+
+.hero-stats dd {
+  margin: 0;
+  font-family: var(--font-numeric); /* en este tamaño, el 1 de Space Grotesk parece un apóstrofo */
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.hero-stats .hero-stats__accent dd {
+  color: var(--accent);
+}
+
+/* Todo lo que va debajo de la cabecera usa el mismo panel. */
+.panel {
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.section-title {
+  font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+}
+
+.score-badge {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.score-badge--thread {
+  background: var(--surface-raised);
+  color: var(--muted);
+}
+
+.score-badge--large {
+  width: 54px;
+  height: 54px;
+  font-size: 1.5rem;
+}
+
+@media (max-width: 760px) {
+  .hero-filters,
+  .hero-more {
+    align-self: stretch;
+  }
+
+  .hero-filters :is(.segmented, .select, .button),
+  .hero-more .select {
+    flex: 1 1 40%;
+  }
+
+  .hero-filters .segmented {
+    flex-basis: 100%;
+  }
+
+  .hero-filters .segmented button {
+    flex: 1 1 auto;
+    padding: 0 0.4rem;
+    font-size: 0.8125rem;
+  }
+
+  .hero-toggles .toggle {
+    white-space: normal;
+  }
+
+  .hero-toggles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .hero-foot {
+    justify-content: center;
+  }
+
+  .hero-foot .boss-meter {
+    width: 100%;
+  }
+}

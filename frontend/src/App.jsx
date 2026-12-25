@@ -3,6 +3,7 @@ import RoulettePage from "./pages/RoulettePage.jsx";
 
 // La ruleta va en el paquete principal; el resto se descarga recién cuando se abre.
 const LibraryPage = lazy(() => import("./pages/LibraryPage.jsx"));
+const FamilyPage = lazy(() => import("./pages/FamilyPage.jsx"));
 const ForumPage = lazy(() => import("./pages/ForumPage.jsx"));
 const LegalPage = lazy(() => import("./pages/LegalPage.jsx"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage.jsx"));
@@ -18,19 +19,18 @@ import { track, trackOnce } from "./services/track.js";
 import { rememberPlace } from "./services/loginReturn.js";
 import { dropRefParam, visitSource } from "./services/visitSource.js";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
-import SteamIdInput from "./components/SteamIdInput.jsx";
+import LoginDialog from "./components/LoginDialog.jsx";
 import { fetchSession, fetchSteamProfile, logoutSession } from "./services/gameService.js";
 import { buildPath, useRoute } from "./routes.js";
-import { usePageTitle } from "./services/pageTitle.js";
 import { setLang, t, tk, useEnglishSuggestion, useLang } from "./i18n/index.js";
 import { useLibrary } from "./services/useLibrary.js";
-import "./components/SteamIdInput.css";
 import "./App.css";
 
 const FRIEND_STEAM_ID_KEY = "steamRoulette.friendSteamId";
 const FAMILY_IDS_KEY = "steamRoulette.familyIds";
 // Sin sesión se puede girar con cualquier biblioteca pública pegando el link del perfil.
 const GUEST_ID_KEY = "steamRoulette.guestId";
+const HAD_SESSION_KEY = "steamRoulette.hadSession";
 // Claves de la versión anterior (la sesión vivía en localStorage); se limpian al arrancar.
 const LEGACY_SESSION_KEYS = ["steamRoulette.steamId", "steamRoulette.verifiedSteamId", "steamRoulette.profile"];
 
@@ -40,6 +40,9 @@ const VIEWS = [
   { id: "family", label: tk("Familia"), icon: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20a6.5 6.5 0 0 1 13 0M16 4.3a3.5 3.5 0 0 1 0 6.4M18.5 14.2A6.5 6.5 0 0 1 21.5 20" },
   { id: "forum", label: tk("Foro"), icon: "M4 5h16v11H9l-5 4z" },
 ];
+
+// Páginas de solo texto: sin arte arriba, la barra queda con su fondo.
+const WITHOUT_ART = ["privacy", "terms"];
 
 function App() {
   // Al cambiar de idioma se vuelve a dibujar toda la página con los textos nuevos.
@@ -58,8 +61,7 @@ function App() {
     return legacyId ? [legacyId] : [""];
   });
   const [{ view: activeView, forumTarget, profileId, roomCode, choice }, navigate] = useRoute();
-  // Cada página pone su título; Familia está acá mismo.
-  usePageTitle(t("Familia"), activeView === "family");
+  const atTop = useAtTop();
   const [guestId, setGuestId] = useState(() => readStorage(GUEST_ID_KEY) ?? "");
   const [guestProfile, setGuestProfile] = useState(null);
   const isGuest = sessionChecked && !isLoggedIn && Boolean(guestId);
@@ -95,6 +97,7 @@ function App() {
       .catch(() => setForumHasActivity(false));
   }, []);
   const [authMessage, setAuthMessage] = useState("");
+  const [askLogin, setAskLogin] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [includeFamily, setIncludeFamily] = useState(() => readStorage("steamRoulette.includeFamily") !== "false");
   const [playtimeFilter, setPlaytimeFilter] = useState("all");
@@ -126,6 +129,9 @@ function App() {
     fetchSession()
       .then((session) => {
         setProfile(session);
+        // La próxima visita espera tu biblioteca en vez de mostrar un instante la de ejemplo.
+        if (session) writeStorage(HAD_SESSION_KEY, "true");
+        else removeStorage(HAD_SESSION_KEY);
         if (!returnedFromSteam) return;
         // Se cuenta con la sesión ya confirmada: la dirección sola dice que Steam aceptó, no que la cookie quedó.
         track(session ? "login_success" : "login_no_session");
@@ -248,6 +254,7 @@ function App() {
     try {
       await logoutSession();
     } finally {
+      removeStorage(HAD_SESSION_KEY);
       setProfile(null);
       setProfileMenuOpen(false);
       setAuthMessage(t("Sesión cerrada."));
@@ -271,6 +278,12 @@ function App() {
     };
   }
 
+  /** Desde la Biblioteca: a la ruleta y directo al jefe. */
+  function openBoss() {
+    setActiveView("roulette");
+    setTimeout(() => document.getElementById("boss-title")?.scrollIntoView({ block: "start" }), 80);
+  }
+
   function openForum(target = null) {
     const onlyTabChanged =
       activeView === "forum" && target?.appid === forumTarget?.appid && !target?.threadId && !forumTarget?.threadId;
@@ -281,13 +294,14 @@ function App() {
   const friendSteamId = includeFamily ? familyIdsStorageValue : "";
   // Una sola biblioteca para la ruleta y la página Biblioteca (se clasifica sola en segundo plano).
   const library = useLibrary(librarySteamId, friendSteamId);
+  const needLogin = () => setAskLogin(true);
   const guest = isGuest ? { id: guestId, name: guestProfile?.name ?? "", avatar: guestProfile?.avatar ?? "" } : null;
 
   return (
     <div className="app-shell">
       <a className="skip-link" href="#contenido">{t("Ir al contenido")}</a>
       <EnglishHint />
-      <header className="topbar">
+      <header className={`topbar${!WITHOUT_ART.includes(activeView) && atTop ? " topbar--clear" : ""}`}>
         <div className="topbar__inner">
           <a className="brand" {...linkTo("roulette", () => setActiveView("roulette"))} aria-label={t("Ruletazo, ir a la ruleta")}>
             <BrandMark />
@@ -362,6 +376,7 @@ function App() {
         {activeView === "roulette" && (
           <RoulettePage
             steamId={librarySteamId}
+            pending={!sessionChecked && Boolean(guestId || readStorage(HAD_SESSION_KEY))}
             guest={guest}
             onGuestChange={setGuestId}
             isLoggedIn={isLoggedIn}
@@ -380,6 +395,8 @@ function App() {
             onIncludeFamilyChange={setIncludeFamily}
             onOpenForum={openForum}
             onLogin={handleSteamLogin}
+            onNeedLogin={needLogin}
+            onManageFamily={() => setActiveView("family")}
             trackAchievements={Boolean(profile?.track_achievements)}
             onOpenProfile={() => openProfile(null)}
             onCreateRoom={isLoggedIn ? handleCreateRoom : undefined}
@@ -398,6 +415,7 @@ function App() {
             onTargetChange={openForum}
             viewer={profile}
             onLogin={handleSteamLogin}
+            onNeedLogin={needLogin}
             onOpenProfile={openProfile}
             affiliateStores={config?.affiliate_stores ?? []}
           />
@@ -410,6 +428,8 @@ function App() {
             onGuest={setGuestId}
             ready={sessionChecked}
             onLogin={handleSteamLogin}
+            onNeedLogin={needLogin}
+            onOpenBoss={openBoss}
             library={library}
             hideAdult={hideAdult}
             onHideAdultChange={setHideAdult}
@@ -447,48 +467,28 @@ function App() {
         {activeView === "streamer" && <StreamerPage defaultProfile={librarySteamId} />}
 
         {activeView === "family" && (
-          <section className="family-page">
-            <div className="family-page__intro">
-              <p className="eyebrow">{t("Familia")}</p>
-              <h1>{t("Sumá la biblioteca de tu familia")}</h1>
-              <p className="hint">{t("Pegá el link del perfil de Steam o el SteamID64 de hasta 5 familiares. Sus juegos entran en la ruleta y en la biblioteca.")}</p>
-            </div>
-            <div className="family-members">
-              {familyIds.map((familyId, index) => {
-                const familyProfile = familyProfiles[familyId];
-                const profileFailed = !familyProfile && failedProfiles.has(familyId);
-                return (
-                  <div className="family-member" key={`${index}-${familyId}`}>
-                    <SteamIdInput id={`family-${index}`} label={t("Familiar {n}", { n: index + 1 })} placeholder={t("URL de perfil o SteamID64")} value={familyId} onChange={(value) => updateFamilyId(index, value)} />
-                    {familyProfile && (
-                      <div className="family-profile">
-                        {familyProfile.avatar ? <img src={familyProfile.avatar} alt="" /> : <span className="family-profile__avatar" aria-hidden="true" />}
-                        <span>{familyProfile.name}</span>
-                      </div>
-                    )}
-                    {profileFailed && (
-                      <p className="family-profile family-profile--missing" role="status">
-                        {t("No se encontró el perfil. ¿Está bien escrito y es público?")}
-                      </p>
-                    )}
-                    {familyIds.length > 1 && (
-                      <button type="button" className="button family-remove" onClick={() => removeFamilyId(index)}>{t("Quitar")}</button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-            <div className="family-actions">
-              {familyIds.length < 5 && <button type="button" className="button" onClick={addFamilyId}>{t("Agregar familiar")}</button>}
-              <button type="button" className="button button--primary" onClick={() => setActiveView("library")}>
-                {t("Ver biblioteca combinada")}
-              </button>
-            </div>
-          </section>
+          <FamilyPage
+            ids={familyIds}
+            profiles={familyProfiles}
+            failed={failedProfiles}
+            onChange={updateFamilyId}
+            onAdd={addFamilyId}
+            onRemove={removeFamilyId}
+            onOpenLibrary={() => {
+              setIncludeFamily(true);
+              setActiveView("library");
+            }}
+            onSpin={() => {
+              setIncludeFamily(true);
+              setActiveView("roulette");
+            }}
+          />
         )}
         </Suspense>
         </ErrorBoundary>
       </main>
+
+      {askLogin && <LoginDialog onLogin={handleSteamLogin} onClose={() => setAskLogin(false)} />}
 
       <SiteFooter config={config} onNavigate={(view) => setActiveView(view)} user={profile} />
     </div>
@@ -618,6 +618,17 @@ function BrandMark() {
       <rect x="12" y="8" width="8" height="16" rx="2" className="brand__mark-center" />
     </svg>
   );
+}
+
+/** Si la página está arriba de todo (ahí la barra se vuelve transparente sobre el arte). */
+function useAtTop() {
+  const [atTop, setAtTop] = useState(() => window.scrollY < 24);
+  useEffect(() => {
+    const read = () => setAtTop(window.scrollY < 24);
+    window.addEventListener("scroll", read, { passive: true });
+    return () => window.removeEventListener("scroll", read);
+  }, []);
+  return atTop;
 }
 
 export default App;

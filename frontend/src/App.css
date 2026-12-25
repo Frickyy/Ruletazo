@@ -1,14 +1,16 @@
-/* Estructura general: barra superior, contenido centrado y página de Familia.
+/* Estructura general: barra superior y contenido centrado.
    Los controles compartidos (botones, segmentados, inputs) están en index.css. */
 
 .app-shell {
   min-height: 100vh;
   padding: 0 var(--gutter) 4rem;
+  overflow-x: clip; /* la portada va de borde a borde, incluida la barra de desplazamiento */
 }
 
 .main-panel {
   width: 100%;
   max-width: var(--page-width);
+  min-height: calc(100vh - 14rem); /* en las páginas cortas, el arte no llega a pisar el pie */
   margin: 0 auto;
 }
 
@@ -49,6 +51,25 @@
   background: rgb(19 18 17 / 0.82);
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
   backdrop-filter: blur(14px) saturate(1.4);
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+
+/* Arriba de todo: transparente, para que el arte del juego llegue hasta el borde. */
+.topbar--clear {
+  border-color: transparent;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.topbar--clear :is(.topbar__links, .lang-switch, .account-button:not(.account-button--login)) {
+  background: rgb(19 18 17 / 0.66);
+}
+
+.lite .topbar:not(.topbar--clear) {
+  background: rgb(19 18 17 / 0.96);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .topbar__inner {
@@ -453,73 +474,6 @@
   margin: -1rem auto 1.5rem;
   color: var(--muted);
   font-size: 0.875rem;
-}
-
-/* ---------- Familia ---------- */
-
-.family-page {
-  display: flex;
-  flex-direction: column;
-  gap: 1.75rem;
-  max-width: 760px;
-}
-
-.family-page__intro {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.family-page__intro h1 {
-  font-size: clamp(2rem, 4.5vw, 2.5rem);
-}
-
-.family-members {
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid var(--line);
-}
-
-.family-member {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.75rem 1rem;
-  padding: 1rem 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.family-profile {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  font-size: 0.875rem;
-}
-
-.family-profile img {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-}
-
-.family-profile__avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--surface-raised);
-}
-
-.family-profile--missing {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
-.family-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
 }
 
 /* ---------- Pantallas angostas ---------- */

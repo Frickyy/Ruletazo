@@ -7,7 +7,8 @@ de un deploy, quien ya había entrado seguía viendo la versión anterior (con l
 - HTML (la página y las de buscadores): `no-cache`. El navegador lo guarda, pero pregunta en
   cada visita si cambió (con ETag, así que si no cambió la respuesta es un 304 sin cuerpo).
 - /assets/*: Vite les pone un hash en el nombre, así que un archivo nunca cambia de contenido;
-  se guardan un año.
+  se guardan un año. /fonts/* igual: las usan la app y las páginas fijas, y no cambian (para
+  otra versión de una letra, otro nombre).
 - El resto (íconos, imagen para compartir, manifest, sitemap, robots): una hora.
 
 Secciones. El frontend usa direcciones normales (/foro/juego/620, /sala/ABC123). Como no son
@@ -58,7 +59,7 @@ _OG_URL = re.compile(r'(<meta property="og:url" content=")([^"]*)(")')
 
 
 def cache_control_for(request_path: str, file_path: str) -> str:
-    if request_path.startswith("/assets/"):
+    if request_path.startswith(("/assets/", "/fonts/")):
         return IMMUTABLE
     if PurePath(file_path).suffix == ".html":
         return NO_CACHE

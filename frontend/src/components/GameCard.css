@@ -1,15 +1,14 @@
 .game-card {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 2rem 2.5rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--line);
+  grid-template-columns: minmax(0, 1fr) 23rem;
+  gap: 2rem 3.5rem;
+  padding-block: 1.5rem 1rem;
   transition: opacity 220ms ease, filter 220ms ease;
 }
 
 .game-card__main {
   display: flex;
-  gap: 1.75rem;
+  gap: 2.25rem;
   min-width: 0;
 }
 
@@ -17,17 +16,7 @@
   position: relative;
   flex: 0 0 auto;
   align-self: flex-start;
-  width: 300px;
-  aspect-ratio: 460 / 215;
-  overflow: hidden;
-  border-radius: var(--radius-sm);
-  background: var(--surface-raised);
-}
-
-.game-card__cover img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  width: 250px;
 }
 
 .game-card__cover .favorite-button {
@@ -58,7 +47,7 @@
 }
 
 .game-card__info h2 {
-  font-size: clamp(1.75rem, 3.5vw, 2.125rem);
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
   overflow-wrap: anywhere;
 }
 
@@ -80,6 +69,23 @@
   flex-wrap: wrap;
   gap: 0.6rem;
   margin-top: 0.6rem;
+}
+
+/* Lo secundario: mismos botones, más chicos y sin caja. */
+.game-card__links--more {
+  gap: 0 1.25rem;
+  margin-top: 0;
+}
+
+.game-card__links--more .button {
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  color: var(--text-soft);
+}
+
+.game-card__links--more .button:hover:not(:disabled) {
+  color: var(--accent);
 }
 
 .game-card__side {
@@ -421,11 +427,36 @@ a.critics__item:focus-visible {
 
 @media (max-width: 640px) {
   .game-card__main {
-    flex-direction: column;
+    gap: 1.1rem;
   }
 
+  /* La tapa al lado del título; el resto, debajo y a lo ancho. */
   .game-card__cover {
-    width: 100%;
+    float: left;
+    width: 116px;
+    margin: 0 1.1rem 0.75rem 0;
+  }
+
+  .game-card__main,
+  .game-card__info {
+    display: block;
+  }
+
+  .game-card__info > * + * {
+    margin-top: 0.6rem;
+  }
+
+  .game-card__description,
+  .game-card__links,
+  .game-card__info > .segmented {
+    clear: left;
+  }
+
+  .game-card__cover .favorite-button {
+    top: 0.35rem;
+    right: 0.35rem;
+    width: 38px;
+    height: 38px;
   }
 }
 
