@@ -6,7 +6,7 @@ import { t } from "../i18n/index.js";
  * sección, el de la portada (el mismo que trae index.html, para que no cambie al cargar).
  */
 export function pageTitle(section = "") {
-  return section ? `${section} · Ruletazo` : t("Ruletazo · ¿Qué jugar? La ruleta de tu biblioteca de Steam");
+  return section ? `${section} · Ruletazo` : t("Ruleta de Steam: elige qué jugar de tu biblioteca · Ruletazo");
 }
 
 /**
