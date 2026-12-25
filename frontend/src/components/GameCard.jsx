@@ -281,12 +281,13 @@ export function Critics({ scores = [] }) {
                   {source.name}
                   {source.label && <span className="critics__label">{t(source.label)}</span>}
                 </span>
+                <span className="visually-hidden">{detail}</span>
               </>
             );
             return (
               <li key={item.source} title={detail}>
                 {item.url ? (
-                  <a className="critics__item" href={item.url} target="_blank" rel="noopener noreferrer" aria-label={`${source.name}${source.label ? ` (${t(source.label)})` : ""}: ${item.score}/100. ${detail}`}>
+                  <a className="critics__item" href={item.url} target="_blank" rel="noopener noreferrer">
                     {content}
                   </a>
                 ) : (

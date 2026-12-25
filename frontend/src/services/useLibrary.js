@@ -12,6 +12,15 @@ const PAUSE_BETWEEN_BATCHES_MS = 800;
 // Cada cuántas tandas de la segunda pasada se vuelve a pedir la biblioteca.
 const REFRESH_EVERY_ENRICH_BATCHES = 6;
 
+/** Por qué no cargó: si falló la conexión o el servidor, no se le echa la culpa a la privacidad del perfil. */
+export function libraryErrorMessage(err) {
+  const detail = err.response?.data?.detail;
+  if (typeof detail === "string") return detail;
+  if (!err.response) return t("No pudimos conectar con Ruletazo. Revisá tu conexión y probá de nuevo.");
+  if (err.response.status >= 500) return t("No pudimos cargar la biblioteca ahora. Probá de nuevo en unos minutos.");
+  return t("No se pudo cargar la biblioteca. ¿El perfil es público?");
+}
+
 /**
  * La biblioteca del usuario (más la de su familia), pedida una sola vez y compartida por la
  * ruleta y la página Biblioteca, que filtran en el navegador.
@@ -51,7 +60,7 @@ export function useLibrary(steamId, friendSteamId) {
         if (id !== requestId.current || silent) return;
         setGames([]);
         setStatus("error");
-        setError(err.response?.data?.detail ?? t("No se pudo cargar la biblioteca. ¿El perfil es público?"));
+        setError(libraryErrorMessage(err));
         setErrorStatus(err.response?.status ?? null);
         track(err.response?.status === 403 ? "library_private" : "library_error");
       }

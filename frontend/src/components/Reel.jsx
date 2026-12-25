@@ -7,6 +7,9 @@ import "./Reel.css";
 const SIDE = 7;
 // Cuántas portadas pasan por la ventana en cada giro (más = giro más largo).
 const SPIN_DISTANCE = 38;
+// Portadas a cada lado del centro que se piden primero, las que entran en un celular. El resto espera a
+// que esté la del medio: pedir las 15 juntas (1,6 MB) la demoraba 8 segundos con una conexión lenta.
+const FIRST_COVERS = 1;
 // Debe coincidir con la duración de la transición en Reel.css.
 const SPIN_DURATION_MS = 4600;
 
@@ -26,6 +29,7 @@ function Reel({ pool, spin, onSettled, sound = false }) {
   const [settled, setSettled] = useState(false);
   const [animating, setAnimating] = useState(false);
   const [pendingTarget, setPendingTarget] = useState(null);
+  const [restReady, setRestReady] = useState(false);
   const trackRef = useRef(null);
   const stripRef = useRef(strip);
   const settleRef = useRef(null);
@@ -33,6 +37,12 @@ function Reel({ pool, spin, onSettled, sound = false }) {
   stripRef.current = strip;
   const soundRef = useRef(sound);
   soundRef.current = sound;
+
+  // Por si la del medio no tiene imagen o no termina nunca de llegar.
+  useEffect(() => {
+    const timer = setTimeout(() => setRestReady(true), 4000);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Con sonido: un "tic" cada vez que una portada cruza el centro. Se lee la posición real de la
   // tira en cada cuadro, así los tics se frenan junto con el rodillo.
@@ -68,6 +78,7 @@ function Reel({ pool, spin, onSettled, sound = false }) {
 
   useEffect(() => {
     if (!spin) return undefined;
+    setRestReady(true);
     setSettled(false);
     if (spin.instant) {
       setAnimating(false);
@@ -142,7 +153,14 @@ function Reel({ pool, spin, onSettled, sound = false }) {
             key={`${game.appid}-${position}`}
           >
             <span className="reel__card-name">{game.name}</span>
-            <img src={game.image} alt="" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }} />
+            {(restReady || Math.abs(position - index) <= FIRST_COVERS) && (
+              <img
+                src={game.image}
+                alt=""
+                onLoad={position === index ? () => setRestReady(true) : undefined}
+                onError={(event) => { event.currentTarget.style.visibility = "hidden"; setRestReady(true); }}
+              />
+            )}
           </div>
         ))}
       </div>

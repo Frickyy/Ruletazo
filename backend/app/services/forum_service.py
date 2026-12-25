@@ -61,7 +61,7 @@ def _iso(value: datetime) -> str:
 def _clean_text(value: str, field: str, max_length: int, min_length: int = 1) -> str:
     text = (value or "").strip()
     if len(text) < min_length:
-        raise ForumError(f"{field} no puede estar vacío." if min_length == 1 else f"{field} es muy corto.")
+        raise ForumError(f"{field} no puede quedar en blanco." if min_length == 1 else f"{field} es muy corto.")
     if len(text) > max_length:
         raise ForumError(f"{field} supera los {max_length} caracteres.")
     return text
