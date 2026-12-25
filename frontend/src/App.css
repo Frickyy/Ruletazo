@@ -551,6 +551,12 @@
     flex: 1;
   }
 
+  /* Con la letra del navegador muy agrandada no entran en una fila: bajan en vez de salirse. */
+  .topbar__links {
+    flex-wrap: wrap;
+    border-radius: 24px;
+  }
+
   .nav-link {
     width: 100%;
     padding: 0 0.4rem;

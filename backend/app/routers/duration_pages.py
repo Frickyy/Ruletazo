@@ -169,7 +169,7 @@ def render_page(entry: PageEntry, related: list[PageEntry], lists: list[tuple[st
 {f'<ul class="times">{"".join(times)}</ul>' if times else ""}
 <p class="source">Según lo que cargaron {people} en {source_link}. Es un promedio: cada uno juega a su ritmo.</p>
 <p class="price" data-appid="{page.appid}" data-hours="{entry.hours:.2f}" hidden></p>
-<img class="cover" src="{escape(_cover(entry))}" alt="{escape(name)}" width="460" height="215" loading="lazy" />
+<img class="cover" src="{escape(_cover(entry))}" alt="{escape(name)}" width="460" height="215" fetchpriority="high" />
 {f'<p class="facts">{facts}</p>' if facts else ""}
 {reviews}
 <p class="facts"><a href="https://store.steampowered.com/app/{page.appid}/">Ver en Steam</a></p>
