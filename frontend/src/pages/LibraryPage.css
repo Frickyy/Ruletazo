@@ -78,6 +78,7 @@
 }
 
 .library-tile {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -122,17 +123,54 @@
   opacity: 0.55;
 }
 
+/* Va por fuera del botón que abre el juego, sobre la esquina de la tapa. */
 .library-tile__star {
   position: absolute;
   top: 0.5rem;
   right: 0.5rem;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
   border-radius: 999px;
-  background: rgb(19 18 17 / 0.82);
+  background: rgb(19 18 17 / 0.78);
+  color: var(--text);
+  transition: transform 160ms ease, color 140ms ease;
+}
+
+/* Se toca un poco más allá del círculo. */
+.library-tile__star::after {
+  position: absolute;
+  inset: -5px;
+  content: "";
+}
+
+.library-tile__star svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.library-tile__star:hover {
   color: var(--accent);
+}
+
+.library-tile__star[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.library-tile__star[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+
+/* Sube junto con la tapa. */
+.library-tile__open:hover ~ .library-tile__star {
+  transform: translateY(-4px);
 }
 
 .library-tile__name {
@@ -396,6 +434,18 @@
 
   .library-tile__name {
     font-size: 0.8125rem;
+  }
+
+  .library-tile__star {
+    top: 0.3rem;
+    right: 0.3rem;
+    width: 34px;
+    height: 34px;
+  }
+
+  .library-tile__star svg {
+    width: 19px;
+    height: 19px;
   }
 
   /* Entran tres por fila: el estado ocupa el renglón y las horas quedan en la ventana del juego. */

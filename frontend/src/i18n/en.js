@@ -835,7 +835,6 @@ const en = {
   "Tapas": "Covers",
   "Lista": "List",
   "Vista": "View",
-  "Favorito": "Favorite",
   "Administrar familia": "Manage family",
   "{hours} h": "{hours} h",
   "Marcar…": "Mark as…",
