@@ -119,7 +119,7 @@ def _art(appid: int) -> str:
     return f"--art:url({base}/library_hero.jpg);--art-small:url({base}/header.jpg)"
 
 
-def _layout(*, title: str, description: str, path: str, body: str, art: int, image: str = f"{SITE}/og-image.png", json_ld: dict | None = None, scripts: tuple[str, ...] = ()) -> str:
+def _layout(*, title: str, description: str, path: str, body: str, art: int, image: str = f"{SITE}/og-image.jpg", json_ld: dict | None = None, scripts: tuple[str, ...] = ()) -> str:
     url = f"{SITE}{path}"
     ld = f'<script type="application/ld+json">{_json_ld(json_ld)}</script>\n' if json_ld else ""
     return f"""<!doctype html>
