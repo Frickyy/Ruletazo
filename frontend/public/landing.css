@@ -1,11 +1,42 @@
-:root{--bg:#131211;--card:#1d1b1a;--line:#2c2826;--text:#f4efe9;--muted:#a39c93;--accent:#ff5c9a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-a{color:var(--accent)}header,main,footer{max-width:760px;margin:0 auto;padding:0 20px}
-header{display:flex;align-items:center;gap:10px;padding-top:22px}
-header a{color:var(--text);text-decoration:none;font-weight:800;font-size:20px;display:flex;gap:10px;align-items:center}
-header img{width:32px;height:32px}h1{font-size:clamp(32px,6vw,48px);line-height:1.08;margin:42px 0 14px}
-.lead{font-size:20px;color:var(--muted);margin:0 0 28px}
-.cta{display:inline-block;background:var(--accent);color:#1a0e13;font-weight:800;text-decoration:none;padding:14px 22px;border-radius:12px;margin:6px 0 34px}
-h2{font-size:24px;margin:34px 0 8px}section p{color:#ddd6ce;margin:0}
+/* Las páginas fijas y las que arma el servidor (cuánto dura, listas): la misma cabecera con arte,
+   letras y paneles que la app. Cada página pone su arte en <body style="--art:…;--art-small:…">.
+   Al cambiar este archivo, subir el ?v= con que se lo pide: el navegador lo guarda una hora. */
+@font-face{font-family:Inter;src:url(/fonts/inter.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url(/fonts/space-grotesk.woff2) format("woff2");font-weight:500 700;font-display:swap}
+:root{--bg:#131211;--card:#1a1917;--line:#2e2b28;--text:#f2ede6;--soft:#d6d0c8;--muted:#a39c93;--accent:#ff5c9a;color-scheme:dark}
+*{box-sizing:border-box}
+body{position:relative;isolation:isolate;margin:0;background:var(--bg);color:var(--text);font:17px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{position:absolute;inset:0 0 auto;z-index:-2;height:36rem;background:var(--art,none) 50% 25%/cover;content:""}
+body::after{position:absolute;inset:0 0 auto;z-index:-1;height:calc(36rem + 1px);background:linear-gradient(0deg,var(--bg),rgb(19 18 17/.88) 9rem,rgb(19 18 17/.62) 20rem,rgb(19 18 17/.5) 30rem),linear-gradient(180deg,rgb(19 18 17/.85),rgb(19 18 17/.3) 9rem,transparent 16rem);content:""}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+main,footer{max-width:820px;margin:0 auto;padding:0 20px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1192px;min-height:64px;margin:0 auto;padding:0 20px}
+header a{display:flex;align-items:center;gap:10px;color:var(--text);font-family:"Space Grotesk","Segoe UI",sans-serif;font-size:17px;font-weight:700;letter-spacing:-.03em;text-decoration:none}
+header img{width:30px;height:30px}
+header nav{display:flex;align-items:center;gap:6px}
+header nav a{min-height:40px;padding:0 14px;border-radius:999px;font-family:inherit;font-size:14px;font-weight:600;letter-spacing:0;text-shadow:0 1px 12px #000}
+header nav a:hover{color:var(--accent)}
+header nav .spin{background:var(--accent);color:#131211;text-shadow:none}
+header nav .spin:hover{background:#ff85b3;color:#131211}
+h1,h2{font-family:"Space Grotesk","Segoe UI",sans-serif;letter-spacing:-.03em;text-wrap:balance}
+h1{margin:64px auto 16px;font-size:clamp(34px,5.2vw,58px);line-height:1.02;text-align:center;text-shadow:0 2px 22px rgb(0 0 0/.8)}
+.lead{max-width:42rem;margin:0 auto 26px;font-size:18px;text-align:center;text-shadow:0 1px 14px rgb(0 0 0/.9);text-wrap:balance}
+.cta{display:block;width:fit-content;margin:6px 0 34px;padding:14px 24px;border-radius:8px;background:var(--accent);color:#131211;font-family:"Space Grotesk","Segoe UI",sans-serif;font-size:18px;font-weight:700;text-decoration:none}
+.cta:hover{background:#ff85b3}
+h1~.cta,h1~p>.cta{margin:6px auto 56px}
+h1~p>.cta{margin-top:34px}
+h2{margin:34px 0 8px;font-size:26px;line-height:1.15}
+section p{margin:0;color:var(--soft)}
 .more{margin:46px 0 0;padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-.more ul{margin:8px 0 0;padding-left:20px}footer{color:var(--muted);font-size:14px;padding:40px 20px 50px}
+.more ul{margin:8px 0 0;padding-left:20px}
+footer{padding:40px 20px 50px;color:var(--muted);font-size:14px}
+@media (max-width:700px){
+/* En el celular, la portada chica ampliada y borrosa: el arte ancho pesa diez veces más. */
+/* En los dos: puesto solo en body, el navegador se lo pasa a la ventana y la página quedaba más ancha. */
+html,body{overflow-x:clip}
+body::before{inset:-40px -40px auto;height:calc(30rem + 40px);background-image:var(--art-small,none);filter:blur(24px)}
+body::after{height:calc(30rem + 60px)}
+header nav a:not(.spin){display:none}
+h1{margin-top:44px}
+}

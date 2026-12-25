@@ -19,9 +19,9 @@ CONTENT_SECURITY_POLICY = "; ".join(
     [
         "default-src 'self'",
         "script-src 'self'",
-        # Estilos en línea: los usan las páginas que arma el backend. Fuentes: Google Fonts.
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-        "font-src 'self' https://fonts.gstatic.com",
+        # Estilos en línea: los usan las páginas que arma el backend. Las fuentes son propias.
+        "style-src 'self' 'unsafe-inline'",
+        "font-src 'self'",
         # data: y blob: para las imágenes para compartir que se dibujan en la página.
         "img-src 'self' data: blob: https:",
         "connect-src 'self'",

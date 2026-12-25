@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import AskFriends from "./AskFriends.jsx";
+import GameCover from "./GameCover.jsx";
+import PlayIcon from "./PlayIcon.jsx";
 import GameStatePicker from "./GameStatePicker.jsx";
 import DurationValue from "./DurationValue.jsx";
 import PriceValue from "./PriceValue.jsx";
@@ -54,7 +56,7 @@ function GameCard({ game, isStale = false, isDemo = false, hiddenHours = false, 
     <article className={`game-card${isStale ? " game-card--stale" : ""}`} aria-labelledby="game-card-title" aria-busy={isStale} inert={isStale ? "" : undefined}>
       <div className="game-card__main">
         <div className="game-card__cover">
-          <img src={game.header_image} alt={t("Portada de {name}", { name: game.name })} />
+          <GameCover game={game} alt={t("Portada de {name}", { name: game.name })} />
           {onToggleFavorite && (
             <button
               type="button"
@@ -91,7 +93,7 @@ function GameCard({ game, isStale = false, isDemo = false, hiddenHours = false, 
             {canPlay && (
               // Abre el cliente de Steam y lanza el juego (lo instala primero si hace falta).
               <a className="button button--primary" href={`steam://run/${game.appid}`}>
-                ▶ {t("Jugar ahora")}
+                <PlayIcon /> {t("Jugar ahora")}
               </a>
             )}
             {onAccept && (
@@ -104,6 +106,11 @@ function GameCard({ game, isStale = false, isDemo = false, hiddenHours = false, 
                 ↻ {t("Otro")}
               </button>
             )}
+          </div>
+          {onSetState && (
+            <GameStatePicker state={game.state} onChange={(state) => onSetState(game, state)} />
+          )}
+          <div className="game-card__links game-card__links--more">
             {onOpenForum && (
               <button type="button" className="button" onClick={() => onOpenForum({ appid: game.appid, name: game.name })}>
                 {t("Foro del juego")}
@@ -117,9 +124,6 @@ function GameCard({ game, isStale = false, isDemo = false, hiddenHours = false, 
             </button>
           </div>
           {askPool?.length > 1 && !game.is_adult && <AskFriends key={game.appid} winner={game} pool={askPool} />}
-          {onSetState && (
-            <GameStatePicker state={game.state} onChange={(state) => onSetState(game, state)} />
-          )}
           {onHide && (
             <button type="button" className="text-button game-card__hide" onClick={() => onHide(game)}>
               {t("No me lo muestres más")}

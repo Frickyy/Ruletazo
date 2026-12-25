@@ -1,5 +1,10 @@
+import asyncio
 from datetime import datetime, timedelta, timezone
 
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+
+from app.db.session import Base
 from app.models.game import CachedGameDetails
 from app.services import game_details_service, library_service
 
@@ -266,3 +271,32 @@ def test_metacritic_link_drops_steam_tracking_and_foreign_links():
     }
     assert parse_metacritic({"score": 80, "url": "https://otro.com/x"}) == {"score": 80, "url": ""}
     assert parse_metacritic(None) == {"score": None, "url": ""}
+
+
+def test_two_people_asking_for_the_same_new_game_both_get_it(tmp_path, monkeypatch):
+    """Los dos esperan a Steam a la vez; el segundo no puede fallar por querer guardarlo de nuevo."""
+    engine = create_engine(f"sqlite:///{tmp_path / 'carrera.db'}")
+    Base.metadata.create_all(engine)
+
+    async def store(appid):
+        await asyncio.sleep(0.01)
+        return {"fetch_failed": True}
+
+    async def nothing(*args, **kwargs):
+        await asyncio.sleep(0.01)
+        return None
+
+    monkeypatch.setattr(game_details_service, "_fetch_app_details", store)
+    for name in ("_fetch_reviews", "_fetch_achievements", "_fetch_metacritic"):
+        monkeypatch.setattr(game_details_service, name, nothing)
+    monkeypatch.setattr(game_details_service.igdb_client, "enabled", lambda: False)
+
+    async def both():
+        with Session(engine) as first, Session(engine) as second:
+            rows = await asyncio.gather(
+                game_details_service.get_or_fetch_details(first, 220, "Half-Life 2"),
+                game_details_service.get_or_fetch_details(second, 220, "Half-Life 2"),
+            )
+            return [row.appid for row in rows]
+
+    assert asyncio.run(both()) == [220, 220]

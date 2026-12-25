@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { fetchDailyGame } from "../services/gameService.js";
+import { heroUrl, isDarkLogo, logoUrl } from "../services/gameArt.js";
 import { formatNumber, t } from "../i18n/index.js";
 import "./DailyGame.css";
 
@@ -14,6 +15,9 @@ const MIN_OWNERS_SHOWN = 5;
  */
 function DailyGame({ games, onPick, isDemo = false }) {
   const [daily, setDaily] = useState(null);
+  // Lo que Steam no tenga de ese juego: sin arte va la portada borrosa, y sin logo, su nombre.
+  const [missing, setMissing] = useState({ art: false, logo: false });
+  const [darkLogo, setDarkLogo] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -31,21 +35,45 @@ function DailyGame({ games, onPick, isDemo = false }) {
 
   return (
     <section className="daily-game" aria-label={t("Juego del día")}>
-      <img className="daily-game__cover" src={daily.header_image} alt="" width="460" height="215" loading="lazy" />
+      <img
+        className={`daily-game__art${missing.art ? " daily-game__art--blurred" : ""}`}
+        src={missing.art ? daily.header_image : heroUrl(daily.appid)}
+        alt=""
+        width="1920"
+        height="620"
+        loading="lazy"
+        onError={() => setMissing((current) => ({ ...current, art: true }))}
+      />
       <div className="daily-game__info">
-        <p className="eyebrow">{t("Juego del día")}</p>
-        <h2 className="daily-game__name">{daily.name}</h2>
+        <p className="daily-game__label">{t("Juego del día")}</p>
+        <h2>
+          {missing.logo ? (
+            daily.name
+          ) : (
+            <img
+              className={`daily-game__logo${darkLogo ? " daily-game__logo--dark" : ""}`}
+              src={logoUrl(daily.appid)}
+              alt={daily.name}
+              width="280"
+              height="104"
+              loading="lazy"
+              crossOrigin="anonymous"
+              onLoad={(event) => setDarkLogo(isDarkLogo(event.currentTarget))}
+              onError={() => setMissing((current) => ({ ...current, logo: true }))}
+            />
+          )}
+        </h2>
         <p className="daily-game__meta">{daily.owners >= MIN_OWNERS_SHOWN ? owners : t("El mismo para toda la comunidad, cambia cada día.")}</p>
+        {owned ? (
+          <button type="button" className="button" onClick={() => onPick(owned)}>
+            {isDemo ? t("Ver ficha") : t("¡Lo tenés! Ver ficha")}
+          </button>
+        ) : (
+          <a className="button" href={`https://store.steampowered.com/app/${daily.appid}/`} target="_blank" rel="noopener noreferrer">
+            {t("Ver en Steam")} ↗
+          </a>
+        )}
       </div>
-      {owned ? (
-        <button type="button" className="button daily-game__action" onClick={() => onPick(owned)}>
-          {isDemo ? t("Ver ficha") : t("¡Lo tenés! Ver ficha")}
-        </button>
-      ) : (
-        <a className="button daily-game__action" href={`https://store.steampowered.com/app/${daily.appid}/`} target="_blank" rel="noopener noreferrer">
-          {t("Ver en Steam")} ↗
-        </a>
-      )}
     </section>
   );
 }

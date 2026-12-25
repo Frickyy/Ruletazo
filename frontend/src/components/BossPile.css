@@ -1,0 +1,547 @@
+.boss {
+  margin-inline: calc(50% - 50vw);
+  padding: 4.5rem var(--gutter) 3.75rem;
+  overflow: hidden;
+  background: radial-gradient(46% 60% at 71% 44%, color-mix(in srgb, var(--accent) 26%, #0d0c0b), #0d0c0b 74%);
+  scroll-margin-top: 4rem;
+}
+
+.boss:focus {
+  outline: none;
+}
+
+.boss__inner {
+  display: grid;
+  grid-template: "intro arena" auto "list arena" 1fr "health health" auto / minmax(0, 27rem) minmax(0, 1fr);
+  gap: 1.6rem 1.9rem;
+  max-width: var(--page-width);
+  margin: 0 auto;
+}
+
+.boss__intro {
+  grid-area: intro;
+}
+
+.boss__intro h2 {
+  font-size: clamp(2.25rem, 4.6vw, 4rem);
+  line-height: 0.98;
+}
+
+.boss__intro p {
+  margin: 1rem 0 0;
+  color: var(--text-soft);
+  font-size: 1.0625rem;
+}
+
+.boss__candidates,
+.boss__empty {
+  grid-area: list;
+}
+
+.boss__empty {
+  margin: 0;
+  color: var(--muted);
+}
+
+.boss__candidates h3 {
+  margin-bottom: 0.5rem;
+  font-size: 1.125rem;
+}
+
+.boss__candidates ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.boss__candidates li {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 64px;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.boss__candidates li.is-finished img,
+.boss__candidates li.is-finished b {
+  opacity: 0.45;
+}
+
+.boss__candidates img {
+  width: 92px;
+  height: 43px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+.boss__candidates b {
+  display: block;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.boss__candidates small {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* ---------- La torre ---------- */
+
+.boss__arena {
+  position: relative;
+  grid-area: arena;
+  min-height: 600px;
+  perspective: 1500px;
+  perspective-origin: 50% 30%;
+}
+
+.boss__arena::after {
+  position: absolute;
+  right: 8%;
+  bottom: 12px;
+  left: 8%;
+  height: 84px;
+  border-radius: 50%;
+  background: radial-gradient(rgb(0 0 0 / 0.85), transparent 70%);
+  content: "";
+}
+
+.boss__monster {
+  position: absolute;
+  bottom: 62px;
+  left: 50%;
+  z-index: 1;
+  transform: scale(var(--boss-scale, 1)) rotateX(-8deg) rotateY(-19deg);
+  transform-style: preserve-3d;
+}
+
+.boss__body {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  transform-style: preserve-3d;
+  animation: boss-breathe 5.4s ease-in-out infinite;
+}
+
+@keyframes boss-breathe {
+  50% { transform: translateY(-7px) rotateZ(0.6deg); }
+}
+
+.boss--hit .boss__body {
+  animation: boss-hit 500ms linear;
+}
+
+@keyframes boss-hit {
+  12% { transform: translateX(24px) rotateZ(3deg); }
+  30% { transform: translateX(-18px) rotateZ(-2.4deg); }
+  50% { transform: translateX(12px) rotateZ(1.6deg); }
+  72% { transform: translateX(-7px); }
+}
+
+.boss__box {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--w);
+  height: var(--h);
+  margin-left: calc(var(--w) / -2);
+  transform: translate3d(var(--x, 0px), calc(var(--y, 0px) * -1), var(--z, 0px)) rotateY(var(--ry, 0deg)) rotateZ(var(--rz, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 500ms cubic-bezier(0.35, 1.4, 0.5, 1);
+}
+
+.boss__box.is-arriving {
+  transform: translate3d(var(--x, 0px), -1100px, 0) rotateY(var(--ry, 0deg));
+}
+
+.boss__box.is-leaving {
+  opacity: 0;
+  transform: translate3d(460px, -640px, 360px) rotateY(70deg) rotateZ(170deg);
+  transition: transform 950ms cubic-bezier(0.15, 0.55, 0.45, 1), opacity 400ms 500ms;
+}
+
+.boss__box i {
+  position: absolute;
+  display: block;
+  backface-visibility: hidden;
+}
+
+.boss__box .boss__front {
+  inset: 0;
+  background: var(--art, none) 50% 45% / cover #0d0c0b;
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.28), inset 0 -1px rgb(0 0 0 / 0.6);
+  transform: translateZ(calc(var(--d) / 2));
+}
+
+.boss__front::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.66), transparent 24%, transparent 66%, rgb(0 0 0 / 0.5)),
+    linear-gradient(0deg, rgb(0 0 0 / 0.55), transparent 50%);
+  content: "";
+}
+
+.boss--hit .boss__front::after {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.boss__top {
+  bottom: 100%;
+  left: 0;
+  width: 100%;
+  height: var(--d);
+  background: linear-gradient(0deg, var(--side, #2a2522), #0b0a09);
+  transform: translateZ(calc(var(--d) / 2)) rotateX(90deg);
+  transform-origin: 50% 100%;
+}
+
+.boss__right {
+  top: 0;
+  left: 100%;
+  width: var(--d);
+  height: 100%;
+  background: linear-gradient(90deg, var(--side, #2a2522), #0b0a09);
+  transform: translateZ(calc(var(--d) / 2)) rotateY(90deg);
+  transform-origin: 0 50%;
+}
+
+.boss__left {
+  top: 0;
+  right: 100%;
+  width: var(--d);
+  height: 100%;
+  background: linear-gradient(-90deg, var(--side, #2a2522), #0b0a09);
+  transform: translateZ(calc(var(--d) / 2)) rotateY(-90deg);
+  transform-origin: 100% 50%;
+}
+
+.boss__head .boss__front {
+  background: radial-gradient(90% 120% at 50% 0, #2b2623, #0a0908 74%);
+}
+
+.boss__head .boss__front::after,
+.boss__mouth .boss__front::after {
+  display: none;
+}
+
+.boss__eyes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--accent);
+  filter: drop-shadow(0 0 7px var(--accent)) drop-shadow(0 0 26px var(--accent));
+}
+
+.boss__eyes--closed {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 6;
+  stroke-linecap: round;
+  filter: none;
+}
+
+.boss__core {
+  fill: color-mix(in srgb, var(--accent) 25%, #fff);
+}
+
+.boss__eyes g {
+  transform-box: fill-box;
+  transform-origin: 50% 60%;
+  animation: boss-blink 5s infinite;
+}
+
+@keyframes boss-blink {
+  0%, 94%, 100% { transform: none; }
+  97% { transform: scaleY(0.06); }
+}
+
+.boss--hit .boss__eyes {
+  fill: #fff;
+  filter: drop-shadow(0 0 12px var(--accent)) drop-shadow(0 0 46px var(--accent));
+}
+
+/* La boca es la luz que sale de entre las cajas. */
+.boss__mouth i {
+  background: color-mix(in srgb, var(--accent) 72%, #fff) !important;
+}
+
+.boss__mouth .boss__front {
+  box-shadow: 0 0 22px 5px var(--accent), 0 0 70px 8px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+.boss--hit .boss__mouth .boss__front {
+  box-shadow: 0 0 44px 14px var(--accent);
+}
+
+/* ---------- La vida ---------- */
+
+.boss__health {
+  grid-area: health;
+}
+
+.boss__label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.6rem;
+}
+
+.boss__label strong {
+  font-family: var(--font-display);
+  font-size: 1.6875rem;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.boss__label > span {
+  position: relative;
+  color: var(--text-soft);
+}
+
+.boss__label b {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.6875rem;
+}
+
+.boss__label .boss__minus {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  color: var(--accent);
+  font-size: 2.125rem;
+  line-height: 1;
+  opacity: 0;
+  animation: boss-minus 1.1s ease-out;
+}
+
+@keyframes boss-minus {
+  from { opacity: 1; }
+  to { opacity: 0; transform: translateY(-34px); }
+}
+
+.life {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.life__count {
+  color: var(--text-soft);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.boss-meter .life__count {
+  font-size: 0.8125rem;
+}
+
+.life-bar {
+  position: relative;
+  display: block;
+  flex: 1;
+  height: 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.6);
+}
+
+.life-bar--more {
+  background: color-mix(in srgb, var(--accent) 34%, #000);
+}
+
+.life-bar i,
+.life-bar b {
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: calc((100% - 6px) * var(--life, 1));
+  border-radius: 2px;
+}
+
+/* El tramo que se pierde queda en blanco un instante y después se vacía. */
+.life-bar i {
+  background: var(--text);
+  transition: width 500ms 650ms ease-out;
+}
+
+.life-bar b {
+  background: linear-gradient(color-mix(in srgb, var(--accent) 78%, #fff), var(--accent) 45%, color-mix(in srgb, var(--accent) 68%, #000));
+  transition: width 120ms;
+}
+
+.boss__note {
+  margin: 0.9rem 0 1rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+/* ---------- En chico, en la portada ---------- */
+
+.boss-meter {
+  position: relative;
+  display: grid;
+  gap: 0.4rem;
+  width: 15.5rem;
+  min-height: 44px;
+  padding: 0.55rem 0.8rem 0.7rem;
+  border: 1px solid rgb(242 237 230 / 0.16);
+  border-radius: 10px;
+  background: rgb(19 18 17 / 0.66);
+  color: var(--text);
+  text-align: left;
+}
+
+.boss-meter__hit {
+  position: absolute;
+  bottom: 0.6rem;
+  left: calc(100% + 0.7rem);
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  line-height: 1;
+  opacity: 0;
+  animation: boss-minus 1.1s ease-out;
+  pointer-events: none;
+}
+
+.boss-meter:hover {
+  border-color: rgb(242 237 230 / 0.34);
+}
+
+.boss-meter__label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.boss-meter__label strong {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+}
+
+.boss-meter__label span {
+  color: var(--muted);
+}
+
+.boss-meter__label b {
+  color: var(--text);
+}
+
+.boss-meter .life-bar {
+  height: 11px;
+}
+
+.boss-meter .life-bar i,
+.boss-meter .life-bar b {
+  inset: 2px auto 2px 2px;
+  width: calc((100% - 4px) * var(--life, 1));
+}
+
+@media (max-width: 900px) {
+  .boss {
+    scroll-margin-top: 6.25rem;
+    padding-block: 3rem 2.75rem;
+    background: radial-gradient(90% 34% at 50% 38%, color-mix(in srgb, var(--accent) 26%, #0d0c0b), #0d0c0b);
+  }
+
+  .boss__inner {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+
+  .boss__arena {
+    --boss-scale: 0.64;
+
+    min-height: 424px;
+    margin-inline: calc(var(--gutter) * -1);
+  }
+
+  .boss__monster {
+    bottom: 40px;
+  }
+
+  .boss__arena::after {
+    bottom: 4px;
+    height: 60px;
+  }
+
+  .boss__health {
+    order: 1;
+  }
+
+  .boss__candidates,
+  .boss__empty {
+    order: 2;
+  }
+}
+
+/* Fuera de la vista no se mueve. */
+.boss:not(.boss--near) .boss__body,
+.boss:not(.boss--near) .boss__eyes g {
+  animation-play-state: paused;
+}
+
+/* Modo liviano: la torre de frente, dibujada de una vez en lugar de en cincuenta caras. */
+.lite .boss__arena {
+  perspective: none;
+}
+
+.lite .boss__monster,
+.lite .boss__body,
+.lite .boss__box {
+  transform-style: flat;
+}
+
+.lite .boss__monster {
+  transform: scale(var(--boss-scale, 1));
+}
+
+.lite .boss__body {
+  animation: none;
+}
+
+.lite.lite .boss--hit .boss__body {
+  animation: boss-hit 500ms linear;
+}
+
+.lite .boss__box {
+  transform: translate(var(--x, 0px), calc(var(--y, 0px) * -1)) rotate(var(--rz, 0deg));
+}
+
+.lite .boss__box.is-arriving {
+  transform: translate(var(--x, 0px), -1100px);
+}
+
+.lite .boss__box.is-leaving {
+  transform: translate(420px, -620px) rotate(120deg);
+}
+
+.lite .boss__box .boss__front {
+  transform: none;
+}
+
+.lite :is(.boss__top, .boss__left, .boss__right) {
+  display: none;
+}
+
+.lite .boss__eyes g {
+  animation: none;
+}
+
+.lite .boss__eyes,
+.lite .boss--hit .boss__eyes {
+  filter: none;
+}

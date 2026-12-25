@@ -1,5 +1,6 @@
 import pytest
 
+from app.models.game import CachedGameDetails
 from app.services import forum_service
 from app.services.forum_service import Author, ForumError
 
@@ -110,4 +111,13 @@ def test_recent_activity_mixes_reviews_and_threads(db_session):
     activity = forum_service.recent_activity(db_session)
 
     assert {item["kind"] for item in activity} == {"review", "thread"}
+    assert all(item["header_image"] is None for item in activity)
     assert forum_service.known_game_name(db_session, 620) == "Portal 2"
+
+
+def test_recent_activity_uses_the_cover_saved_from_the_store(db_session):
+    """Los juegos nuevos no tienen la portada en la dirección de siempre y se veían sin imagen."""
+    db_session.add(CachedGameDetails(appid=3862670, header_image="https://tienda/nueva.jpg"))
+    forum_service.upsert_review(db_session, 3862670, "Shelldiver", ANA, 8, "Bueno")
+
+    assert forum_service.recent_activity(db_session)[0]["header_image"] == "https://tienda/nueva.jpg"

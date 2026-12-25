@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Reel from "../components/Reel.jsx";
+import CoverReel from "../components/CoverReel.jsx";
 import { t } from "../i18n/index.js";
 import { DEMO_GAMES } from "../services/demoGames.js";
 import { fetchGameDetails, fetchLibrary } from "../services/gameService.js";
@@ -100,7 +100,7 @@ function StreamerOverlay() {
           <span className="obs__title">{spinning ? t("Girando…") : t("¿Qué jugamos?")}</span>
           <span className="obs__brand">ruletazo.app</span>
         </div>
-        {status === "ready" && pool.length > 0 && <Reel pool={pool} spin={spin} onSettled={handleSettled} sound={options.sound} />}
+        {status === "ready" && pool.length > 0 && <CoverReel pool={pool} spin={spin} onSettled={handleSettled} sound={options.sound} />}
         <div className="obs__result" aria-live="polite">
           {status === "loading" && <span className="obs__note">{t("Cargando la biblioteca…")}</span>}
           {status === "private" && (

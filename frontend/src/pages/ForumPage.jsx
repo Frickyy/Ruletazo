@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import {
   createForumThread,
   deleteForumPost,
@@ -22,8 +22,13 @@ import {
   searchForumGames,
 } from "../services/forumService.js";
 import FormattedText, { formatHelp } from "../components/FormattedText.jsx";
+import GameCover from "../components/GameCover.jsx";
 import GameInfo from "../components/GameInfo.jsx";
+import PageHero from "../components/PageHero.jsx";
+import { WinnerTitle } from "../components/SpinResult.jsx";
+import { steamHeader } from "../services/demoGames.js";
 import { setGameState } from "../services/gameService.js";
+import { PAGE_ART } from "../services/heroGame.js";
 import { locale, t, tk } from "../i18n/index.js";
 import SteamLoginButton from "../components/SteamLoginButton.jsx";
 import SupporterBadge from "../components/SupporterBadge.jsx";
@@ -40,12 +45,12 @@ const ForumContext = createContext({ onOpenProfile: null, affiliateStores: [] })
  * Foro: buscador de juegos, reseñas con puntaje del 1 al 10 y discusiones.
  * `target` decide la vista: null → portada; { appid } → juego; { appid, threadId } → hilo.
  */
-function ForumPage({ target, onTargetChange, viewer, onLogin, onOpenProfile = null, affiliateStores = [] }) {
+function ForumPage({ target, onTargetChange, viewer, onLogin, onNeedLogin, onOpenProfile = null, affiliateStores = [] }) {
   let content;
   if (target?.threadId) {
     content = <ForumThreadView target={target} onTargetChange={onTargetChange} viewer={viewer} onLogin={onLogin} />;
   } else if (target?.appid) {
-    content = <ForumGameView target={target} onTargetChange={onTargetChange} viewer={viewer} onLogin={onLogin} />;
+    content = <ForumGameView target={target} onTargetChange={onTargetChange} viewer={viewer} onLogin={onLogin} onNeedLogin={onNeedLogin} />;
   } else {
     content = <ForumHome onTargetChange={onTargetChange} viewer={viewer} />;
   }
@@ -60,7 +65,7 @@ function ForumHome({ onTargetChange, viewer }) {
   const [results, setResults] = useState(null);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState("");
-  const [activity, setActivity] = useState([]);
+  const [activity, setActivity] = useState(null); // null: todavía no llegó
 
   useEffect(() => {
     fetchRecentActivity().then(setActivity).catch(() => setActivity([]));
@@ -82,40 +87,45 @@ function ForumHome({ onTargetChange, viewer }) {
     }
   }
 
+  // El arte es el del último juego del que se habló.
+  const latest = activity?.[0];
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const art = useMemo(() => (latest ? { appid: latest.appid, name: latest.game_name, image: latest.header_image ?? steamHeader(latest.appid) } : PAGE_ART.forum), [latest?.appid]);
+
   return (
     <section className="forum" aria-labelledby="forum-title">
-      <div className="forum__heading">
-        <p className="eyebrow">{t("Foro")}</p>
-        <h1 id="forum-title">{t("Hablemos de juegos")}</h1>
-        <p className="hint">{t("Buscá cualquier juego de Steam para reseñarlo con un puntaje del 1 al 10 o abrir una discusión.")}</p>
-      </div>
+      <PageHero
+        game={art}
+        title={t("Hablemos de juegos")}
+        titleId="forum-title"
+        lead={t("Buscá cualquier juego de Steam para reseñarlo con un puntaje del 1 al 10 o abrir una discusión.")}
+      >
+        <form className="forum-search" role="search" onSubmit={handleSearch}>
+          <label htmlFor="forum-search" className="visually-hidden">{t("Buscar un juego")}</label>
+          <input
+            id="forum-search"
+            className="text-input"
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={t("Buscar un juego: Hollow Knight, Portal 2…")}
+            autoComplete="off"
+          />
+          <button type="submit" className="button button--primary" disabled={searching || query.trim().length < 2}>
+            {searching ? t("Buscando…") : t("Buscar")}
+          </button>
+        </form>
+        {searchError && <p className="error-text forum-search__message">{searchError}</p>}
+        {results && results.length === 0 && <p className="hint forum-search__message">{t("No encontramos juegos con ese nombre.")}</p>}
+      </PageHero>
 
-      <form className="forum-search" role="search" onSubmit={handleSearch}>
-        <label htmlFor="forum-search" className="visually-hidden">{t("Buscar un juego")}</label>
-        <input
-          id="forum-search"
-          className="text-input"
-          type="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder={t("Buscar un juego: Hollow Knight, Portal 2…")}
-          autoComplete="off"
-        />
-        <button type="submit" className="button button--primary" disabled={searching || query.trim().length < 2}>
-          {searching ? t("Buscando…") : t("Buscar")}
-        </button>
-      </form>
-
-      {searchError && <p className="error-text">{searchError}</p>}
-      {results && results.length === 0 && <p className="hint">{t("No encontramos juegos con ese nombre.")}</p>}
       {results && results.length > 0 && (
         <ul className="forum-results">
           {results.map((game) => (
             <li key={game.appid}>
               <button type="button" className="forum-result" onClick={() => onTargetChange({ appid: game.appid, name: game.name })}>
-                <img src={game.image} alt="" />
+                <GameCover game={game} />
                 <span>{game.name}</span>
-                <span className="forum-result__go" aria-hidden="true">→</span>
               </button>
             </li>
           ))}
@@ -125,11 +135,13 @@ function ForumHome({ onTargetChange, viewer }) {
       {viewer?.is_moderator && <ModerationPanel onTargetChange={onTargetChange} />}
 
       <section className="forum-section" aria-labelledby="forum-recent">
-        <h2 id="forum-recent">{t("Actividad reciente")}</h2>
-        {activity.length === 0 ? (
+        <h2 id="forum-recent" className="section-title">{t("Actividad reciente")}</h2>
+        {!activity ? (
+          <p className="hint">{t("Cargando…")}</p>
+        ) : activity.length === 0 ? (
           <p className="hint">{t("Todavía no hay mensajes. Buscá un juego y sé el primero en reseñarlo.")}</p>
         ) : (
-          <ul className="forum-list">
+          <ul className="forum-list forum-list--covers">
             {activity.map((item) => (
               <li key={`${item.kind}-${item.thread_id ?? item.appid}-${item.at}`}>
                 <button
@@ -143,11 +155,7 @@ function ForumHome({ onTargetChange, viewer }) {
                     )
                   }
                 >
-                  {item.kind === "review" ? (
-                    <span className="score-badge" aria-label={t("Puntaje {score} de 10", { score: item.score })}>{item.score}</span>
-                  ) : (
-                    <span className="score-badge score-badge--thread" aria-hidden="true">#</span>
-                  )}
+                  <GameCover game={{ appid: item.appid, name: item.game_name, image: item.header_image ?? steamHeader(item.appid) }} lazy />
                   <span className="forum-list__text">
                     <strong>{item.kind === "review" ? t("Reseña de {name}", { name: item.game_name }) : item.title}</strong>
                     <span className="muted">
@@ -155,6 +163,9 @@ function ForumHome({ onTargetChange, viewer }) {
                       {item.author.name} · {timeAgo(item.at)}
                     </span>
                   </span>
+                  {item.kind === "review" && (
+                    <span className="score-badge" aria-label={t("Puntaje {score} de 10", { score: item.score })}>{item.score}</span>
+                  )}
                 </button>
               </li>
             ))}
@@ -167,7 +178,7 @@ function ForumHome({ onTargetChange, viewer }) {
 
 // ---------- Juego: reseñas + discusiones ----------
 
-function ForumGameView({ target, onTargetChange, viewer, onLogin }) {
+function ForumGameView({ target, onTargetChange, viewer, onLogin, onNeedLogin }) {
   const { appid } = target;
   const [game, setGame] = useState(null);
   const [gameError, setGameError] = useState("");
@@ -224,42 +235,49 @@ function ForumGameView({ target, onTargetChange, viewer, onLogin }) {
 
   const myReview = reviews.find((review) => review.is_mine);
   const name = game?.name ?? target.name ?? t("Juego");
+  const art = useMemo(() => ({ appid, name, image: steamHeader(appid) }), [appid, name]);
   usePageTitle(game?.name || target.name ? t("{name}: reseñas y discusiones", { name }) : t("Foro"));
 
   return (
     <section className="forum" aria-labelledby="forum-game-title">
-      <button type="button" className="text-button forum__back" onClick={() => onTargetChange(null)}>
-        ← {t("Foro")}
-      </button>
-
-      <header className="forum-game">
-        <img className="forum-game__cover" src={`https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/header.jpg`} alt={t("Portada de {name}", { name })} />
-        <div className="forum-game__info">
-          <h1 id="forum-game-title">{name}</h1>
-          {game && (
-            <dl className="forum-game__stats">
-              <div>
-                <dt>{t("Puntaje de la comunidad")}</dt>
-                <dd className="mono">{game.average_score != null ? `${game.average_score} / 10` : "—"}</dd>
-              </div>
-              <div>
-                <dt>{t("Reseñas")}</dt>
-                <dd className="mono">{game.review_count}</dd>
-              </div>
-              <div>
-                <dt>{t("Discusiones")}</dt>
-                <dd className="mono">{game.thread_count}</dd>
-              </div>
-            </dl>
-          )}
-          <a className="text-button forum-game__store" href={`https://store.steampowered.com/app/${appid}/`} target="_blank" rel="noopener noreferrer">
+      <PageHero
+        game={art}
+        title={<WinnerTitle winner={art} />}
+        titleId="forum-game-title"
+        back={
+          <button type="button" className="text-button" onClick={() => onTargetChange(null)}>
+            ← {t("Foro")}
+          </button>
+        }
+      >
+        <div className="forum-game__cover">
+          <GameCover game={art} alt={t("Portada de {name}", { name })} />
+        </div>
+        {game && (
+          <dl className="hero-stats forum-game__stats">
+            <div className="hero-stats__accent">
+              <dt>{t("Puntaje de la comunidad")}</dt>
+              <dd>{game.average_score != null ? `${game.average_score} / 10` : "—"}</dd>
+            </div>
+            <div>
+              <dt>{t("Reseñas")}</dt>
+              <dd>{game.review_count}</dd>
+            </div>
+            <div>
+              <dt>{t("Discusiones")}</dt>
+              <dd>{game.thread_count}</dd>
+            </div>
+          </dl>
+        )}
+        <div className="page-hero__actions">
+          <a className="button" href={`https://store.steampowered.com/app/${appid}/`} target="_blank" rel="noopener noreferrer">
             {t("Ver en Steam")} ↗
           </a>
-          <AffiliateStores name={name} />
         </div>
-      </header>
+        <AffiliateStores name={name} />
+      </PageHero>
 
-      {!infoFailed && <GameInfo game={info} onSetState={viewer ? handleSetState : undefined} />}
+      {!infoFailed && <GameInfo game={info} onSetState={viewer ? handleSetState : onNeedLogin} />}
 
       {gameError && <p className="error-text">{gameError}</p>}
 
@@ -496,6 +514,7 @@ function ForumThreadView({ target, onTargetChange, viewer, onLogin }) {
     reload();
   }, [target.threadId, viewer?.steam_id]);
 
+  const art = useMemo(() => (target.appid ? { appid: target.appid, image: steamHeader(target.appid) } : null), [target.appid]);
   const backToGame = () => onTargetChange({ appid: target.appid, name: thread?.game_name ?? target.name, tab: "threads" });
   usePageTitle(thread ? [thread.title, thread.game_name].filter(Boolean).join(" · ") : t("Foro"));
 
@@ -534,9 +553,16 @@ function ForumThreadView({ target, onTargetChange, viewer, onLogin }) {
 
   return (
     <section className="forum" aria-labelledby="forum-thread-title">
-      <button type="button" className="text-button forum__back" onClick={backToGame}>
-        ← {thread?.game_name ?? target.name ?? t("Volver")}
-      </button>
+      <PageHero
+        game={art}
+        title={thread?.title ?? (error ? t("Discusión") : "")}
+        titleId="forum-thread-title"
+        back={
+          <button type="button" className="text-button" onClick={backToGame}>
+            ← {thread?.game_name ?? target.name ?? t("Volver")}
+          </button>
+        }
+      />
 
       {error && <p className="error-text">{error}</p>}
 
@@ -556,7 +582,6 @@ function ForumThreadView({ target, onTargetChange, viewer, onLogin }) {
               />
             ) : (
               <>
-                <h1 id="forum-thread-title">{thread.title}</h1>
                 <AuthorLine author={thread.author} at={thread.created_at} editedAt={thread.edited_at} />
                 <FormattedText className="forum-post__body" text={thread.body} />
                 <MessageActions
@@ -573,7 +598,7 @@ function ForumThreadView({ target, onTargetChange, viewer, onLogin }) {
           </article>
 
           <section className="forum-section" aria-label={t("Respuestas")}>
-            <h2>{repliesLabel(thread.posts.length)}</h2>
+            <h2 className="section-title">{repliesLabel(thread.posts.length)}</h2>
             <ul className="forum-posts">
               {thread.posts.map((post) => (
                 <li key={post.id} className="forum-post">

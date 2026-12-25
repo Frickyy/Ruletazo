@@ -1,58 +1,90 @@
+/* El juego del día: su arte a lo ancho, con el logo encima. */
 .daily-game {
-  display: grid;
-  grid-template-columns: 184px minmax(0, 1fr) auto;
+  position: relative;
+  isolation: isolate;
+  display: flex;
   align-items: center;
-  gap: 1.1rem;
+  min-height: 19rem;
   margin-bottom: 1.25rem;
-  padding: 0.85rem;
-  border: 1px solid var(--line);
+  overflow: hidden;
   border-radius: 14px;
   background: var(--surface);
 }
 
-.daily-game__cover {
-  width: 184px;
-  height: auto;
-  aspect-ratio: 460 / 215;
+.daily-game__art {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  border-radius: 9px;
-  display: block;
+  object-position: 50% 30%;
+}
+
+.daily-game__art--blurred {
+  transform: scale(1.1);
+  filter: blur(18px);
+}
+
+.daily-game::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgb(19 18 17 / 0.92), rgb(19 18 17 / 0.68) 34%, transparent 70%);
+  content: "";
 }
 
 .daily-game__info {
-  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+  width: min(25rem, 100%);
+  padding: 1.75rem 2.25rem;
 }
 
-.daily-game__info .eyebrow {
-  margin: 0 0 0.2rem;
-}
-
-.daily-game__name {
+.daily-game__info p {
   margin: 0;
-  font-size: 1.15rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+.daily-game__label {
+  font-weight: 600;
+}
+
+.daily-game__info h2 {
+  font-size: 2rem;
+}
+
+.daily-game__logo {
+  width: auto;
+  max-width: min(17.5rem, 100%);
+  height: 6rem;
+  object-fit: contain;
+  object-position: 0 50%;
+}
+
+.daily-game__logo--dark {
+  filter: brightness(0) invert(1);
 }
 
 .daily-game__meta {
-  margin: 0.2rem 0 0;
-  color: var(--muted);
-  font-size: 0.9rem;
+  color: var(--text-soft);
+}
+
+.daily-game .button {
+  background-color: rgb(19 18 17 / 0.64);
 }
 
 @media (max-width: 640px) {
   .daily-game {
-    grid-template-columns: 112px minmax(0, 1fr);
+    min-height: 17rem;
   }
 
-  .daily-game__cover {
-    width: 112px;
+  .daily-game::before {
+    background: linear-gradient(0deg, rgb(19 18 17 / 0.92), rgb(19 18 17 / 0.6) 60%, rgb(19 18 17 / 0.3));
   }
 
-  .daily-game__action {
-    grid-column: 1 / -1;
-    justify-self: stretch;
-    text-align: center;
+  .daily-game__info {
+    padding: 1.5rem 1.25rem;
   }
 }

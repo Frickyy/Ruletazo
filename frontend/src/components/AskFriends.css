@@ -27,8 +27,7 @@
   font-size: 0.8125rem;
 }
 
-.ask__games img,
-.choose__option img {
+.ask__games img {
   display: block;
   width: 100%;
   height: auto;
@@ -60,58 +59,81 @@
   gap: 1.5rem;
 }
 
-.choose__lead {
-  margin: 0.5rem 0 0;
-  color: var(--text-soft);
-}
-
 .choose__options {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: 1rem;
-  margin: 0;
+  display: flex;
+  justify-content: center;
+  gap: clamp(0.6rem, 2vw, 1.75rem);
+  width: 100%;
+  margin: 2rem 0 0;
   padding: 0;
   list-style: none;
 }
 
+.choose__options li {
+  flex: 0 1 15rem;
+  min-width: 0;
+}
+
 .choose__option {
   width: 100%;
-  padding: 0.6rem;
-  border: 2px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface);
-  color: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
   font: inherit;
   font-weight: 600;
-  text-align: left;
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.9);
   cursor: pointer;
 }
 
-.choose__option:hover,
-.choose__option[aria-pressed="true"] {
-  border-color: var(--accent);
+.choose__option .game-cover,
+.choose__winner .game-cover {
+  border-radius: 12px;
+  box-shadow: 0 24px 50px rgb(0 0 0 / 0.65);
+  transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
-.choose__option span {
+.choose__option:is(:hover, [aria-pressed="true"]) .game-cover {
+  box-shadow: 0 0 0 4px var(--accent), 0 28px 60px rgb(0 0 0 / 0.7);
+  transform: translateY(-6px);
+}
+
+.choose__option[aria-pressed="false"]:not(:hover) .game-cover {
+  opacity: 0.9;
+}
+
+.choose__option span:last-child {
   display: block;
-  padding: 0.6rem 0.25rem 0.25rem;
+  padding: 0.9rem 0.25rem 0;
+  overflow-wrap: anywhere;
 }
 
 .choose__winner {
-  width: min(100%, 34rem);
-  height: auto;
-  aspect-ratio: 460 / 215;
-  object-fit: cover;
-  border: 2px solid var(--accent);
-  border-radius: 14px;
+  width: clamp(10rem, 34vh, 16rem);
+  margin-top: 1.75rem;
+}
+
+.choose__winner .game-cover {
+  box-shadow: 0 0 0 4px var(--accent), 0 28px 60px rgb(0 0 0 / 0.7);
+}
+
+.choose .ask__manual {
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.9);
 }
 
 .choose__next {
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--line);
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  padding: 1.5rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  text-align: center;
 }
 
-.choose__next h2,
-.choose__next p {
-  margin: 0 0 0.6rem;
+@media (max-width: 640px) {
+  .choose__option {
+    font-size: 0.8125rem;
+  }
 }

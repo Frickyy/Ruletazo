@@ -3,6 +3,47 @@
  * Un solo set de variables para toda la app: carbón cálido, un único acento naranja,
  * Space Grotesk para títulos, Inter para texto y JetBrains Mono para números.
  */
+/* Las letras van en la propia página: no se espera a otro servidor para dibujar el texto (están en public/fonts, con su licencia: las usan también las páginas fijas). */
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-ext.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/fonts/space-grotesk.woff2") format("woff2");
+  font-weight: 500 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/fonts/space-grotesk-ext.woff2") format("woff2");
+  font-weight: 500 700;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono.woff2") format("woff2");
+  font-weight: 500 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 /* Registrar el acento como color permite animarlo cuando la ruleta lo cambia según la portada. */
 @property --accent {
   syntax: "<color>";
@@ -44,6 +85,7 @@
   --radius-sm: 4px;
   --page-width: 1152px;
   --gutter: clamp(1rem, 4vw, 4rem);
+  --topbar-space: 6.5rem; /* alto de la barra más su margen: la portada empieza por debajo */
 
   transition: --accent 700ms ease, --accent-hover 700ms ease;
   color-scheme: dark;
@@ -90,6 +132,10 @@ label {
 
 button:disabled {
   cursor: not-allowed;
+}
+
+input[type="checkbox"] {
+  accent-color: var(--accent);
 }
 
 img {
@@ -150,6 +196,17 @@ h3 {
     transition-duration: 1ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+@media (max-width: 680px) {
+  :root {
+    --topbar-space: 9.9rem;
+  }
+}
+
+/* Modo liviano: el cambio de color, de una vez (ver services/lite.js). */
+:root.lite {
+  transition: none;
 }
 
 /* ---------- Controles compartidos ---------- */
@@ -244,6 +301,66 @@ h3 {
     no-repeat right 0.85rem center;
   font-size: 0.875rem;
   appearance: none;
+}
+
+/* "Más filtros": el botón con la cantidad y el panel que se abre. */
+.count-badge {
+  min-width: 1.35rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.35rem;
+}
+
+.filter-panel {
+  padding: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgb(19 18 17 / 0.8);
+}
+
+.toggle {
+  flex: 1 1 0;
+  min-width: 9.5rem;
+}
+
+.toggle {
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 40px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.toggle input {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.toggle:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.toggle--on {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--text);
 }
 
 .checkbox {

@@ -171,6 +171,10 @@ async def get_or_fetch_details(db: Session, appid: int, name: str) -> CachedGame
     )
 
     if cached is None:
+        # Mientras se esperaba a Steam, otra persona pudo pedir el mismo juego y ya haberlo guardado:
+        # insertarlo de nuevo daba error 500 (los dos veían "no se pudo cargar la ficha").
+        cached = get_cached_details(db, appid)
+    if cached is None:
         cached = CachedGameDetails(appid=appid)
         db.add(cached)
 

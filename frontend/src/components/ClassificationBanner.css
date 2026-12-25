@@ -67,3 +67,24 @@
   font-size: 0.8125rem;
   white-space: nowrap;
 }
+
+/* En el celular alcanza con el título y la barra: la explicación empujaba los juegos. */
+@media (max-width: 760px) {
+  .classification {
+    gap: 0.5rem;
+    padding: 0.7rem 0.9rem;
+  }
+
+  .classification__title {
+    gap: 0 0.6rem;
+    font-size: 0.875rem;
+  }
+
+  .classification__progress {
+    flex: 1 1 100%;
+  }
+
+  .classification__detail {
+    display: none;
+  }
+}

@@ -1,25 +1,7 @@
 .streamer {
-  display: grid;
-  gap: 14px;
-  max-width: 1040px;
-}
-
-.streamer h1 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(1.8rem, 4vw, 2.4rem);
-}
-
-.streamer h2 {
-  margin: 18px 0 0;
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-}
-
-.streamer__lead {
-  max-width: 62ch;
-  margin: 0;
-  color: var(--text-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 }
 
 .streamer__layout {
@@ -27,7 +9,6 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
   gap: 22px;
   align-items: start;
-  margin-top: 8px;
 }
 
 .streamer__form {
@@ -39,6 +20,11 @@
 .streamer__url {
   display: grid;
   gap: 6px;
+}
+
+.streamer__form,
+.streamer__field {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .streamer__field > span,
@@ -74,11 +60,16 @@
   gap: 6px;
 }
 
+.streamer__preview > span {
+  color: var(--text);
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.9);
+}
+
 /* Un damero detrás muestra qué partes quedan transparentes en OBS. */
 .streamer__frame {
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 14px;
   background: repeating-conic-gradient(#2a2826 0% 25%, #1f1d1b 0% 50%) 50% / 24px 24px;
 }
 
@@ -87,6 +78,15 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   border: 0;
+}
+
+.streamer__help {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.streamer__help p {
+  margin: 0;
 }
 
 .streamer__steps {

@@ -22,7 +22,8 @@ function GameInfo({ game, onSetState }) {
   ].filter(Boolean);
 
   return (
-    <section className="game-info" aria-label={t("Ficha del juego")}>
+    <section className="game-info" aria-labelledby="game-info-title">
+      <h2 id="game-info-title" className="visually-hidden">{t("Ficha del juego")}</h2>
       <div className="game-info__main">
         {meta && <p className="game-card__meta">{meta}</p>}
         {modes.length > 0 && (

@@ -4,129 +4,141 @@
   gap: 1.4rem;
 }
 
-.roulette__hero {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.25rem 2rem;
-}
+/* ---------- La portada ----------
+   De borde a borde y por debajo del menú: el arte del juego del centro es el fondo.
+   Todo va centrado, en el orden en que se usa: título, tapas, resultado, girar y filtros. */
+.stage {
+  /* Ancho de una tapa. Depende también del alto: el botón de girar tiene que verse sin bajar. */
+  --cover: clamp(140px, min(45vw, 29vh), 310px);
 
-.roulette__title {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  max-width: 36rem;
+  align-items: center;
+  margin: calc(-1 * var(--topbar-space)) calc(50% - 50vw) 0;
+  padding: calc(var(--topbar-space) - 1.4rem) var(--gutter) 1.75rem;
+  text-align: center;
 }
 
-.roulette__title .eyebrow {
+.stage__head {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 50rem;
+  height: 5rem;
+  text-shadow: 0 2px 22px rgb(0 0 0 / 0.8);
+}
+
+.stage__head:has(.current-pick) {
+  height: auto;
+  min-height: 5rem;
+}
+
+.stage__head h1 {
+  font-size: clamp(2.125rem, 4vw, 3.625rem);
+  line-height: 1;
+}
+
+.stage__reel {
+  position: relative;
+  align-self: stretch;
+  margin: 1.75rem calc(var(--gutter) * -1) 2.4rem;
+}
+
+.stage__empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 0 var(--gutter);
+}
+
+.stage__private {
+  width: 100%;
+  max-width: 44rem;
+  margin: 1.5rem 0;
+  text-align: left;
+}
+
+.stage__text {
+  position: relative;
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.8);
+}
+
+/* El lugar del resultado queda reservado mientras gira, para que los botones no salten. */
+.stage--spinning .stage__text {
+  min-height: 1.5rem;
+}
+
+.stage--again .stage__text {
+  min-height: 4.9rem;
+}
+
+.stage__lead {
   margin: 0;
+  color: var(--text-soft);
 }
 
-.roulette__title h1 {
-  font-size: clamp(2.25rem, 5vw, 3.25rem);
-}
-
-.roulette__lead {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-
-/* Tres cifras de la biblioteca: número grande, etiqueta chica. */
-.roulette__stats {
+.stage__actions {
+  position: relative;
   display: flex;
-  margin: 0;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1rem;
 }
 
-.roulette__stats > div {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 0.15rem;
-  min-width: 6.5rem;
-  padding: 0.75rem 1.1rem;
+.stage .roulette__spin--large {
+  min-height: 58px;
+  padding: 0 1.6rem;
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
 }
 
-.roulette__stats > div + div {
-  border-left: 1px solid var(--line);
+.stage .roulette__sound {
+  width: 48px;
+  padding: 0;
 }
 
-.roulette__stats dt {
-  color: var(--muted);
-  font-size: 0.75rem;
+.roulette__sound svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.roulette__stats dd {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
-
-.roulette__stat--accent dd {
+.roulette__sound[aria-pressed="true"] {
+  border-color: var(--accent);
   color: var(--accent);
 }
 
-/* ---------- Controles: grilla de 4 columnas ----------
-   Fila 1: girar + sonido | horas jugadas (2 columnas) | género
-   Fila 2: colección (2 columnas) | modo | duración
-   Fila 3: opciones on/off, todas del mismo ancho
-   Sin sesión (demo) solo está la fila 1, con las horas ocupando las 3 columnas. */
-.roulette__panel {
-  --control-height: 46px;
-
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-.roulette__panel .segmented,
-.roulette__panel .select,
-.roulette__panel .button {
+.stage .guest-start {
+  position: relative;
   width: 100%;
-  min-height: var(--control-height);
+  max-width: 46rem;
+  margin-top: 1.4rem;
+  background: color-mix(in srgb, var(--accent) 7%, rgb(19 18 17 / 0.86));
+  text-align: left;
 }
 
-.roulette__panel .segmented {
-  display: flex;
+.stage__room {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  color: var(--accent);
 }
 
-.roulette__panel .segmented button {
-  flex: 1 1 0;
-  min-width: 0;
-  padding: 0 0.5rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+/* ---------- Debajo ---------- */
 
-.roulette__wide {
-  grid-column: 2 / span 2;
-}
-
-.roulette__panel--demo .roulette__wide {
-  grid-column: 2 / -1;
-}
-
-.roulette__genre {
-  grid-row: 1;
-  grid-column: 4;
-}
-
-.roulette__collection {
-  grid-column: 1 / span 2;
-}
-
-/* Invitado: en el lugar de "Colección", de quién es la biblioteca y cómo cambiarla. */
+/* Invitado: de quién es la biblioteca y cómo cambiarla. */
 .roulette__guest {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  min-height: var(--control-height);
+  min-height: 52px;
   padding: 0 0.875rem;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius);
@@ -155,118 +167,19 @@
   flex: 0 0 auto;
 }
 
-/* Sin filtro de duración (pocos juegos con el dato), el modo ocupa su lugar para no dejar un hueco. */
-.roulette__mode--wide {
-  grid-column: span 2;
-}
-
-.roulette__spin-group {
-  display: flex;
-  gap: 0.5rem;
-  min-width: 0;
-}
-
-.roulette__spin {
-  flex: 1;
-  min-width: 0;
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.roulette__panel .roulette__sound {
-  flex: 0 0 var(--control-height);
-  width: var(--control-height);
-  padding: 0;
-}
-
-.roulette__sound svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.roulette__sound[aria-pressed="true"] {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-/* Todas las opciones del mismo ancho y cada fila completa de borde a borde: en escritorio
-   entran las 7 en una fila; si no entran, bajan y las de la última fila se estiran. */
-.roulette__toggles {
-  grid-column: 1 / -1;
+.roulette__notice {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.roulette__toggles > .toggle {
-  flex: 1 1 0;
-  min-width: 9.5rem;
-}
-
-.toggle {
-  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.55rem;
-  min-height: 40px;
-  padding: 0 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  text-align: center;
-  cursor: pointer;
-  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
-}
-
-.toggle input {
-  width: 16px;
-  height: 16px;
-  flex: 0 0 auto;
-  margin: 0;
-  accent-color: var(--accent);
-}
-
-.toggle:hover {
-  border-color: var(--line-strong);
-  color: var(--text);
-}
-
-/* Acción (no on/off) en la fila de opciones: mismo tamaño, con el acento. */
-.toggle--action {
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-  background: transparent;
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.toggle--action:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.toggle--on {
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-  color: var(--text);
-}
-
-.roulette__notice {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 0.9rem;
-  margin: 0;
-  padding: 0.75rem 1rem;
+  gap: 0 0.9rem;
+  margin: 0.9rem 0 0;
+  padding: 0.35rem 1rem;
   border: 1px solid var(--line-strong);
   border-radius: 10px;
-  background: var(--surface);
-  font-size: 0.875rem;
+  background: rgb(19 18 17 / 0.8);
+  font-size: 0.9375rem;
 }
 
 .roulette__notice .text-button {
@@ -275,8 +188,7 @@
 }
 
 .roulette__hint {
-  padding: 1.5rem 0;
-  border-top: 1px solid var(--line);
+  margin: 0;
 }
 
 /* Al ir a la ficha desde el resultado, que no quede tapada por la barra de arriba. */
@@ -291,85 +203,6 @@
 .roulette__card:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 8px;
-}
-
-@media (max-width: 760px) {
-  .roulette__card {
-    scroll-margin-top: 8.5rem;
-  }
-
-  .roulette__stats {
-    width: 100%;
-  }
-
-  /* Los números de la biblioteca de ejemplo no dicen nada a quien recién llega y empujaban
-     hacia abajo el lugar para pegar el perfil. */
-  .roulette__stats--demo {
-    display: none;
-  }
-
-  .roulette__stats > div {
-    flex: 1;
-    min-width: 0;
-    padding: 0.6rem 0.8rem;
-  }
-
-  .roulette__stats dd {
-    font-size: 1.25rem;
-  }
-
-  .roulette__panel {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  /* En dos columnas: girar, horas y colección a lo ancho; modo y duración comparten fila;
-     el género va solo, a lo ancho, para no dejar un hueco. */
-  .roulette__spin-group,
-  .roulette__wide,
-  .roulette__panel--demo .roulette__wide,
-  .roulette__collection,
-  .roulette__genre {
-    grid-row: auto;
-    grid-column: 1 / -1;
-  }
-}
-
-/* En el celular, las opciones de 4 botones van de a 2 por fila para que el texto entre. */
-@media (max-width: 480px) {
-  .roulette__panel .segmented {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .roulette__panel .segmented button {
-    min-height: calc(var(--control-height) - 4px);
-  }
-
-  .roulette__panel .segmented button:nth-child(odd) {
-    border-left: 0;
-  }
-
-  .roulette__panel .segmented button:nth-child(n + 3) {
-    border-top: 1px solid var(--line-strong);
-  }
-
-  /* Si quedan 3 (demo), el último ocupa la fila entera. */
-  .roulette__panel .segmented button:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-
-  .roulette__toggles {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .roulette__toggles > .toggle {
-    min-width: 0;
-  }
-
-  .roulette__toggles .toggle:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
 }
 
 .roulette__kbd {
@@ -389,59 +222,105 @@
   }
 }
 
-/* Ruleta de ejemplo sin girar: todo el rodillo es un botón, con un cartel en el centro. */
-.roulette__reel {
+/* El botón late suave hasta el primer giro. El brillo es una capa que aparece y desaparece:
+   animar la sombra misma obligaba a redibujar en cada cuadro. */
+.roulette__spin--invite {
   position: relative;
 }
 
-.roulette__reel-invite {
+.roulette__spin--invite::after {
   position: absolute;
   inset: 0;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 14px;
-  background: transparent;
-  cursor: pointer;
-}
-
-.roulette__reel-invite span {
-  padding: 6px 14px;
-  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
-  color: var(--accent);
-  font-size: 0.82rem;
-  font-weight: 700;
-  backdrop-filter: blur(6px);
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.roulette__reel-invite:hover span,
-.roulette__reel-invite:focus-visible span {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-
-.roulette__reel-invite:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* El botón late suave hasta el primer giro. */
-.roulette__spin--invite {
+  border-radius: inherit;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent), 0 0 26px color-mix(in srgb, var(--accent) 45%, transparent);
+  opacity: 0;
   animation: roulette-invite 2.4s ease-in-out infinite;
+  content: "";
+  pointer-events: none;
 }
 
 @keyframes roulette-invite {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
-  50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 0%, transparent), 0 0 22px color-mix(in srgb, var(--accent) 35%, transparent); }
+  50% { opacity: 1; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .roulette__spin--invite {
-    animation: none;
-    box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 35%, transparent);
+.lite .roulette__spin--invite::after {
+  opacity: 0.6;
+  animation: none;
+}
+
+@media (max-width: 760px) {
+  .roulette__card {
+    scroll-margin-top: 8.5rem;
+  }
+
+  .stage__head {
+    height: 4.25rem;
+  }
+
+  .stage__reel {
+    margin-block: 1.4rem 1.9rem;
+  }
+
+  /* La explicación empujaba el botón: el título y la ruleta alcanzan. */
+  .stage__lead {
+    display: none;
+  }
+
+  .stage--spinning:not(.stage--again) .stage__text {
+    min-height: 0;
+  }
+
+  .stage--again .stage__text {
+    min-height: 6.2rem;
+  }
+
+  /* A lo ancho: girar o elegir en una fila entera, lo demás de a dos. */
+  .stage__actions {
+    align-self: stretch;
+  }
+
+  .stage__actions .button {
+    flex: 1 1 40%;
+  }
+
+  .stage__actions .button--primary:not(.roulette__spin--large) {
+    flex-basis: 100%;
+  }
+
+  .stage__actions .roulette__sound {
+    flex: 0 0 48px;
+  }
+
+  .stage .roulette__spin--large + .roulette__sound {
+    flex-basis: 58px;
+    height: 58px;
+  }
+}
+
+/* Sin la sinopsis (ver SpinResult.css), el resultado ocupa menos. */
+@media (max-height: 720px) {
+  .stage--again .stage__text {
+    min-height: 1.7rem;
+  }
+}
+
+/* Teléfonos muy bajos: el botón para elegir tiene que verse sin bajar. */
+@media (max-height: 620px) {
+  .stage {
+    --cover: clamp(116px, 23vh, 160px);
+  }
+
+  .stage__head,
+  .stage__head:has(.current-pick) {
+    height: auto;
+    min-height: 3.4rem;
+  }
+
+  .winner-logo {
+    max-height: 3.3rem;
+  }
+
+  .stage__reel {
+    margin-block: 1.2rem 1.5rem;
   }
 }
