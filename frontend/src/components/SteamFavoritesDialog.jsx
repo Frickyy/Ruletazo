@@ -12,9 +12,9 @@ const MAX_FILE_BYTES = 20 * 1024 * 1024;
 
 // Cómo pegar la ruta en la ventana para elegir archivos de cada sistema.
 const PASTE_STEP = {
-  windows: tk("En esa ventana, pegala donde dice “Nombre” (Ctrl + V) y tocá “Abrir”."),
-  mac: tk("En esa ventana apretá ⌘ + Shift + G, pegala, dale Enter y tocá “Abrir”."),
-  linux: tk("En esa ventana apretá Ctrl + L, pegala y tocá “Abrir”."),
+  windows: tk("Pegala abajo, donde dice “Nombre” (Ctrl + V), y tocá “Abrir”. Así:"),
+  mac: tk("Apretá ⌘ + Shift + G, pegala, dale Enter y tocá “Abrir”."),
+  linux: tk("Apretá Ctrl + L, pegala y tocá “Abrir”."),
 };
 
 /**
@@ -155,9 +155,20 @@ function SteamFavoritesDialog({ steamId, games, onImported, onClose }) {
         <h2 id="steam-favorites-title">{t("Traé tus favoritos de Steam")}</h2>
         <p>{t("Steam los guarda en un archivo de esta compu. Son dos pasos:")}</p>
         <ol className="steam-favorites__steps">
-          <li>{t("Tocá “Elegir el archivo”. Copiamos su dirección y se abre una ventana.")}</li>
-          <li>{t(PASTE_STEP[platform])}</li>
+          <li>{t("Tocá “Elegir el archivo”: se abre una ventana, con la dirección ya copiada.")}</li>
+          <li>
+            {t(PASTE_STEP[platform])}
+            {platform === "windows" && (
+              // El renglón de abajo de la ventana de Windows: pegada en la barra de arriba, solo abre la carpeta.
+              <span className="steam-favorites__window" aria-hidden="true">
+                <span>{t("Nombre:")}</span>
+                <span className="steam-favorites__field">{path}</span>
+                <span className="steam-favorites__open">{t("Abrir")}</span>
+              </span>
+            )}
+          </li>
         </ol>
+        <p className="steam-favorites__tip">{t("¿Quedó abierta la carpeta y “Abrir” no hace nada? Hacé clic en cloud-storage-namespace-1 y tocá “Abrir”.")}</p>
         <div className="steam-favorites__path">
           <code>{path}</code>
           <button type="button" className="text-button" onClick={copyPath}>

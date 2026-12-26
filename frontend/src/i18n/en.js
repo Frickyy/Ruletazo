@@ -343,10 +343,14 @@ const en = {
     "You haven't marked any favorites yet. Tap the star on a cover or import the ones you already have in Steam.",
   "Traé tus favoritos de Steam": "Import your Steam favorites",
   "Steam los guarda en un archivo de esta compu. Son dos pasos:": "Steam keeps them in a file on this computer. Two steps:",
-  "Tocá “Elegir el archivo”. Copiamos su dirección y se abre una ventana.": "Click “Choose the file”. We copy its path and a window opens.",
-  "En esa ventana, pegala donde dice “Nombre” (Ctrl + V) y tocá “Abrir”.": "In that window, paste it into “File name” (Ctrl + V) and click “Open”.",
-  "En esa ventana apretá ⌘ + Shift + G, pegala, dale Enter y tocá “Abrir”.": "In that window press ⌘ + Shift + G, paste it, hit Enter and click “Open”.",
-  "En esa ventana apretá Ctrl + L, pegala y tocá “Abrir”.": "In that window press Ctrl + L, paste it and click “Open”.",
+  "Tocá “Elegir el archivo”: se abre una ventana, con la dirección ya copiada.": "Click “Choose the file”: a window opens, with the path already copied.",
+  "Pegala abajo, donde dice “Nombre” (Ctrl + V), y tocá “Abrir”. Así:": "Paste it at the bottom, into “File name” (Ctrl + V), and click “Open”. Like this:",
+  "Nombre:": "File name:",
+  "Abrir": "Open",
+  "¿Quedó abierta la carpeta y “Abrir” no hace nada? Hacé clic en cloud-storage-namespace-1 y tocá “Abrir”.":
+    "The folder is open and “Open” does nothing? Click cloud-storage-namespace-1, then “Open”.",
+  "Apretá ⌘ + Shift + G, pegala, dale Enter y tocá “Abrir”.": "Press ⌘ + Shift + G, paste it, hit Enter and click “Open”.",
+  "Apretá Ctrl + L, pegala y tocá “Abrir”.": "Press Ctrl + L, paste it and click “Open”.",
   "Es la carpeta de siempre: si instalaste Steam en otra, cambiá el principio. El archivo se lee en tu navegador; a Ruletazo solo le llega qué juegos son tus favoritos.":
     "This is the usual folder: if you installed Steam elsewhere, change the beginning. The file is read in your browser; Ruletazo only receives which games are your favorites.",
   "Elegir el archivo": "Choose the file",
