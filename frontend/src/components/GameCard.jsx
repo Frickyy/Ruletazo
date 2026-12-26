@@ -88,7 +88,8 @@ function GameCard({ game, isStale = false, isDemo = false, hiddenHours = false, 
               ))}
             </ul>
           )}
-          <Synopsis key={game.appid} game={game} />
+          {/* Claves distintas para cada uno: con la misma, la sinopsis anterior quedaba en la ficha. */}
+          <Synopsis key={`synopsis-${game.appid}`} game={game} />
           <div className="game-card__links">
             {canPlay && (
               // Abre el cliente de Steam y lanza el juego (lo instala primero si hace falta).
@@ -123,7 +124,7 @@ function GameCard({ game, isStale = false, isDemo = false, hiddenHours = false, 
               {shareDoneLabel(shareStatus) ?? (shareStatus === "working" ? t("Armando la imagen…") : t("Compartir"))}
             </button>
           </div>
-          {askPool?.length > 1 && !game.is_adult && <AskFriends key={game.appid} winner={game} pool={askPool} />}
+          {askPool?.length > 1 && !game.is_adult && <AskFriends key={`ask-${game.appid}`} winner={game} pool={askPool} />}
           {onHide && (
             <button type="button" className="text-button game-card__hide" onClick={() => onHide(game)}>
               {t("No me lo muestres más")}
