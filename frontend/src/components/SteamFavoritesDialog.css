@@ -3,6 +3,12 @@
   width: min(34rem, calc(100vw - 2rem));
 }
 
+/* La ruta es larga y no se corta sola: sin esto, estira la columna y los textos quedan afuera. */
+.steam-favorites .login-dialog__inner,
+.steam-favorites__steps {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .steam-favorites__steps {
   display: grid;
   gap: 0.5rem;
@@ -13,6 +19,43 @@
 .steam-favorites__steps li::marker {
   color: var(--accent);
   font-weight: 700;
+}
+
+/* Dibujo del renglón donde se pega, con los colores de una ventana de Windows. */
+.steam-favorites__window {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: #2b2b2b;
+  color: #f3f3f3;
+  font-size: 0.8125rem;
+}
+
+.steam-favorites__field {
+  flex: 1;
+  min-width: 0;
+  padding: 0.25rem 0.5rem;
+  overflow: hidden;
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  background: #1c1c1c;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.steam-favorites__open {
+  padding: 0.25rem 0.9rem;
+  border: 1px solid #8a8a8a;
+  border-radius: 4px;
+}
+
+.login-dialog .steam-favorites__tip {
+  color: var(--text);
+  font-size: 0.875rem;
 }
 
 .steam-favorites__path {
