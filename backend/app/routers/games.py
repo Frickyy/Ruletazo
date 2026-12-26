@@ -1,6 +1,6 @@
 import random
 from datetime import date
-from typing import Awaitable, TypeVar
+from typing import Annotated, Awaitable, TypeVar
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -367,6 +367,19 @@ async def remove_favorite(
 ) -> dict:
     favorites_service.remove_favorite(db, steam_id, appid)
     return {"appid": appid, "is_favorite": False}
+
+
+class FavoritesImportIn(BaseModel):
+    # Los accesos directos a juegos que no son de Steam usan números más grandes: quedan afuera.
+    appids: list[Annotated[int, Field(gt=0, lt=2**31)]] = Field(min_length=1, max_length=favorites_service.MAX_FAVORITES)
+
+
+@router.post("/favorites/import")
+async def import_favorites(
+    payload: FavoritesImportIn, db: Session = Depends(get_db), steam_id: str = Depends(require_steam_id)
+) -> dict:
+    """Suma los favoritos de Steam a los de la página. El navegador lee el archivo y manda solo los appids."""
+    return {"added": len(favorites_service.import_favorites(db, steam_id, payload.appids))}
 
 
 # "No me lo muestres más": igual que los favoritos, se guarda para el usuario de la sesión.

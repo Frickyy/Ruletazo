@@ -7,6 +7,7 @@ import PageHero from "../components/PageHero.jsx";
 import SteamLoginButton from "../components/SteamLoginButton.jsx";
 import GameCover from "../components/GameCover.jsx";
 import LibraryGame, { formatPrice, formatReleaseDate } from "../components/LibraryGame.jsx";
+import SteamFavoritesDialog from "../components/SteamFavoritesDialog.jsx";
 import Toggle from "../components/Toggle.jsx";
 import {
   DURATION_OPTIONS,
@@ -84,6 +85,7 @@ function LibraryPage({
   const [moreOpen, setMoreOpen] = useStoredFlag("steamRoulette.filtersOpen", window.innerWidth >= 900);
   const [openAppid, setOpenAppid] = useState(null); // el que está abierto en la ventana
   const [finishedNow, setFinishedNow] = useState(null); // { game, before }: el que acaba de salir de la pila
+  const [importOpen, setImportOpen] = useState(false); // la ventana para traer los favoritos de Steam
   const sentinelRef = useRef(null);
   // Mientras se escribe, la lista se actualiza sin trabar el campo de búsqueda.
   const deferredSearch = useDeferredValue(search);
@@ -386,6 +388,11 @@ function LibraryPage({
             {t("Lista")}
           </button>
         </div>
+        {!readOnly && !isLoading && collection === "favorites" && (
+          <button type="button" className="button library-page__import" onClick={() => setImportOpen(true)}>
+            {t("Traer mis favoritos de Steam")}
+          </button>
+        )}
         <div className="library-page__sort">
           <select className="select" value={sortBy} onChange={(event) => setSortBy(event.target.value)} aria-label={t("Ordenar por")}>
             {SORT_OPTIONS.filter((option) => (durationEnabled || option.id !== "duration") && (lastPlayedKnown || option.id !== "last_played")).map((option) => (
@@ -522,6 +529,14 @@ function LibraryPage({
           onOpenForum={onOpenForum}
         />
       )}
+      {importOpen && (
+        <SteamFavoritesDialog
+          steamId={steamId}
+          games={games}
+          onImported={() => library.reload({ silent: true })}
+          onClose={() => setImportOpen(false)}
+        />
+      )}
       {finishedNow && (
         <div className="pile-toast" role="status">
           <p>{t("{name} sale de tu pila: un juego menos.", { name: finishedNow.game.name })}</p>
@@ -535,7 +550,11 @@ function LibraryPage({
 
       {!isLoading && filtered.length === 0 && !loadError && (
         <p className="hint">
-          {collection === "hidden" ? t("No ocultaste ningún juego.") : t("No hay juegos que coincidan con esos filtros.")}
+          {collection === "hidden"
+            ? t("No ocultaste ningún juego.")
+            : collection === "favorites" && !games.some((game) => game.is_favorite)
+              ? t("Todavía no marcaste favoritos. Tocá la estrella de una tapa o traé los que ya tenés en Steam.")
+              : t("No hay juegos que coincidan con esos filtros.")}
         </p>
       )}
     </section>

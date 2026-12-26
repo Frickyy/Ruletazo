@@ -338,6 +338,43 @@ const en = {
 
   // ---------- Biblioteca ----------
   "No se pudo actualizar favoritos.": "Couldn't update favorites.",
+  "Traer mis favoritos de Steam": "Import my Steam favorites",
+  "Todavía no marcaste favoritos. Tocá la estrella de una tapa o traé los que ya tenés en Steam.":
+    "You haven't marked any favorites yet. Tap the star on a cover or import the ones you already have in Steam.",
+  "Traé tus favoritos de Steam": "Import your Steam favorites",
+  "Steam los guarda en un archivo de esta compu. Son dos pasos:": "Steam keeps them in a file on this computer. Two steps:",
+  "Tocá “Elegir el archivo”. Copiamos su dirección y se abre una ventana.": "Click “Choose the file”. We copy its path and a window opens.",
+  "En esa ventana, pegala donde dice “Nombre” (Ctrl + V) y tocá “Abrir”.": "In that window, paste it into “File name” (Ctrl + V) and click “Open”.",
+  "En esa ventana apretá ⌘ + Shift + G, pegala, dale Enter y tocá “Abrir”.": "In that window press ⌘ + Shift + G, paste it, hit Enter and click “Open”.",
+  "En esa ventana apretá Ctrl + L, pegala y tocá “Abrir”.": "In that window press Ctrl + L, paste it and click “Open”.",
+  "Es la carpeta de siempre: si instalaste Steam en otra, cambiá el principio. El archivo se lee en tu navegador; a Ruletazo solo le llega qué juegos son tus favoritos.":
+    "This is the usual folder: if you installed Steam elsewhere, change the beginning. The file is read in your browser; Ruletazo only receives which games are your favorites.",
+  "Elegir el archivo": "Choose the file",
+  "Elegir otro archivo": "Choose another file",
+  "Copiada": "Copied",
+  "Entendido": "Got it",
+  "Archivo de favoritos de Steam": "Steam favorites file",
+  "Ese no es el archivo de Steam. Tiene que ser cloud-storage-namespace-1.json.": "That's not the Steam file. It has to be cloud-storage-namespace-1.json.",
+  "En ese archivo no hay favoritos. Si los marcaste recién, cerrá Steam, volvé a abrirlo y probá de nuevo.":
+    "There are no favorites in that file. If you just marked them, close Steam, open it again and retry.",
+  "Encontramos 1 favorito en Steam": "We found 1 favorite in Steam",
+  "Encontramos {count} favoritos en Steam": "We found {count} favorites in Steam",
+  "Algunos de tus favoritos": "Some of your favorites",
+  "Se suman a los que ya marcaste en Ruletazo. No se borra ninguno.": "They're added to the ones you already marked in Ruletazo. None are removed.",
+  "Se suman a los que ya marcaste en Ruletazo. No están en la biblioteca que ves ahora: {count}. Los que sean de tu familia aparecen cuando la sumás en “Familia”.":
+    "They're added to the ones you already marked in Ruletazo. Not in the library you're seeing now: {count}. Your family's show up when you add them in “Family”.",
+  "Agregar a mis favoritos": "Add to my favorites",
+  "No se pudieron guardar los favoritos. Probá de nuevo.": "Couldn't save your favorites. Please try again.",
+  "Ya los tenías todos": "You already had them all",
+  "Listo: sumamos 1 favorito": "Done: 1 favorite added",
+  "Listo: sumamos {count} favoritos": "Done: {count} favorites added",
+  "Tus favoritos de Steam ya estaban marcados acá.": "Your Steam favorites were already marked here.",
+  "De los {total} de Steam, los demás ya los tenías.": "You already had the rest of the {total} from Steam.",
+  "También podés girar la ruleta solo con ellos.": "You can also spin the wheel with just them.",
+  "Ver mis favoritos": "See my favorites",
+  "Esto se hace desde la compu": "This is done from your computer",
+  "Steam guarda tus favoritos en la compu donde jugás. Entrá a ruletazo.app desde ahí, con tu cuenta, y tocá este mismo botón: después los ves también en el celular.":
+    "Steam keeps your favorites on the computer where you play. Open ruletazo.app there with your account and use this same button: then you'll see them on your phone too.",
   "No se pudo volver a mostrar el juego.": "Couldn't show the game again.",
   "Es la biblioteca de {name}. Para marcar favoritos y guardar qué estás jugando, iniciá sesión con Steam.":
     "This is {name}'s library. To mark favorites and save what you're playing, sign in through Steam.",
@@ -738,6 +775,7 @@ const en = {
   "Tu dirección para OBS": "Your OBS address",
   "Copiar": "Copy",
   "Copiada": "Copied",
+  "Entendido": "Got it",
   "Pegá tu perfil para armar tu dirección. Mientras tanto, la vista previa usa la biblioteca de ejemplo.": "Paste your profile to build your address. Meanwhile, the preview uses the sample library.",
   "Vista previa (tocala para girar)": "Preview (click it to spin)",
   "Vista previa del modo streamer": "Streamer mode preview",

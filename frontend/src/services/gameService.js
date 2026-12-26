@@ -72,6 +72,12 @@ export async function removeFavorite(steamId, appid) {
   return data;
 }
 
+/** Suma los favoritos de Steam (ver steamFavorites.js). Devuelve cuántos no estaban. */
+export async function importFavorites(appids) {
+  const { data } = await api.post("/games/favorites/import", { appids });
+  return data.added;
+}
+
 // Segunda pasada de la clasificación: la duración de IGDB de toda la biblioteca y tu progreso de logros.
 export async function enrichLibraryBatch(steamId, limit = 5) {
   const { data } = await api.post("/games/library/enrich", null, { params: { steamid: steamId, limit }, timeout: 90000 });
