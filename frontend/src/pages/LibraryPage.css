@@ -123,6 +123,7 @@
 }
 
 /* Los que ya no están en la pila se ven apagados. */
+.library-tile:is(.library-tile--finished, .library-tile--abandoned):not(:hover) .game-cover::before,
 .library-tile:is(.library-tile--finished, .library-tile--abandoned):not(:hover) .game-cover img {
   opacity: 0.55;
 }

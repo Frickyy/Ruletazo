@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { playTick, playWin } from "../services/reelSound.js";
 import { avoidAdjacentRepeats, sample } from "../services/reelStrip.js";
 import { coverUrl, heroUrl, lightConnection, logoUrl, preload } from "../services/gameArt.js";
-import { frameProbe, isLite } from "../services/lite.js";
+import { frameProbe, isLite, LITE_EVENT } from "../services/lite.js";
 import { t } from "../i18n/index.js";
 import "./CoverReel.css";
 
@@ -131,7 +131,7 @@ function CoverReel({ pool, loading = false, first = null, spin, onSettled, onRes
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Al girar el celular entran más tapas.
+  // Al girar el celular entran más tapas; en el modo liviano se ubican de otra forma.
   useEffect(() => {
     const onResize = () => {
       const m = machine.current;
@@ -141,7 +141,11 @@ function CoverReel({ pool, loading = false, first = null, spin, onSettled, onRes
       draw();
     };
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    window.addEventListener(LITE_EVENT, onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener(LITE_EVENT, onResize);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -295,6 +299,7 @@ function paint(tile, game, load) {
     tile.requested = false;
     name.textContent = game.name;
     image.style.visibility = "hidden"; // mientras llega la suya, se ve el nombre y no la del juego anterior
+    tile.classList.remove("cover-reel__tile--wide");
   }
   if (!load || tile.requested || !game.appid) return;
   tile.requested = true;
