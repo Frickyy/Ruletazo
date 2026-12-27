@@ -25,7 +25,7 @@
   height: calc(var(--cover) * 1.5);
   overflow: hidden;
   border-radius: 10px;
-  background: var(--surface-raised) var(--wide, none) center / auto 100%;
+  background: var(--surface-raised);
   box-shadow: 0 24px 50px rgb(0 0 0 / 0.65);
   visibility: hidden;
   will-change: transform;
@@ -47,12 +47,22 @@
   object-fit: cover;
 }
 
-/* Sin tapa vertical: la portada horizontal entera, sobre sí misma ampliada y borrosa. */
+/* Sin tapa vertical: la portada horizontal entera, sobre sí misma ampliada y borrosa. El borroso va en su
+   propio fondo y se dibuja una vez: con backdrop-filter se calculaba de nuevo en cada cuadro del giro. */
+.cover-reel__tile--wide::before {
+  position: absolute;
+  inset: -32px;
+  background: linear-gradient(rgb(19 18 17 / 0.45) 0 0), var(--wide) center / auto 100%;
+  filter: blur(16px);
+  content: "";
+}
+
 .cover-reel__tile--wide img {
   object-fit: contain;
-  background: rgb(19 18 17 / 0.45);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
+}
+
+.cover-reel__tile--wide .cover-reel__name {
+  visibility: hidden; /* la imagen no la tapa entera, y ya lo dice */
 }
 
 /* Detrás de la tapa: solo se ve si la imagen no carga. */
