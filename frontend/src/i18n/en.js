@@ -43,6 +43,10 @@ const en = {
   "¿Te sirve la ruleta?": "Finding the wheel useful?",
   "Es gratis y sin publicidad. Si querés, invitame un cafecito para ayudar a mantenerla.":
     "It's free and ad-free. If you'd like, buy me a coffee to help keep it running.",
+  "Es gratis y sin publicidad. Si querés ayudar, invitame un cafecito o regalame algo de mi wishlist.":
+    "It's free and ad-free. If you'd like to help, buy me a coffee or get me something from my wishlist.",
+  // Nombre de un link de SUPPORT_LINKS (lo pone el servidor).
+  "Wishlist de Amazon": "Amazon wishlist",
   "Legales": "Legal",
   "Privacidad": "Privacy",
   "Términos": "Terms",

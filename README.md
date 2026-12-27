@@ -110,7 +110,7 @@ El detalle está en la **Política de privacidad** y los **Términos**, en el pi
 ## Contacto y apoyo
 
 - **Mandar comentario**, en el pie de la página: ideas, cosas que no andan o juegos mal clasificados. Lo leemos todo.
-- Si te sirve, podés **invitar un cafecito** desde el botón **Apoyar**. Es voluntario y no cambia nada de la página: **la plata nunca influye en qué juego sale**.
+- Si te sirve, podés **invitar un cafecito** o **regalar algo de la wishlist** desde el botón **Apoyar**. Es voluntario y no cambia nada de la página: **la plata nunca influye en qué juego sale**.
 
 ## Si algo no aparece
 
