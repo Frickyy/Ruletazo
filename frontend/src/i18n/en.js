@@ -766,6 +766,7 @@ const en = {
   "Más páginas": "More pages",
   "Listas de juegos": "Game lists (in Spanish)",
   "¿Qué jugar hoy?": "What to play tonight",
+  "Programas para tus clips": "Apps for your game clips (in Spanish)",
   "Ir al contenido": "Skip to content",
   "Pegá primero el link de tu perfil.": "Paste your profile link first.",
   "Gratis y sin publicidad. No vemos tu contraseña de Steam.": "Free, no ads. We never see your Steam password.",
