@@ -57,6 +57,7 @@ function SiteFooter({ config, onNavigate, user }) {
           <a href="/cuanto-dura/">{t("Cuánto dura cada juego")}</a>
           <a href="/listas/">{t("Listas de juegos")}</a>
           <a href={getLang() === "en" ? "/what-to-play-steam/" : "/que-jugar-hoy/"}>{t("¿Qué jugar hoy?")}</a>
+          <a href="/clips/">{t("Programas para tus clips")}</a>
           <a href={SOURCE_CODE_URL} target="_blank" rel="noopener noreferrer">{t("Código en GitHub")}</a>
           <a href="/privacidad" onClick={(event) => { event.preventDefault(); onNavigate?.("privacy"); }}>{t("Privacidad")}</a>
           <a href="/terminos" onClick={(event) => { event.preventDefault(); onNavigate?.("terms"); }}>{t("Términos")}</a>
