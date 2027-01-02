@@ -13,7 +13,7 @@ import IdlePanel from "../components/IdlePanel.jsx";
 import SpinHistory, { useSpinHistory } from "../components/SpinHistory.jsx";
 import { coverAccent } from "../services/coverColor.js";
 import ClassificationBanner from "../components/ClassificationBanner.jsx";
-import GuestStart from "../components/GuestStart.jsx";
+import GuestStart, { focusGuestStart } from "../components/GuestStart.jsx";
 import PrivateLibraryHelp from "../components/PrivateLibraryHelp.jsx";
 import HiddenHoursNotice from "../components/HiddenHoursNotice.jsx";
 import {
@@ -236,6 +236,11 @@ function RoulettePage({
     guestPasted.current = false;
     window.scrollTo({ top: 0, behavior: scrollBehavior() });
   }, [steamId, libraryStatus]);
+
+  // Con la ruleta de ejemplo, después de girar lo que sigue es probar con los juegos propios.
+  const guestStartRef = useRef(null);
+  const showGuestStart = !steamId && !pending && Boolean(onGuestChange);
+  const goToOwnGames = showGuestStart ? () => focusGuestStart(guestStartRef.current, scrollBehavior()) : undefined;
 
   function handleGuestPaste(profile) {
     guestPasted.current = true;
@@ -603,9 +608,14 @@ function RoulettePage({
                   {t("Voy con este")}
                 </button>
               )}
+              {settledWinner && goToOwnGames && (
+                <button type="button" className="button button--primary" onClick={goToOwnGames}>
+                  {t("Girar con mis juegos")}
+                </button>
+              )}
               <button
                 type="button"
-                className={`button roulette__spin${acceptWinner ? "" : " button--primary"}${settledWinner ? "" : " roulette__spin--large"}${inviteSpin ? " roulette__spin--invite" : ""}`}
+                className={`button roulette__spin${acceptWinner || (settledWinner && goToOwnGames) ? "" : " button--primary"}${settledWinner ? "" : " roulette__spin--large"}${inviteSpin ? " roulette__spin--invite" : ""}`}
                 onClick={() => handleSpin()}
                 disabled={!canSpin}
                 aria-keyshortcuts="Space"
@@ -654,7 +664,7 @@ function RoulettePage({
             )}
 
             {/* El paso que convierte: tiene que verse sin bajar, pegado a la ruleta de ejemplo. */}
-            {!steamId && !pending && onGuestChange && <GuestStart onGuest={handleGuestPaste} onLogin={onLogin} />}
+            {showGuestStart && <GuestStart onGuest={handleGuestPaste} onLogin={onLogin} formRef={guestStartRef} />}
 
             {/* A mano, lo que más se usa; el resto en "Más filtros", que recuerda si lo dejaste abierto. */}
             <div className="hero-filters">
@@ -855,6 +865,7 @@ function RoulettePage({
           askPool={steamId ? askPool : undefined}
           onToggleFavorite={isLoggedIn ? handleToggleFavorite : guest ? onNeedLogin : undefined}
           onAccept={canAccept(cardGame) ? handleAccept : undefined}
+          onUseOwnGames={goToOwnGames}
           isCurrentPick={pick?.appid === cardGame.appid}
           onOpenForum={onOpenForum}
           onSpinAgain={spinnable.length > 1 ? () => handleSpin({ exclude: cardGame }) : undefined}
