@@ -322,8 +322,9 @@ const en = {
   "Cómo funciona": "How it works",
   "¿Y con tus juegos? Pegá el link de tu perfil de Steam": "What about your games? Paste your Steam profile link",
   "Girar con mi biblioteca": "Spin with my library",
-  "El perfil tiene que ser público.": "The profile has to be public.",
-  "O iniciá sesión con Steam": "Or sign in through Steam",
+  "Girar con mis juegos": "Spin with my games",
+  "El perfil tiene que ser público. ¿No tenés el link a mano? Entrá con Steam.":
+    "The profile has to be public. Don't have the link handy? Sign in with Steam.",
   "Imagen y link listos": "Image and link ready",
   "Imagen descargada": "Image downloaded",
   "¿No sabés cuál es tu link?": "Don't know your link?",

@@ -16,9 +16,10 @@ import { formatNumber, locale, t, useLang } from "../i18n/index.js";
  * `onToggleFavorite` es opcional: sin sesión no se muestra la estrella.
  * `isDemo`: juego de la biblioteca de ejemplo (sin sesión); no se muestran horas jugadas.
  * `onAccept` ("Voy con este") es opcional; con `isCurrentPick` ya vas con ese juego.
+ * `onUseOwnGames` ("Girar con mis juegos") es opcional: solo con la biblioteca de ejemplo.
  * `onSpinAgain` ("Otro") y `onHide` ("No me lo muestres más") son opcionales.
  */
-function GameCard({ game, isStale = false, isDemo = false, hiddenHours = false, askPool, onToggleFavorite, onAccept, isCurrentPick = false, onSpinAgain, onHide, onSetState, onOpenForum, achievementProgress, isLoadingAchievements, achievementError }) {
+function GameCard({ game, isStale = false, isDemo = false, hiddenHours = false, askPool, onToggleFavorite, onAccept, isCurrentPick = false, onUseOwnGames, onSpinAgain, onHide, onSetState, onOpenForum, achievementProgress, isLoadingAchievements, achievementError }) {
   const playtimeHours = Math.round(game.playtime_forever_minutes / 60);
   // Solo se puede lanzar si es tuyo (un juego de un familiar se juega desde su cuenta compartida).
   const canPlay = !isDemo && game.source !== "friend";
@@ -102,8 +103,13 @@ function GameCard({ game, isStale = false, isDemo = false, hiddenHours = false, 
                 {isCurrentPick ? `✓ ${t("Vas con este")}` : t("Voy con este")}
               </button>
             )}
+            {onUseOwnGames && (
+              <button type="button" className="button button--primary" onClick={onUseOwnGames}>
+                {t("Girar con mis juegos")}
+              </button>
+            )}
             {onSpinAgain && (
-              <button type="button" className={`button${canPlay ? "" : " button--primary"}`} onClick={onSpinAgain} title={t("Gira de nuevo y este juego no vuelve a salir por hoy")}>
+              <button type="button" className={`button${canPlay || onUseOwnGames ? "" : " button--primary"}`} onClick={onSpinAgain} title={t("Gira de nuevo y este juego no vuelve a salir por hoy")}>
                 ↻ {t("Otro")}
               </button>
             )}
